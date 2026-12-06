@@ -20,7 +20,7 @@ video:
   youtube: "Z2-yN1zXzK4"
   poster: "./tdx/video-poster.jpg"
   posterAlt: "Thumbnail for the tdx film: '- [x]' and 'Just a text file.' on light paper beside a checked box and 'tdx' on dark terminal background"
-  duration: 58
+  duration: 59
   published: 2026-11-24
   caption: "A 58-second film: one Markdown file, one key, one box checked."
   loop: false

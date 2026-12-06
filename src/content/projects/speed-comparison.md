@@ -20,7 +20,7 @@ video:
   youtube: "MXUVgy7btSo"
   poster: "./speed-comparison/video-poster.jpg"
   posterAlt: "Thumbnail for the Speed comparison film: 'One loop. 75 ways.' above five timing bars for Rust (SIMD), C (gcc), Go, Java and Python (CPython)"
-  duration: 58
+  duration: 59
   published: 2026-11-24
   caption: "A 58-second film: one loop, 75 implementations, and the evidence behind every number."
   loop: false

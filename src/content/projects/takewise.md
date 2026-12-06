@@ -20,7 +20,7 @@ video:
   youtube: "6kujiHjqDhg"
   poster: "./takewise/video-poster.jpg"
   posterAlt: "Thumbnail for the Takewise film: 'Every take, checked' over the recording window mid-take on the left and a take list showing retake, listen and keep verdicts on the right"
-  duration: 58
+  duration: 59
   published: 2026-11-23
   caption: "A 58-second film showing Takewise checking takes against a finished cut."
   loop: false

@@ -19,7 +19,7 @@ video:
   youtube: "RAGhqeU2rJ0"
   poster: "./focal/video-poster.jpg"
   posterAlt: "Thumbnail for the Focal film: 'Same Markdown file' over raw Markdown in a terminal on the left and the rendered release plan in Focal on the right"
-  duration: 54
+  duration: 55
   published: 2026-11-23
   caption: "A 54-second film: live rendering, focus mode, word-by-word agent diffs and review notes."
   loop: false
