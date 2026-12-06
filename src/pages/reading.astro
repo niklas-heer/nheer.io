@@ -132,6 +132,7 @@ const sortedYears = Array.from(groupedBooks.keys()).sort(
 <BaseLayout
     title="Reading"
     description="What I'm currently reading and recently finished books"
+    layout="wide"
 >
     <div class="page-header">
         <h1 class="page-title" style="view-transition-name: page-title;">
@@ -299,18 +300,20 @@ const sortedYears = Array.from(groupedBooks.keys()).sort(
                                 {currentYear} so far
                             </p>
                         </figcaption>
-                        <ol class="chart-container">
-                            {yearsData.map(([year, count]) => (
-                                <li class="chart-bar-group" data-current={year === currentYear ? "true" : undefined}>
-                                    <div class="chart-bar-wrapper">
-                                        <span class="chart-count">{count}<span class="sr-only"> books in </span></span>
-                                        {/* The tallest bar leaves room for its count above it. */}
-                                        <div class="chart-bar" style={`height: ${(count / maxBooks) * 82}%`} />
-                                    </div>
-                                    <span class="chart-year">{year}</span>
-                                </li>
-                            ))}
-                        </ol>
+                        <div class="chart-scroll">
+                            <ol class="chart-container">
+                                {yearsData.map(([year, count]) => (
+                                    <li class="chart-bar-group" data-current={year === currentYear ? "true" : undefined}>
+                                        <div class="chart-bar-wrapper">
+                                            <span class="chart-count">{count}<span class="sr-only"> books in </span></span>
+                                            {/* The tallest bar leaves room for its count above it. */}
+                                            <div class="chart-bar" style={`height: ${(count / maxBooks) * 82}%`} />
+                                        </div>
+                                        <span class="chart-year">{year}</span>
+                                    </li>
+                                ))}
+                            </ol>
+                        </div>
                     </figure>
                 )}
             </section>
@@ -325,7 +328,7 @@ const sortedYears = Array.from(groupedBooks.keys()).sort(
                     Currently Reading
                 </h2>
 
-                <div class="grid gap-4">
+                <div class="currently-reading-grid">
                     {currentlyReading.map((item) => {
                         const read = getLatestRead(item);
                         const journal = item.reading_journals?.[0];
@@ -373,7 +376,7 @@ const sortedYears = Array.from(groupedBooks.keys()).sort(
 
                                     {progress > 0 && (
                                         <div class="mt-2">
-                                            <div class="flex justify-between text-xs text-muted mb-1">
+                                            <div class="flex justify-between text-xs text-muted mb-1 tabular-nums">
                                                 <span>
                                                     {Math.round(progress)}%
                                                     {progressPages > 0 &&
@@ -392,7 +395,7 @@ const sortedYears = Array.from(groupedBooks.keys()).sort(
                                     )}
 
                                     {startDate && (
-                                        <p class="text-xs text-muted mt-2">
+                                        <p class="text-xs text-muted mt-2 tabular-nums">
                                             Started {formatDate(startDate)}
                                             {daysReading &&
                                                 daysReading > 0 &&
@@ -560,7 +563,7 @@ const sortedYears = Array.from(groupedBooks.keys()).sort(
                                                                         null &&
                                                                         daysToRead >
                                                                             0 && (
-                                                                            <span class="text-xs text-muted">
+                                                                            <span class="text-xs text-muted tabular-nums">
                                                                                 {
                                                                                     daysToRead
                                                                                 }{" "}
@@ -591,6 +594,7 @@ const sortedYears = Array.from(groupedBooks.keys()).sort(
             </section>
         )
     }
+    <BackToTop slot="floating" />
 </BaseLayout>
 
 <script>
@@ -647,19 +651,32 @@ const sortedYears = Array.from(groupedBooks.keys()).sort(
         border: 1px solid var(--color-border);
         border-radius: var(--radius-chip);
         padding: 0.625rem 0.75rem;
-        min-height: 44px;
+        min-height: var(--tap);
         min-width: 0;
     }
     .reading-filters button { cursor: pointer; }
 
+    .currently-reading-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 1rem;
+    }
+
+    @media (width >= 56rem) {
+        .currently-reading-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
     .book-card {
         border: 1px solid
             color-mix(in srgb, var(--color-border) 50%, transparent);
+        min-width: 0;
     }
 
     .book-card:hover {
-        border-color: var(--color-border);
-        transform: translateX(4px);
+        border-color: color-mix(in srgb, var(--color-accent) 55%, var(--color-border));
+        transform: translateY(-2px);
     }
 
     .line-clamp-2 {
@@ -715,6 +732,7 @@ const sortedYears = Array.from(groupedBooks.keys()).sort(
         font-family: var(--font-mono);
         font-size: var(--text-lead);
         font-weight: 600;
+        font-variant-numeric: tabular-nums;
         letter-spacing: -0.02em;
         color: var(--color-foreground);
     }
@@ -748,22 +766,34 @@ const sortedYears = Array.from(groupedBooks.keys()).sort(
     }
 
     .month-books {
-        display: flex;
-        flex-direction: column;
+        display: grid;
+        grid-template-columns: 1fr;
         gap: 0.75rem;
+    }
+
+    @media (width >= 56rem) {
+        .month-books {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 1rem;
+        }
     }
 
     /* Stats Grid */
     .stats-grid {
         display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 0.75rem;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 12.5rem), 1fr));
+        gap: 0.875rem;
     }
 
-    @media (min-width: 640px) {
+    @media (width >= 40rem) {
+        .stats-grid {
+            gap: 1rem;
+        }
+    }
+
+    @media (width >= 56rem) {
         .stats-grid {
             grid-template-columns: repeat(4, minmax(0, 1fr));
-            gap: 1rem;
         }
     }
 
@@ -834,9 +864,10 @@ const sortedYears = Array.from(groupedBooks.keys()).sort(
         grid-column: span 2;
     }
 
-    @media (min-width: 640px) {
-        .profile-card {
-            grid-column: span 2;
+    @media (width < 32rem) {
+        .profile-card,
+        .goal-card {
+            grid-column: 1 / -1;
         }
     }
 
@@ -861,7 +892,7 @@ const sortedYears = Array.from(groupedBooks.keys()).sort(
         color: var(--color-muted);
     }
 
-    @media (min-width: 640px) {
+    @media (width >= 40rem) {
         .stat-card {
             padding: 1.25rem;
         }
@@ -871,6 +902,7 @@ const sortedYears = Array.from(groupedBooks.keys()).sort(
         font-family: var(--font-mono);
         font-size: var(--text-lead);
         font-weight: 600;
+        font-variant-numeric: tabular-nums;
         color: var(--color-accent);
     }
 
@@ -907,6 +939,7 @@ const sortedYears = Array.from(groupedBooks.keys()).sort(
     .stat-number-small {
         font-size: var(--text-heading);
         font-weight: 700;
+        font-variant-numeric: tabular-nums;
         color: var(--color-foreground);
         line-height: 1;
     }
@@ -969,6 +1002,7 @@ const sortedYears = Array.from(groupedBooks.keys()).sort(
     .stat-number-inline {
         font-size: var(--text-heading);
         font-weight: 700;
+        font-variant-numeric: tabular-nums;
         color: var(--color-foreground);
         line-height: 1;
     }
@@ -993,6 +1027,7 @@ const sortedYears = Array.from(groupedBooks.keys()).sort(
     .countdown-number {
         font-size: var(--text-title);
         font-weight: 800;
+        font-variant-numeric: tabular-nums;
         letter-spacing: -0.03em;
         color: var(--color-foreground);
         line-height: 1;
@@ -1000,6 +1035,7 @@ const sortedYears = Array.from(groupedBooks.keys()).sort(
 
     .stat-detail {
         font-size: var(--text-small);
+        font-variant-numeric: tabular-nums;
         color: var(--color-muted);
     }
 
@@ -1022,7 +1058,19 @@ const sortedYears = Array.from(groupedBooks.keys()).sort(
         background: var(--color-surface);
         border: 1px solid var(--color-border);
         border-radius: var(--radius-card);
-        padding: 1.25rem 1.5rem 1.5rem;
+        padding: 1rem 0.875rem 1.25rem;
+    }
+
+    @media (width >= 40rem) {
+        .year-chart {
+            padding: 1.25rem 1.5rem 1.5rem;
+        }
+    }
+
+    .chart-scroll {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        padding-bottom: 0.25rem;
     }
 
     .chart-head {
@@ -1066,6 +1114,8 @@ const sortedYears = Array.from(groupedBooks.keys()).sort(
         align-items: flex-end;
         justify-content: space-around;
         gap: 0.5rem;
+        width: max-content;
+        min-width: 100%;
     }
 
     /* One baseline under all bars. */
@@ -1082,9 +1132,9 @@ const sortedYears = Array.from(groupedBooks.keys()).sort(
         flex-direction: column;
         align-items: center;
         gap: 0.5rem;
-        flex: 1;
-        min-width: 0;
-        max-width: 60px;
+        flex: 1 0 3rem;
+        min-width: 3rem;
+        max-width: 4.5rem;
     }
 
     .chart-bar-wrapper {
@@ -1100,6 +1150,7 @@ const sortedYears = Array.from(groupedBooks.keys()).sort(
         font-family: var(--font-mono);
         font-size: var(--text-label);
         font-weight: 600;
+        font-variant-numeric: tabular-nums;
         color: var(--color-foreground);
         margin-bottom: 0.25rem;
     }
@@ -1108,12 +1159,14 @@ const sortedYears = Array.from(groupedBooks.keys()).sort(
         width: 100%;
         max-width: 40px;
         background: var(--color-accent);
+        background-image: none;
         border-radius: 2px 2px 0 0;
         min-height: 2px;
     }
 
     .chart-bar-group[data-current="true"] .chart-bar {
         background: var(--color-mark);
+        background-image: none;
     }
 
     .chart-bar-group[data-current="true"] :is(.chart-count, .chart-year) {
@@ -1123,6 +1176,8 @@ const sortedYears = Array.from(groupedBooks.keys()).sort(
     .chart-year {
         font-family: var(--font-mono);
         font-size: var(--text-label);
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
         color: var(--color-muted);
     }
 
@@ -1135,5 +1190,3 @@ const sortedYears = Array.from(groupedBooks.keys()).sort(
         border-radius: 9999px;
     }
 </style>
-
-<BackToTop />

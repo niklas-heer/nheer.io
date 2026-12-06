@@ -21,7 +21,7 @@ if (!Astro.slots.has('media') || !Astro.slots.has('default')) {
   .balance-media { --media-size: 1.4fr; }
   .balance-text { --copy-size: 1.4fr; }
   .align-top { align-items: start; }
-  .wide { width: min(64rem, calc(100vw - 2rem)); margin-inline-start: calc((100% - min(64rem, calc(100vw - 2rem))) / 2); }
+  .wide { width: min(64rem, 100cqi); margin-inline-start: calc((100% - min(64rem, 100cqi)) / 2); }
   .split-copy { grid-area: copy; min-width: 0; overflow-wrap: anywhere; }
   .split-media { grid-area: media; min-width: 0; }
   .split-copy > :global(:first-child), .split-media > :global(:first-child) { margin-top: 0; }

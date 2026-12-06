@@ -12,8 +12,12 @@ interface Props {
     description?: string;
     lang?: "en" | "de";
     image?: string;
+    /** Page column width: "reading" centers a prose column; "wide" uses the full shell. */
+    layout?: "reading" | "wide";
     /** Set on articles: shares as an article with its dates and tags. */
     article?: { published: Date; tags?: string[] };
+    /** Optional extra JSON-LD object (for example VideoObject on project pages). */
+    jsonLd?: Record<string, unknown>;
 }
 
 const {
@@ -21,7 +25,9 @@ const {
     description: rawDescription = "Homepage and blog by Niklas Heer",
     lang = "en",
     image = "/assets/images/nheer_logo.png",
+    layout = "reading",
     article,
+    jsonLd,
 } = Astro.props;
 const fullTitle = title === "Home" ? "Niklas Heer" : `${plainText(title)} | Niklas Heer`;
 const description = plainText(rawDescription);
@@ -43,6 +49,9 @@ const articleData = article && JSON.stringify({
     inLanguage: lang,
     keywords: article.tags?.join(", ") || undefined,
 }).replace(/</g, "\\u003c");
+const extraJsonLd = jsonLd
+    ? JSON.stringify(jsonLd).replace(/</g, "\\u003c")
+    : null;
 ---
 
 <!doctype html>
@@ -73,10 +82,12 @@ const articleData = article && JSON.stringify({
         {article && <meta property="article:author" content={new URL("/about/", Astro.site)} />}
         {article?.tags?.map((tag) => <meta property="article:tag" content={tag} />)}
         {articleData && <script type="application/ld+json" set:html={articleData} />}
+        {extraJsonLd && <script type="application/ld+json" set:html={extraJsonLd} />}
 
         <!-- Profiles that represent the author of this site -->
         <link rel="me" href={siteConfig.social.github} />
         <link rel="me" href={siteConfig.social.bluesky} />
+        <link rel="me" href={siteConfig.social.youtube} />
 
         <!-- Twitter -->
         <meta name="twitter:card" content="summary_large_image" />
@@ -151,16 +162,18 @@ const articleData = article && JSON.stringify({
             Skip to main content
         </a>
         <!-- One shell: header, footer and wide pages share its width. -->
-        <div class="site-shell">
+        <div class="site-shell" data-shell-layout={layout}>
             <div class="site-header-slot">
                 <Header />
             </div>
-            <main id="main-content" class="site-main">
+            <main id="main-content" class="site-main" data-layout={layout}>
                 <slot />
             </main>
             <Footer />
         </div>
-        <!-- Inky the snarky octopus mascot (desktop only) -->
+        <!-- Fixed UI controls live outside the shell so container queries never trap them. -->
+        <slot name="floating" />
+        <!-- Inky the snarky octopus mascot (desktop margin when room allows) -->
         <Inky />
     </body>
 </html>

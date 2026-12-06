@@ -1,20 +1,23 @@
 ---
-// Theme toggle component - switches between dark and light mode
+// Theme toggle component - switches between dark and light mode.
+// Icon visibility is driven purely by CSS on html[data-theme] so the correct
+// glyph is visible from first paint with zero flash before JS runs.
 ---
 
 <button
   data-theme-toggle
   type="button"
-  class="rounded-md p-2 hover:bg-surface transition-colors"
+  class="theme-toggle"
   aria-label="Toggle theme"
 >
   <!-- Sun icon (shown in dark mode) -->
   <svg
-    class="h-5 w-5 sun-icon hidden"
-    fill="none"
+    class="theme-icon sun-icon"
     viewBox="0 0 24 24"
+    fill="none"
     stroke="currentColor"
     stroke-width="2"
+    aria-hidden="true"
   >
     <path
       stroke-linecap="round"
@@ -25,11 +28,12 @@
 
   <!-- Moon icon (shown in light mode) -->
   <svg
-    class="h-5 w-5 moon-icon hidden"
-    fill="none"
+    class="theme-icon moon-icon"
     viewBox="0 0 24 24"
+    fill="none"
     stroke="currentColor"
     stroke-width="2"
+    aria-hidden="true"
   >
     <path
       stroke-linecap="round"
@@ -39,31 +43,77 @@
   </svg>
 </button>
 
+<style>
+  .theme-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: var(--tap, 2.75rem);
+    min-height: var(--tap, 2.75rem);
+    padding: 0.5rem;
+    border: 0;
+    border-radius: var(--radius-chip);
+    background: transparent;
+    color: var(--color-muted);
+    cursor: pointer;
+    transition:
+      color 0.15s ease,
+      background-color 0.15s ease;
+  }
+
+  .theme-toggle:hover {
+    color: var(--color-foreground);
+    background: var(--color-surface-raised);
+  }
+
+  .theme-icon {
+    width: 1.25rem;
+    height: 1.25rem;
+    display: none;
+  }
+
+  :global(html:not([data-theme="light"])) .sun-icon {
+    display: block;
+  }
+
+  :global(html[data-theme="light"]) .moon-icon {
+    display: block;
+  }
+</style>
+
 <script>
   function updateThemeToggles() {
-    const theme = document.documentElement.dataset.theme || 'dark';
-    document.querySelectorAll('[data-theme-toggle]').forEach((toggle) => {
-      toggle.querySelector('.sun-icon')?.classList.toggle('hidden', theme !== 'dark');
-      toggle.querySelector('.moon-icon')?.classList.toggle('hidden', theme === 'dark');
-      toggle.setAttribute('aria-label', `Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`);
+    const theme = document.documentElement.dataset.theme || "dark";
+    document.querySelectorAll("[data-theme-toggle]").forEach((toggle) => {
+      toggle.setAttribute(
+        "aria-label",
+        `Switch to ${theme === "dark" ? "light" : "dark"} theme`,
+      );
     });
   }
 
   // Delegate once so both buttons also work after client-side navigation.
-  document.addEventListener('click', (event) => {
-    if (!(event.target instanceof Element) || !event.target.closest('[data-theme-toggle]')) return;
-    const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  document.addEventListener("click", (event) => {
+    if (
+      !(event.target instanceof Element) ||
+      !event.target.closest("[data-theme-toggle]")
+    )
+      return;
+    const next =
+      document.documentElement.dataset.theme === "dark" ? "light" : "dark";
     document.documentElement.dataset.theme = next;
     try {
-      localStorage.setItem('theme', next);
+      localStorage.setItem("theme", next);
     } catch {
       // Keep the toggle usable when browser storage is unavailable.
     }
     updateThemeToggles();
   });
 
-  document.addEventListener('astro:before-swap', (event) => {
-    event.newDocument.documentElement.dataset.theme = document.documentElement.dataset.theme || 'dark';
+  document.addEventListener("astro:before-swap", (event) => {
+    event.newDocument.documentElement.dataset.theme =
+      document.documentElement.dataset.theme || "dark";
   });
-  document.addEventListener('astro:page-load', updateThemeToggles);
+  document.addEventListener("astro:page-load", updateThemeToggles);
+  updateThemeToggles();
 </script>

@@ -158,6 +158,7 @@ const todayMinutes = chartData[today - 1]?.minutes ?? 0;
 <BaseLayout
     title="Listening"
     description="My podcast listening stats and subscriptions"
+    layout="wide"
 >
     <div class="page-header">
         <h1 class="page-title" style="view-transition-name: page-title;">
@@ -327,15 +328,17 @@ const todayMinutes = chartData[today - 1]?.minutes ?? 0;
                             ))}
                         </div>
                         {monthlyStats.length > 0 && (
-                            <table class="sr-only">
-                                <caption>Minutes listened per day in {monthName}</caption>
-                                <thead><tr><th scope="col">Day</th><th scope="col">Minutes</th></tr></thead>
-                                <tbody>
-                                    {chartData.filter(({ day }) => day <= today).map(({ day, minutes }) => (
-                                        <tr><th scope="row">{monthName} {day}</th><td>{minutes}</td></tr>
-                                    ))}
-                                </tbody>
-                            </table>
+                            <div class="sr-only">
+                                <table>
+                                    <caption>Minutes listened per day in {monthName}</caption>
+                                    <thead><tr><th scope="col">Day</th><th scope="col">Minutes</th></tr></thead>
+                                    <tbody>
+                                        {chartData.filter(({ day }) => day <= today).map(({ day, minutes }) => (
+                                            <tr><th scope="row">{monthName} {day}</th><td>{minutes}</td></tr>
+                                        ))}
+                                    </tbody>
+                                </table>
+                            </div>
                         )}
                         {monthlyStats.length === 0 && (
                             <div class="chart-empty">
@@ -638,6 +641,7 @@ const todayMinutes = chartData[today - 1]?.minutes ?? 0;
             </section>
         )
     }
+    <BackToTop slot="floating" />
 </BaseLayout>
 
 <style>
@@ -665,13 +669,14 @@ const todayMinutes = chartData[today - 1]?.minutes ?? 0;
     /* Main Stats Grid */
     .stats-grid-main {
         display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 1rem;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+        gap: 0.875rem;
     }
 
-    @media (min-width: 640px) {
+    @media (width >= 56rem) {
         .stats-grid-main {
             grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 1rem;
         }
     }
 
@@ -685,6 +690,7 @@ const todayMinutes = chartData[today - 1]?.minutes ?? 0;
         align-items: center;
         justify-content: center;
         text-align: center;
+        min-width: 0;
     }
 
     /* Figures: one flat ink, the headline figure in the accent. */
@@ -694,6 +700,7 @@ const todayMinutes = chartData[today - 1]?.minutes ?? 0;
     .stat-saved-number {
         font-size: var(--text-title);
         font-weight: 750;
+        font-variant-numeric: tabular-nums;
         letter-spacing: -0.03em;
         line-height: 1;
         color: var(--color-foreground);
@@ -748,14 +755,15 @@ const todayMinutes = chartData[today - 1]?.minutes ?? 0;
     /* Secondary Stats Grid */
     .stats-grid-secondary {
         display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 0.5rem;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr));
+        gap: 0.75rem;
         margin-top: 1rem;
     }
 
-    @media (min-width: 640px) {
+    @media (width >= 56rem) {
         .stats-grid-secondary {
             grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 1rem;
         }
     }
 
@@ -763,16 +771,18 @@ const todayMinutes = chartData[today - 1]?.minutes ?? 0;
         background: var(--color-surface);
         border: 1px solid var(--color-border);
         border-radius: var(--radius-chip);
-        padding: 0.75rem 0.5rem;
+        padding: 0.875rem 0.75rem;
         display: flex;
         flex-direction: column;
         align-items: center;
         text-align: center;
+        min-width: 0;
     }
 
     .stat-mini-value {
         font-size: var(--text-lead);
         font-weight: 700;
+        font-variant-numeric: tabular-nums;
         color: var(--color-foreground);
         line-height: 1;
     }
@@ -790,7 +800,13 @@ const todayMinutes = chartData[today - 1]?.minutes ?? 0;
         background: var(--color-surface);
         border: 1px solid var(--color-border);
         border-radius: var(--radius-card);
-        padding: 1.25rem 1.5rem 1.5rem;
+        padding: 1rem 0.875rem 1.25rem;
+    }
+
+    @media (width >= 40rem) {
+        .monthly-chart {
+            padding: 1.25rem 1.5rem 1.5rem;
+        }
     }
 
     .chart-head {
@@ -847,6 +863,7 @@ const todayMinutes = chartData[today - 1]?.minutes ?? 0;
         height: 0;
         font-family: var(--font-mono);
         font-size: var(--text-label);
+        font-variant-numeric: tabular-nums;
         line-height: 1;
         color: var(--color-muted);
     }
@@ -873,11 +890,13 @@ const todayMinutes = chartData[today - 1]?.minutes ?? 0;
         width: 100%;
         min-height: 2px;
         background: var(--color-accent);
+        background-image: none;
         border-radius: 2px 2px 0 0;
     }
 
     .chart-bar-wrapper.today .chart-bar {
         background: var(--color-mark);
+        background-image: none;
     }
 
     .chart-x-axis {
@@ -895,6 +914,7 @@ const todayMinutes = chartData[today - 1]?.minutes ?? 0;
         white-space: nowrap;
         font-family: var(--font-mono);
         font-size: var(--text-label);
+        font-variant-numeric: tabular-nums;
         line-height: 1.2;
         color: var(--color-muted);
     }
@@ -921,7 +941,13 @@ const todayMinutes = chartData[today - 1]?.minutes ?? 0;
         background: var(--color-surface);
         border: 1px solid var(--color-border);
         border-radius: var(--radius-card);
-        padding: 1.25rem 1.5rem 1.5rem;
+        padding: 1rem 0.875rem 1.25rem;
+    }
+
+    @media (width >= 40rem) {
+        .time-saved-breakdown {
+            padding: 1.25rem 1.5rem 1.5rem;
+        }
     }
 
     .chart-title {
@@ -936,13 +962,13 @@ const todayMinutes = chartData[today - 1]?.minutes ?? 0;
 
     .breakdown-grid {
         display: grid;
-        grid-template-columns: repeat(2, 1fr);
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
         gap: 1rem;
     }
 
-    @media (min-width: 640px) {
+    @media (width >= 56rem) {
         .breakdown-grid {
-            grid-template-columns: repeat(4, 1fr);
+            grid-template-columns: repeat(4, minmax(0, 1fr));
         }
     }
 
@@ -950,6 +976,7 @@ const todayMinutes = chartData[today - 1]?.minutes ?? 0;
         display: flex;
         flex-direction: column;
         gap: 0.25rem;
+        min-width: 0;
     }
 
     .breakdown-label {
@@ -960,31 +987,40 @@ const todayMinutes = chartData[today - 1]?.minutes ?? 0;
     .breakdown-value {
         font-size: var(--text-lead);
         font-weight: 700;
+        font-variant-numeric: tabular-nums;
         color: var(--color-foreground);
     }
 
     /* Episodes List */
     .episodes-list {
-        display: flex;
-        flex-direction: column;
-        gap: 0.5rem;
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 0.625rem;
+    }
+
+    @media (width >= 56rem) {
+        .episodes-list {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 0.75rem;
+        }
     }
 
     .episode-card {
         display: flex;
         align-items: center;
         gap: 0.75rem;
-        padding: 0.75rem;
+        padding: 0.875rem;
         background: var(--color-surface);
         border: 1px solid var(--color-border);
         border-radius: var(--radius-card);
-        transition: all 0.2s ease;
+        transition: border-color 0.2s ease, transform 0.2s ease;
         text-decoration: none;
+        min-width: 0;
     }
 
     .episode-card:hover {
         border-color: var(--color-accent);
-        transform: translateX(4px);
+        transform: translateY(-2px);
     }
 
     .episode-image {
@@ -1041,6 +1077,7 @@ const todayMinutes = chartData[today - 1]?.minutes ?? 0;
     .episode-duration {
         font-family: var(--font-mono);
         font-size: var(--text-label);
+        font-variant-numeric: tabular-nums;
         color: var(--color-muted);
         white-space: nowrap;
     }
@@ -1075,6 +1112,7 @@ const todayMinutes = chartData[today - 1]?.minutes ?? 0;
     .episode-progress-text {
         font-family: var(--font-mono);
         font-size: var(--text-label);
+        font-variant-numeric: tabular-nums;
         color: var(--color-muted);
     }
 
@@ -1103,12 +1141,20 @@ const todayMinutes = chartData[today - 1]?.minutes ?? 0;
 
     .category-header {
         display: flex;
+        flex-wrap: wrap;
         align-items: center;
-        gap: 0.5rem;
-        padding: 1rem 1.5rem;
+        gap: 0.5rem 0.625rem;
+        min-height: var(--tap);
+        padding: 0.875rem 1rem;
         cursor: pointer;
         list-style: none;
         user-select: none;
+    }
+
+    @media (width >= 40rem) {
+        .category-header {
+            padding: 1rem 1.25rem;
+        }
     }
 
     .category-header::-webkit-details-marker {
@@ -1126,17 +1172,22 @@ const todayMinutes = chartData[today - 1]?.minutes ?? 0;
 
     .category-icon {
         font-size: var(--text-lead);
+        flex-shrink: 0;
     }
 
     .category-name {
         font-weight: 600;
         color: var(--color-foreground);
+        min-width: 0;
     }
 
     .category-count {
+        font-family: var(--font-mono);
         font-size: var(--text-label);
-        color: var(--color-muted);
-        background: var(--color-border);
+        font-variant-numeric: tabular-nums;
+        color: var(--color-foreground);
+        background: var(--color-surface-raised);
+        border: 1px solid var(--color-border);
         padding: 0.125rem 0.5rem;
         border-radius: 9999px;
         white-space: nowrap;
@@ -1144,7 +1195,9 @@ const todayMinutes = chartData[today - 1]?.minutes ?? 0;
     }
 
     .category-episodes {
+        font-family: var(--font-mono);
         font-size: var(--text-label);
+        font-variant-numeric: tabular-nums;
         color: var(--color-accent);
         background: color-mix(in srgb, var(--color-accent) 15%, transparent);
         padding: 0.125rem 0.5rem;
@@ -1157,6 +1210,7 @@ const todayMinutes = chartData[today - 1]?.minutes ?? 0;
         margin-left: auto;
         width: 20px;
         height: 20px;
+        flex-shrink: 0;
         color: var(--color-muted);
         transition: transform 0.2s ease;
     }
@@ -1172,20 +1226,27 @@ const todayMinutes = chartData[today - 1]?.minutes ?? 0;
 
     .podcasts-grid {
         display: grid;
-        grid-template-columns: repeat(1, 1fr);
-        gap: 1rem;
-        padding: 0 1.5rem 1.5rem 1.5rem;
+        grid-template-columns: 1fr;
+        gap: 0.75rem;
+        padding: 0 1rem 1rem;
     }
 
-    @media (min-width: 480px) {
+    @media (width >= 30rem) {
         .podcasts-grid {
-            grid-template-columns: repeat(2, 1fr);
+            grid-template-columns: repeat(2, minmax(0, 1fr));
         }
     }
 
-    @media (min-width: 768px) {
+    @media (width >= 40rem) {
         .podcasts-grid {
-            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            padding: 0 1.25rem 1.25rem;
+        }
+    }
+
+    @media (width >= 56rem) {
+        .podcasts-grid {
+            grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
         }
     }
 
@@ -1196,9 +1257,10 @@ const todayMinutes = chartData[today - 1]?.minutes ?? 0;
         background: var(--color-background);
         border: 1px solid var(--color-border);
         border-radius: var(--radius-card);
-        transition: all 0.2s ease;
+        transition: border-color 0.2s ease;
         text-decoration: none;
         overflow: hidden;
+        min-width: 0;
     }
 
     .podcast-card:hover {
@@ -1258,5 +1320,3 @@ const todayMinutes = chartData[today - 1]?.minutes ?? 0;
     }
 
 </style>
-
-<BackToTop />

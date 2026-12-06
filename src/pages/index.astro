@@ -63,6 +63,7 @@ const finishedLabel = (item: (typeof shelf)[number]["item"]) => {
 
 const socials = [
     { name: "GitHub", href: siteConfig.social.github },
+    { name: "YouTube", href: siteConfig.social.youtube },
     { name: "Bluesky", href: siteConfig.social.bluesky },
     { name: "LinkedIn", href: siteConfig.social.linkedin },
     { name: "X", href: siteConfig.social.twitter },
@@ -85,10 +86,26 @@ const terminalData = {
         date: formatMonth(new Date(post.data.date)),
     })),
     projects: featuredProjects.map((project) => ({
+        slug: project.slug,
         name: project.entry.data.title,
         url: project.url,
         description: project.entry.data.tagline,
     })),
+    allProjects: projectsData.projects.map((project) => ({
+        slug: project.slug,
+        name: project.entry.data.title,
+        url: project.url,
+        description: project.entry.data.tagline,
+    })),
+    films: projectsData.projects
+        .filter((project) => Boolean(project.entry.data.video))
+        .map((project) => ({
+            slug: project.slug,
+            name: project.entry.data.title,
+            url: project.url,
+            duration: project.entry.data.video!.duration,
+            kind: project.entry.data.video!.kind,
+        })),
     socials,
 };
 const terminalJson = JSON.stringify(terminalData).replace(/</g, "\\u003c");
@@ -97,8 +114,9 @@ const terminalJson = JSON.stringify(terminalData).replace(/</g, "\\u003c");
 <BaseLayout
     title="Home"
     description="Homepage and blog by Niklas Heer - Leadership, DevSecOps and Quality"
+    layout="wide"
 >
-    <div class="home wide-breakout">
+    <div class="home">
         <!-- Hero: who this is, in plain text, beside a small working terminal. -->
         <section class="hero">
             <div class="hero-intro">
@@ -224,6 +242,12 @@ const terminalJson = JSON.stringify(terminalData).replace(/</g, "\\u003c");
                         />
                     </form>
                 </div>
+                <div class="terminal-pills" role="group" aria-label="Quick commands">
+                    <button type="button" class="terminal-pill" data-terminal-pill="now">now</button>
+                    <button type="button" class="terminal-pill" data-terminal-pill="films">films</button>
+                    <button type="button" class="terminal-pill" data-terminal-pill="projects">projects</button>
+                    <button type="button" class="terminal-pill" data-terminal-pill="help">help</button>
+                </div>
                 <script type="application/json" is:inline data-terminal-data set:html={terminalJson} />
             </div>
         </section>
@@ -317,7 +341,7 @@ const terminalJson = JSON.stringify(terminalData).replace(/</g, "\\u003c");
                                 project={project}
                                 now={projectsData.now}
                                 heading="h3"
-                                sizes="(min-width: 68rem) 21rem, (min-width: 40rem) 30vw, 6.5rem"
+                                sizes="(min-width: 60rem) 24rem, (min-width: 38rem) 46vw, 92vw"
                             />
                         ))}
                     </ul>
@@ -417,7 +441,7 @@ const terminalJson = JSON.stringify(terminalData).replace(/</g, "\\u003c");
     .hero-socials {
         display: flex;
         flex-wrap: wrap;
-        gap: 0.25rem 1.25rem;
+        gap: 0.125rem 1.25rem;
         font-size: var(--text-small);
         font-weight: 500;
     }
@@ -426,8 +450,8 @@ const terminalJson = JSON.stringify(terminalData).replace(/</g, "\\u003c");
         display: inline-flex;
         align-items: center;
         gap: 0.4em;
-        /* Comfortable to tap without growing the row. */
-        padding-block: 0.25rem;
+        min-height: var(--tap);
+        padding-block: 0.375rem;
         color: var(--color-foreground);
         text-decoration: underline;
         text-underline-offset: 0.25em;
@@ -449,11 +473,11 @@ const terminalJson = JSON.stringify(terminalData).replace(/</g, "\\u003c");
         color: currentColor;
     }
 
-    @media (min-width: 56rem) {
+    @media (width >= 50rem) {
         .hero {
-            grid-template-columns: minmax(0, 1fr) minmax(0, 27rem);
+            grid-template-columns: minmax(0, 1fr) minmax(0, clamp(20rem, 42%, 27rem));
             align-items: start;
-            gap: 3.5rem;
+            gap: clamp(2rem, 3.5vw, 3.5rem);
             margin-bottom: 4.5rem;
         }
 
@@ -661,28 +685,33 @@ const terminalJson = JSON.stringify(terminalData).replace(/</g, "\\u003c");
         }
     }
 
-    /* Featured projects */
+    /* Featured projects: smooth 1 -> 2 -> 3 column progression. */
     .home-projects {
         display: grid;
-        grid-template-columns: minmax(0, 1fr);
-        gap: 0.75rem;
-    }
-
-    @media (min-width: 40rem) {
-        .home-projects {
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: 1rem;
-        }
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 17.5rem), 1fr));
+        gap: 1rem;
     }
 
     /*
-     * Shelf: covers stand on one continuous line, captions hang below it.
-     * The cells touch so the line runs unbroken; the spacing is inside them.
+     * Shelf: horizontal scroll-snap row on phones so every cover keeps its
+     * status, title, and author; a 5-column shelf line from 40rem upward.
      */
     .shelf {
-        --shelf-gap: 0.875rem;
-        display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
+        --shelf-gap: 1rem;
+        display: flex;
+        overflow-x: auto;
+        scroll-snap-type: x proximity;
+        gap: 0;
+        max-width: 100%;
+        padding-bottom: 0.75rem;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: thin;
+    }
+
+    .shelf-item {
+        flex: 0 0 9.25rem;
+        min-width: 0;
+        scroll-snap-align: start;
     }
 
     .shelf-book {
@@ -768,27 +797,18 @@ const terminalJson = JSON.stringify(terminalData).replace(/</g, "\\u003c");
         color: var(--color-muted);
     }
 
-    /* Phones show four covers; names stay available to assistive technology. */
-    @media (max-width: 39.99rem) {
-        .shelf-item:nth-child(n + 5) {
-            display: none;
-        }
-
-        .shelf-title,
-        .shelf-author {
-            position: absolute;
-            width: 1px;
-            height: 1px;
-            overflow: hidden;
-            clip-path: inset(50%);
-            white-space: nowrap;
-        }
-    }
-
-    @media (min-width: 40rem) {
+    @media (width >= 40rem) {
         .shelf {
             --shelf-gap: 1.5rem;
+            display: grid;
             grid-template-columns: repeat(5, minmax(0, 1fr));
+            gap: 0;
+            overflow-x: visible;
+            padding-bottom: 0;
+        }
+
+        .shelf-item {
+            flex: initial;
         }
     }
 </style>
@@ -997,6 +1017,46 @@ const terminalJson = JSON.stringify(terminalData).replace(/</g, "\\u003c");
         border-right: 0.6ch solid var(--term-accent);
     }
 
+    /* Tappable quick commands on narrow/touch screens, kept outside replay layout. */
+    .terminal .terminal-pills {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        padding: 0.625rem 1rem 0.75rem;
+        background: color-mix(in srgb, var(--term-bar) 65%, var(--term-bg));
+        border-top: 1px solid var(--term-border);
+    }
+
+    .terminal .terminal-pill {
+        display: inline-flex;
+        align-items: center;
+        min-height: var(--tap, 2.75rem);
+        padding: 0.375rem 0.875rem;
+        font-family: var(--font-mono);
+        font-size: var(--text-label);
+        font-weight: 500;
+        color: var(--term-muted);
+        background: var(--term-bar);
+        border: 1px solid var(--term-border);
+        border-radius: 999px;
+        cursor: pointer;
+        transition:
+            color 150ms ease,
+            border-color 150ms ease;
+    }
+
+    .terminal .terminal-pill:hover,
+    .terminal .terminal-pill:focus-visible {
+        color: var(--term-accent-hover);
+        border-color: var(--term-accent);
+    }
+
+    @media (width >= 50rem) {
+        .terminal .terminal-pills {
+            display: none;
+        }
+    }
+
     @media (max-width: 30rem) {
         .terminal .terminal-screen {
             padding: 0.875rem 1rem 1rem;
@@ -1025,15 +1085,24 @@ const terminalJson = JSON.stringify(terminalData).replace(/</g, "\\u003c");
     import { navigate } from "astro:transitions/client";
 
     type Section = { name: string; path: string };
+    type ProjectSummary = { slug: string; name: string; url: string; description: string };
+    type FilmSummary = { slug: string; name: string; url: string; duration: number; kind: string };
     type TerminalData = {
         sections: Section[];
         posts: { title: string; url: string; date: string }[];
-        projects: { name: string; url: string; description: string }[];
+        projects: ProjectSummary[];
+        allProjects: ProjectSummary[];
+        films: FilmSummary[];
         socials: { name: string; href: string }[];
     };
     type Command = { help: string; run: (args: string[]) => void | Promise<void> };
 
     const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+    const formatDuration = (seconds: number) => {
+        const mins = Math.floor(seconds / 60);
+        const secs = String(seconds % 60).padStart(2, "0");
+        return `${mins}:${secs}`;
+    };
 
     function setupShell(terminal: HTMLElement) {
         const dataNode = terminal.querySelector("[data-terminal-data]");
@@ -1111,8 +1180,19 @@ const terminalJson = JSON.stringify(terminalData).replace(/</g, "\\u003c");
             whoami: { help: "who runs this site", run: () => replay("whoami") },
             now: { help: "reading, hearing, writing", run: () => replay("now") },
             ls: {
-                help: "list the sections",
-                run: () => list(data.sections.map((section) => [link(`${section.name}/`, section.path)]), true),
+                help: "list sections or projects",
+                run: ([target = ""]) => {
+                    const clean = target.toLowerCase().replace(/\/$/, "");
+                    if (clean === "projects") {
+                        const items = data.allProjects?.length ? data.allProjects : data.projects;
+                        return list(items.map((project) => [link(project.name, project.url), dim(project.description)]));
+                    }
+                    if (clean === "films") return commands.films.run([]);
+                    if (clean && clean !== "." && clean !== "~") {
+                        return fail(`ls: cannot access '${target}': try ls or ls projects`);
+                    }
+                    list(data.sections.map((section) => [link(`${section.name}/`, section.path)]), true);
+                },
             },
             cd: {
                 help: "open a section",
@@ -1131,6 +1211,31 @@ const terminalJson = JSON.stringify(terminalData).replace(/</g, "\\u003c");
             projects: {
                 help: "featured open source",
                 run: () => list(data.projects.map((project) => [link(project.name, project.url), dim(project.description)])),
+            },
+            films: {
+                help: "projects with video demos",
+                run: () => {
+                    const films = data.films ?? [];
+                    if (films.length === 0) return say("No project films yet.");
+                    list(films.map((film) => [link(film.name, film.url), dim(`${film.slug} · ${formatDuration(film.duration)}`)]));
+                },
+            },
+            play: {
+                help: "watch a project film (play <slug>)",
+                run: async ([target = ""]) => {
+                    const films = data.films ?? [];
+                    const clean = target.toLowerCase().trim();
+                    if (!clean) {
+                        const hint = films.length ? `Available: ${films.map((film) => film.slug).join(", ")}` : "No project films yet.";
+                        return fail(`usage: play <slug>. ${hint}`);
+                    }
+                    const film = films.find((entry) => entry.slug.toLowerCase() === clean || entry.name.toLowerCase() === clean);
+                    if (!film) return fail(`play: no film for '${target}'. Try films.`);
+                    const destination = `${film.url}#film`;
+                    say(`opening ${film.name} (${destination})`);
+                    await wait(150);
+                    await navigate(destination);
+                },
             },
             contact: {
                 help: "where to find me",
@@ -1175,10 +1280,7 @@ const terminalJson = JSON.stringify(terminalData).replace(/</g, "\\u003c");
         const entered: string[] = [];
         let cursor = 0;
 
-        form.addEventListener("submit", async (event) => {
-            event.preventDefault();
-            const raw = input.value.trim();
-            input.value = "";
+        async function runCommand(raw: string) {
             echo(raw);
             if (!raw) return;
             entered.push(raw);
@@ -1187,7 +1289,22 @@ const terminalJson = JSON.stringify(terminalData).replace(/</g, "\\u003c");
             const command = commands[name] ?? hidden[name];
             if (!command) return fail(`command not found: ${name}. Try help.`);
             await command.run(args);
+        }
+
+        form.addEventListener("submit", async (event) => {
+            event.preventDefault();
+            const raw = input.value.trim();
+            input.value = "";
+            await runCommand(raw);
         });
+
+        for (const pill of terminal.querySelectorAll<HTMLButtonElement>("[data-terminal-pill]")) {
+            pill.addEventListener("click", async () => {
+                const command = pill.dataset.terminalPill?.trim();
+                if (!command) return;
+                await runCommand(command);
+            });
+        }
 
         input.addEventListener("keydown", (event) => {
             if (event.key === "ArrowUp" || event.key === "ArrowDown") {
@@ -1199,7 +1316,13 @@ const terminalJson = JSON.stringify(terminalData).replace(/</g, "\\u003c");
                 const [name, partial] = input.value.split(/\s+/);
                 const pool = partial === undefined
                     ? Object.keys(commands)
-                    : name === "cd" ? data.sections.map((section) => section.name) : [];
+                    : name === "cd"
+                        ? data.sections.map((section) => section.name)
+                        : name === "play"
+                            ? (data.films ?? []).map((film) => film.slug)
+                            : name === "ls"
+                                ? ["projects", "films"]
+                                : [];
                 const prefix = partial ?? name;
                 const match = pool.find((candidate) => candidate.startsWith(prefix));
                 if (match) {
@@ -1214,7 +1337,7 @@ const terminalJson = JSON.stringify(terminalData).replace(/</g, "\\u003c");
 
         terminal.addEventListener("click", (event) => {
             if (terminal.dataset.playing) return;
-            if ((event.target as Element).closest("a, input")) return;
+            if ((event.target as Element).closest("a, input, button")) return;
             input.focus({ preventScroll: true });
         });
     }

@@ -1,0 +1,449 @@
+---
+// Privacy-first project video player (<project-film>). Renders a first-party
+// Astro-processed poster with ink-and-terminal controls; zero requests go to
+// YouTube or the MP4 until the visitor clicks play.
+import { Image, getImage } from "astro:assets";
+import ProjectIcon from "./ProjectIcon.astro";
+import type { ProjectEntry } from "../../utils/project-data";
+
+interface Props {
+    slug: string;
+    title: string;
+    video: NonNullable<ProjectEntry["data"]["video"]>;
+    eager?: boolean;
+}
+
+const { slug, title, video, eager = false } = Astro.props;
+
+const formatDuration = (seconds: number) => {
+    const mins = Math.floor(seconds / 60);
+    const secs = Math.floor(seconds % 60);
+    return `${mins}:${String(secs).padStart(2, "0")}`;
+};
+
+const isYouTube = Boolean(video.youtube);
+const durationLabel = formatDuration(video.duration);
+const youtubeUrl = video.youtube ? `https://youtu.be/${video.youtube}` : null;
+const kindBadge = video.kind === "film" ? "FILM" : "DEMO";
+const playLabel = video.kind === "film" ? "play film" : "play demo";
+const posterAsset = !isYouTube ? await getImage({ src: video.poster, width: 1280 }) : null;
+---
+
+<figure class="project-video">
+    <project-film
+        id="film"
+        data-youtube={video.youtube}
+        data-src={video.src}
+        data-loop={video.src ? (video.loop ? "true" : "false") : undefined}
+        data-poster={posterAsset?.src}
+        data-title={title}
+        style={`view-transition-name: film-${slug};`}
+    >
+        <div class="film-stage" data-film-stage>
+            <Image
+                src={video.poster}
+                alt={video.posterAlt}
+                widths={[640, 960, 1280, 1600]}
+                sizes="(min-width: 68rem) 72rem, calc(100vw - 2.25rem)"
+                loading={eager ? "eager" : "lazy"}
+                fetchpriority={eager ? "high" : undefined}
+                class="film-poster"
+            />
+            <button
+                type="button"
+                class="film-trigger"
+                data-film-trigger
+                aria-label={`Play ${title} ${video.kind} (${durationLabel})`}
+            >
+                <span class="film-scrim" aria-hidden="true" />
+                <span class="film-controls" aria-hidden="true">
+                    <span class="film-play-pill">
+                        <span class="film-prompt">❯</span>
+                        <ProjectIcon name="play" class="film-play-icon" />
+                        <span>{playLabel}</span>
+                    </span>
+                    <span class="film-duration">
+                        <span class="film-duration-dot" />
+                        <span>{durationLabel}</span>
+                    </span>
+                </span>
+            </button>
+            <noscript>
+                {youtubeUrl ? (
+                    <a
+                        href={youtubeUrl}
+                        class="film-noscript-link"
+                        rel="noopener noreferrer"
+                        aria-label={`Watch ${title} on YouTube (${durationLabel})`}
+                    >
+                        <span class="film-scrim" aria-hidden="true" />
+                        <span class="film-controls" aria-hidden="true">
+                            <span class="film-play-pill">
+                                <span class="film-prompt">❯</span>
+                                <ProjectIcon name="play" class="film-play-icon" />
+                                <span>watch on youtube</span>
+                            </span>
+                            <span class="film-duration">
+                                <span class="film-duration-dot" />
+                                <span>{durationLabel}</span>
+                            </span>
+                        </span>
+                    </a>
+                ) : (
+                    <video
+                        class="film-noscript-video"
+                        controls
+                        playsinline
+                        preload="none"
+                        poster={posterAsset?.src}
+                        loop={video.loop || undefined}
+                        muted={video.loop || undefined}
+                    >
+                        <source src={video.src} type="video/mp4" />
+                    </video>
+                )}
+            </noscript>
+        </div>
+    </project-film>
+
+    {(video.caption || youtubeUrl) && (
+        <figcaption class="film-caption">
+            {video.caption && <span class="film-caption-text">{video.caption}</span>}
+            {youtubeUrl && (
+                <a href={youtubeUrl} class="film-youtube-link" rel="noopener noreferrer">
+                    Watch on YouTube <span aria-hidden="true">↗</span>
+                </a>
+            )}
+        </figcaption>
+    )}
+</figure>
+
+<script>
+    const YOUTUBE_ID_RE = /^[\w-]{11}$/;
+    const LOCAL_MP4_RE = /^\/assets\/projects\/[\w-]+\/[\w.-]+\.mp4$/;
+
+    class ProjectFilmElement extends HTMLElement {
+        private savedStage: HTMLElement | null = null;
+        private activeMedia: HTMLIFrameElement | HTMLVideoElement | null = null;
+        private boundClick = (event: Event) => {
+            const target = event.target as HTMLElement | null;
+            if (target?.closest("[data-film-trigger]")) {
+                this.activate();
+            }
+        };
+
+        connectedCallback() {
+            this.addEventListener("click", this.boundClick);
+        }
+
+        disconnectedCallback() {
+            this.removeEventListener("click", this.boundClick);
+            this.reset();
+        }
+
+        activate() {
+            if (this.activeMedia) return;
+
+            for (const other of document.querySelectorAll<ProjectFilmElement>("project-film")) {
+                if (other !== this) other.reset();
+            }
+
+            const stage = this.querySelector<HTMLElement>("[data-film-stage]");
+            const youtubeId = this.dataset.youtube;
+            const src = this.dataset.src;
+            const title = this.dataset.title ?? "Project";
+
+            let media: HTMLIFrameElement | HTMLVideoElement | null = null;
+
+            if (youtubeId && YOUTUBE_ID_RE.test(youtubeId)) {
+                const iframe = document.createElement("iframe");
+                iframe.src = `https://www.youtube-nocookie.com/embed/${youtubeId}?autoplay=1&rel=0&playsinline=1`;
+                iframe.title = `${title} video`;
+                iframe.allow =
+                    "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+                iframe.allowFullscreen = true;
+                iframe.setAttribute("allowfullscreen", "");
+                iframe.referrerPolicy = "strict-origin-when-cross-origin";
+                iframe.tabIndex = 0;
+                media = iframe;
+            } else if (src && LOCAL_MP4_RE.test(src)) {
+                const video = document.createElement("video");
+                video.controls = true;
+                video.autoplay = true;
+                video.playsInline = true;
+                video.preload = "metadata";
+                if (this.dataset.loop === "true") {
+                    video.loop = true;
+                    video.muted = true;
+                }
+                if (this.dataset.poster) {
+                    video.poster = this.dataset.poster;
+                }
+                const source = document.createElement("source");
+                source.src = src;
+                source.type = "video/mp4";
+                video.append(source);
+                media = video;
+            }
+
+            if (!media) return;
+
+            if (stage) {
+                this.savedStage = stage;
+                stage.remove();
+            }
+            this.activeMedia = media;
+            this.dataset.playing = "true";
+            this.append(media);
+            media.focus({ preventScroll: true });
+            if (media instanceof HTMLVideoElement) {
+                media.play().catch(() => {
+                    // Browser autoplay policy may require a second tap when unmuted.
+                });
+            }
+        }
+
+        reset() {
+            if (!this.activeMedia) return;
+            if (this.activeMedia instanceof HTMLVideoElement) {
+                this.activeMedia.pause();
+                this.activeMedia.removeAttribute("src");
+                this.activeMedia.innerHTML = "";
+                this.activeMedia.load();
+            }
+            this.activeMedia.remove();
+            this.activeMedia = null;
+            delete this.dataset.playing;
+            if (this.savedStage && !this.contains(this.savedStage)) {
+                this.append(this.savedStage);
+            }
+        }
+    }
+
+    if (!customElements.get("project-film")) {
+        customElements.define("project-film", ProjectFilmElement);
+        document.addEventListener("astro:before-swap", () => {
+            for (const film of document.querySelectorAll<ProjectFilmElement>("project-film")) {
+                film.reset();
+            }
+        });
+    }
+</script>
+
+<style>
+    .project-video {
+        margin: 0 0 2.5rem;
+    }
+
+    project-film {
+        position: relative;
+        display: block;
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        min-height: 200px;
+        overflow: hidden;
+        background: var(--term-bg);
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-panel);
+        scroll-margin-top: 2rem;
+    }
+
+    .film-stage {
+        position: relative;
+        width: 100%;
+        height: 100%;
+    }
+
+    .film-poster {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    .film-stage:has(.film-trigger:hover) .film-poster,
+    .film-stage:has(.film-trigger:focus-visible) .film-poster {
+        transform: scale(1.015);
+    }
+
+    .film-trigger,
+    .film-noscript-link {
+        position: absolute;
+        inset: 0;
+        display: block;
+        width: 100%;
+        height: 100%;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        color: var(--term-fg);
+        text-align: left;
+        cursor: pointer;
+    }
+
+    .film-noscript-link {
+        z-index: 4;
+        text-decoration: none;
+    }
+
+    .film-trigger:focus-visible,
+    .film-noscript-link:focus-visible {
+        outline: 2px solid var(--term-accent);
+        outline-offset: -2px;
+        border-radius: var(--radius-panel);
+    }
+
+    .film-scrim {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background:
+            linear-gradient(
+                to top,
+                rgb(19 16 25 / 0.84) 0%,
+                rgb(19 16 25 / 0.36) 36%,
+                transparent 72%
+            ),
+            linear-gradient(
+                to bottom right,
+                rgb(19 16 25 / 0.45) 0%,
+                transparent 32%
+            );
+    }
+
+    .film-badge {
+        position: absolute;
+        top: clamp(0.625rem, 1.5vw, 1rem);
+        left: clamp(0.625rem, 1.5vw, 1rem);
+        display: inline-flex;
+        align-items: center;
+        padding: 0.2rem 0.55rem;
+        font-family: var(--font-mono);
+        font-size: var(--text-label);
+        font-weight: 500;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--term-fg);
+        background: rgb(20 17 28 / 0.82);
+        backdrop-filter: blur(8px);
+        border: 1px solid rgb(236 232 244 / 0.18);
+        border-radius: var(--radius-chip);
+    }
+
+    .film-controls {
+        position: absolute;
+        inset-inline: clamp(0.625rem, 1.5vw, 1rem);
+        bottom: clamp(0.625rem, 1.5vw, 1rem);
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem 0.75rem;
+    }
+
+    .film-play-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        min-height: var(--tap);
+        padding: 0.5rem 1.05rem;
+        font-family: var(--font-mono);
+        font-size: var(--text-small);
+        font-weight: 550;
+        color: var(--term-fg);
+        background: rgb(20 17 28 / 0.9);
+        backdrop-filter: blur(10px);
+        border: 1px solid color-mix(in srgb, var(--term-accent) 70%, transparent);
+        border-radius: 999px;
+        box-shadow: 0 8px 24px rgb(0 0 0 / 0.35);
+        transition:
+            background-color 0.15s ease,
+            border-color 0.15s ease,
+            transform 0.15s ease;
+    }
+
+    .film-prompt,
+    .film-play-pill :global(.film-play-icon) {
+        color: var(--term-accent);
+    }
+
+    .film-trigger:hover .film-play-pill,
+    .film-trigger:focus-visible .film-play-pill,
+    .film-noscript-link:hover .film-play-pill {
+        background: color-mix(in srgb, var(--term-accent) 22%, var(--term-bg));
+        border-color: var(--term-accent-hover);
+        transform: translateY(-1px);
+    }
+
+    .film-duration {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        padding: 0.35rem 0.7rem;
+        font-family: var(--font-mono);
+        font-size: var(--text-label);
+        font-weight: 550;
+        font-variant-numeric: tabular-nums;
+        color: #f5cf5a;
+        background: rgb(20 17 28 / 0.88);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgb(245 207 90 / 0.4);
+        border-radius: 999px;
+    }
+
+    .film-duration-dot {
+        width: 0.4rem;
+        height: 0.4rem;
+        border-radius: 999px;
+        background: #f5cf5a;
+        flex-shrink: 0;
+    }
+
+    .film-noscript-video,
+    project-film :global(iframe),
+    project-film :global(video) {
+        position: absolute;
+        inset: 0;
+        z-index: 5;
+        display: block;
+        width: 100%;
+        height: 100%;
+        border: 0;
+        background: var(--term-bg);
+    }
+
+    .film-caption {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 0.375rem 1.25rem;
+        margin-top: 0.625rem;
+        font-size: var(--text-small);
+        color: var(--color-muted);
+    }
+
+    .film-caption-text {
+        text-wrap: pretty;
+    }
+
+    .film-youtube-link {
+        margin-left: auto;
+        font-family: var(--font-mono);
+        font-size: var(--text-label);
+        color: var(--color-muted);
+        white-space: nowrap;
+        text-decoration: underline;
+        text-underline-offset: 0.2em;
+        text-decoration-color: transparent;
+        transition:
+            color 0.15s ease,
+            text-decoration-color 0.15s ease;
+    }
+
+    .film-youtube-link:hover {
+        color: var(--color-accent);
+        text-decoration-color: currentColor;
+    }
+</style>

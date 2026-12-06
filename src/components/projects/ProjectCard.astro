@@ -19,21 +19,35 @@ const {
     project,
     now,
     heading: Heading = "h4",
-    sizes = "(min-width: 68rem) 21rem, (min-width: 40rem) 45vw, 6.5rem",
+    sizes = "(min-width: 68rem) 21rem, (min-width: 34rem) 45vw, 9.5rem",
 } = Astro.props;
 const { data } = project.entry;
 const language = project.stats.languages[0];
 const lastCommit = project.stats.lastCommit ? formatRelative(project.stats.lastCommit, now) : null;
+const ageDays = (now.getTime() - data.started.getTime()) / 86_400_000;
+const isNew = !data.hideActivity && ageDays >= 0 && ageDays <= 30;
+const formatDuration = (seconds: number) =>
+    `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`;
+const videoDuration = data.video ? formatDuration(data.video.duration) : null;
 ---
 
-<li class="project-card" data-project={project.slug}>
-    <Image src={data.cover} alt="" widths={[360, 560, 720]} sizes={sizes} class="project-thumb" />
+<li class="project-card" data-project={project.slug} data-has-video={data.video ? "true" : "false"}>
+    <div class="project-thumb-wrap">
+        <Image src={data.cover} alt="" widths={[360, 560, 720]} sizes={sizes} class="project-thumb" />
+        {data.video && videoDuration && (
+            <span class="video-pill" aria-hidden="true">
+                <ProjectIcon name="play" class="video-pill-icon" />
+                <span class="mono">{videoDuration}</span>
+            </span>
+        )}
+    </div>
     <div class="project-card-body">
         <Heading class="project-card-title">
             <a href={project.url}>{data.title}</a>
         </Heading>
         <p class="project-card-tagline">{data.tagline}</p>
         <p class="project-card-meta">
+            {isNew && <span class="new-badge">new</span>}
             {data.visibility === "private" ? (
                 <span class="private-badge"><ProjectIcon name="lock" />private</span>
             ) : (
@@ -55,6 +69,7 @@ const lastCommit = project.stats.lastCommit ? formatRelative(project.stats.lastC
 <style>
     .mono {
         font-family: var(--font-mono);
+        font-variant-numeric: tabular-nums;
     }
 
     .sr-only {
@@ -77,20 +92,53 @@ const lastCommit = project.stats.lastCommit ? formatRelative(project.stats.lastC
         transition: border-color 0.15s ease;
     }
 
+    .project-card[hidden] {
+        display: none;
+    }
+
     .project-card:hover {
         border-color: color-mix(in srgb, var(--color-accent) 55%, var(--color-border));
+    }
+
+    .project-thumb-wrap {
+        position: relative;
+        overflow: hidden;
+        aspect-ratio: 2 / 1;
+        border-bottom: 1px solid var(--color-border);
+        background: var(--color-background);
     }
 
     .project-thumb {
         display: block;
         width: 100%;
-        height: auto;
-        aspect-ratio: 2 / 1;
+        height: 100%;
         object-fit: cover;
         /* Covers are 16:10; terminal captures leave the lower part empty. */
         object-position: top center;
-        border-bottom: 1px solid var(--color-border);
-        background: var(--color-background);
+    }
+
+    .video-pill {
+        position: absolute;
+        right: 0.45rem;
+        bottom: 0.45rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.25rem;
+        padding: 0.15rem 0.45rem;
+        font-size: 0.75rem;
+        font-weight: 600;
+        line-height: 1.25;
+        color: #f5cf5a;
+        background: rgb(20 17 28 / 0.88);
+        border: 1px solid rgb(245 207 90 / 0.4);
+        border-radius: 999px;
+        pointer-events: none;
+    }
+
+    .video-pill :global(.video-pill-icon) {
+        width: 0.72em;
+        height: 0.72em;
+        vertical-align: 0;
     }
 
     .project-card-body {
@@ -98,6 +146,7 @@ const lastCommit = project.stats.lastCommit ? formatRelative(project.stats.lastC
         flex: 1;
         flex-direction: column;
         gap: 0.25rem;
+        min-width: 0;
         padding: 0.875rem 1rem 1rem;
     }
 
@@ -134,7 +183,7 @@ const lastCommit = project.stats.lastCommit ? formatRelative(project.stats.lastC
         display: flex;
         flex-wrap: wrap;
         align-items: center;
-        gap: 0.25rem 0.875rem;
+        gap: 0.25rem 0.75rem;
         margin-top: 0.625rem;
         font-size: var(--text-label);
         color: var(--color-muted);
@@ -162,6 +211,18 @@ const lastCommit = project.stats.lastCommit ? formatRelative(project.stats.lastC
         border-radius: 999px;
     }
 
+    .new-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.05rem 0.45rem;
+        font-family: var(--font-mono);
+        letter-spacing: 0.02em;
+        color: var(--color-mark-ink);
+        background: color-mix(in srgb, var(--color-mark) 12%, transparent);
+        border: 1px solid color-mix(in srgb, var(--color-mark) 45%, transparent);
+        border-radius: 999px;
+    }
+
     .language-dot {
         width: 0.5rem;
         height: 0.5rem;
@@ -169,8 +230,9 @@ const lastCommit = project.stats.lastCommit ? formatRelative(project.stats.lastC
         box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-foreground) 18%, transparent);
     }
 
-    /* Phones: a compact row with a small, uncropped preview beside the text. */
-    @media (max-width: 40rem) {
+    /* Narrow phones: clean horizontal row with a legible 16:10 thumbnail.
+       Uses width < 34rem so it never collides with 40rem desktop/tablet grids. */
+    @media (width < 34rem) {
         .project-card {
             flex-direction: row;
             align-items: flex-start;
@@ -178,17 +240,26 @@ const lastCommit = project.stats.lastCommit ? formatRelative(project.stats.lastC
             padding: 0.75rem;
         }
 
-        .project-thumb {
+        .project-thumb-wrap {
             flex-shrink: 0;
-            width: 6.5rem;
+            width: clamp(7.25rem, 36%, 9.5rem);
             aspect-ratio: 16 / 10;
-            object-position: center;
             border: 1px solid var(--color-border);
             border-radius: var(--radius-chip);
         }
 
+        .project-thumb {
+            object-position: center;
+        }
+
+        .video-pill {
+            right: 0.3rem;
+            bottom: 0.3rem;
+            padding: 0.1rem 0.35rem;
+            font-size: 0.6875rem;
+        }
+
         .project-card-body {
-            min-width: 0;
             padding: 0;
         }
 

@@ -12,7 +12,8 @@
    characters), `summary` (at most 220), `category`, `status`, `visibility`,
    `started`, `stack` (2 to 6 entries), `cover`, `coverAlt`, and `repo` for a
    public project only. Optional: `homepage`, `docs`, `install` (one line),
-   `featured`, `gallery` (up to 4 pictures with `src`, `alt` and `caption`),
+   `featured`, `video` (narrated YouTube film or local MP4 demo, see below),
+   `gallery` (up to 4 pictures with `src`, `alt` and `caption`),
    `posts`, `highlights` (exactly 3, at most 60 characters each) and
    `hideActivity`. The body is the write-up in Markdown.
 2. Put the images beside it in `src/content/projects/<slug>/` and reference them
@@ -34,6 +35,39 @@
 6. Refresh the snapshot (below) and commit the content file, its images and
    `src/data/projects.json` together. A unit test fails while a content file has
    no snapshot entry.
+
+## Video
+
+A project can declare an optional `video` block for a narrated YouTube film or a
+local MP4 walkthrough. When `video` is present, `<ProjectVideo>` replaces
+`cover` as the lead visual on `/projects/<slug>/`, the static `cover` moves into
+the Gallery as the first zoomable image, the page emits `VideoObject` JSON-LD,
+and cards show a duration badge. Projects with `kind: "film"` also appear in the
+"Short films" reel at the top of `/projects/`.
+
+```yaml
+video:
+  kind: film            # "film" (shown in the Short films reel) or "demo"
+  youtube: dQw4w9WgXcQ  # 11-character YouTube id (mutually exclusive with src)
+  # src: /assets/projects/<slug>/demo.mp4  # same-origin MP4 instead of youtube
+  poster: ./<slug>/poster.jpg
+  posterAlt: "Opening title frame of the project film."
+  duration: 58          # length in seconds (positive integer)
+  published: 2026-12-01
+  caption: "One-minute overview of the workflow." # optional, max 160 characters
+  loop: false           # optional, defaults to false; loops and mutes local MP4s
+```
+
+- Specify exactly one of `youtube` or `src`; the schema rejects both or neither.
+- `poster` is a first-party image next to the content file so Astro optimizes it
+  and the page sends zero requests to YouTube or Google before a visitor clicks
+  play.
+- Clicking play in YouTube mode loads `https://www.youtube-nocookie.com/embed/<id>`
+  with autoplay and moves focus to the iframe; without JavaScript, the poster
+  links directly to `https://youtu.be/<id>`.
+- Clicking play in local MP4 mode loads a native `<video>` element (`loop` and
+  `muted` when `loop: true`); without JavaScript, `<noscript>` renders the
+  native `<video>` with `preload="none"`.
 
 ## Public and private projects
 

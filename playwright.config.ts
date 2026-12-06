@@ -15,6 +15,7 @@ export default defineConfig({
   },
   projects: [
     { name: 'site', testMatch: 'site.spec.ts' },
+    { name: 'responsive', testMatch: 'responsive.spec.ts' },
     { name: 'articles', testMatch: 'articles.spec.ts' },
     { name: 'hub-article', testMatch: 'hub-article.spec.ts' },
     { name: 'article-components', testMatch: 'article-components.spec.ts' },

@@ -5,8 +5,9 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 import ActivityChart from "../../components/projects/ActivityChart.astro";
 import LanguageBar from "../../components/projects/LanguageBar.astro";
 import ProjectIcon from "../../components/projects/ProjectIcon.astro";
+import ProjectVideo from "../../components/projects/ProjectVideo.astro";
 import { CATEGORIES, STATUS_LABELS, getProjectsData, type Project } from "../../utils/project-data";
-import { formatCount, formatDay, formatMonth, formatRelative } from "../../utils/projects";
+import { formatDay, formatMonth, formatRelative } from "../../utils/projects";
 
 export async function getStaticPaths() {
     const { projects } = await getProjectsData();
@@ -34,6 +35,46 @@ const { Content } = await render(project.entry);
 const isPublic = data.visibility === "public";
 const category = CATEGORIES.find((entry) => entry.id === data.category)?.label;
 const ogImage = await getImage({ src: data.cover, width: 1200, format: "png" });
+
+const isoDuration = (seconds: number) => {
+    const mins = Math.floor(seconds / 60);
+    const secs = Math.floor(seconds % 60);
+    if (mins > 0 && secs > 0) return `PT${mins}M${secs}S`;
+    if (mins > 0) return `PT${mins}M`;
+    return `PT${secs}S`;
+};
+
+const posterOg = data.video ? await getImage({ src: data.video.poster, width: 1280 }) : null;
+const videoJsonLd = data.video
+    ? {
+          "@context": "https://schema.org",
+          "@type": "VideoObject",
+          name: `${data.title}: ${data.tagline}`,
+          description: data.video.caption ?? data.summary,
+          thumbnailUrl: posterOg ? [new URL(posterOg.src, Astro.site).href] : undefined,
+          uploadDate: data.video.published.toISOString(),
+          duration: isoDuration(data.video.duration),
+          ...(data.video.youtube
+              ? {
+                    embedUrl: `https://www.youtube-nocookie.com/embed/${data.video.youtube}`,
+                    contentUrl: `https://youtu.be/${data.video.youtube}`,
+                }
+              : {
+                    contentUrl: new URL(data.video.src!, Astro.site).href,
+                }),
+      }
+    : undefined;
+
+// When a video replaces the cover as the hero visual, keep the cover screenshot
+// zoomable as the first Gallery item unless it is already listed there.
+const galleryItems = data.video
+    ? [
+          ...(data.gallery.some((item) => item.src.src === data.cover.src)
+              ? []
+              : [{ src: data.cover, alt: data.coverAlt, caption: undefined as string | undefined }]),
+          ...data.gallery,
+      ]
+    : data.gallery;
 
 const number = (value: number) => value.toLocaleString("en-US");
 const facts = [
@@ -63,8 +104,8 @@ const links = [
 ].filter((link) => link !== null);
 ---
 
-<BaseLayout title={data.title} description={data.summary} image={ogImage.src}>
-    <article class="project wide-breakout" data-project={project.slug} data-visibility={data.visibility}>
+<BaseLayout title={data.title} description={data.summary} image={ogImage.src} layout="wide" jsonLd={videoJsonLd}>
+    <article class="project" data-project={project.slug} data-visibility={data.visibility}>
         <a href="/projects/" class="back-link"><ProjectIcon name="arrow-left" />All projects</a>
 
         <header class="project-header">
@@ -74,7 +115,7 @@ const links = [
             </p>
             <h1 class="project-title" style="view-transition-name: page-title;">{data.title}</h1>
             <p class="project-tagline">{data.tagline}</p>
-            {(links.length > 0 || data.install) && (
+            {(links.length > 0 || data.install || data.video) && (
                 <div class="project-actions">
                     {links.map((link, index) => (
                         <a href={link.href} class:list={["action", { primary: index === 0 }]} rel="noopener">
@@ -82,6 +123,12 @@ const links = [
                             {link.label}
                         </a>
                     ))}
+                    {data.video && (
+                        <a href="#film" class:list={["action", { primary: links.length === 0 }]}>
+                            <ProjectIcon name="play" />
+                            {data.video.kind === "film" ? "Watch film" : "Watch demo"}
+                        </a>
+                    )}
                     {data.install && (
                         <div class="install" data-install>
                             <span class="install-prompt" aria-hidden="true">❯</span>
@@ -96,16 +143,20 @@ const links = [
             )}
         </header>
 
-        <figure class="cover">
-            <Image
-                src={data.cover}
-                alt={data.coverAlt}
-                widths={[640, 960, 1280, 1600]}
-                sizes="(min-width: 68rem) 68rem, calc(100vw - 2.5rem)"
-                loading="eager"
-                fetchpriority="high"
-            />
-        </figure>
+        {data.video ? (
+            <ProjectVideo slug={project.slug} title={data.title} video={data.video} eager />
+        ) : (
+            <figure class="cover">
+                <Image
+                    src={data.cover}
+                    alt={data.coverAlt}
+                    widths={[640, 960, 1280, 1600]}
+                    sizes="(min-width: 68rem) 78rem, calc(100vw - 2.25rem)"
+                    loading="eager"
+                    fetchpriority="high"
+                />
+            </figure>
+        )}
 
         <div class="project-layout">
             <aside class="facts" aria-label="Project facts">
@@ -153,17 +204,17 @@ const links = [
             </div>
         </div>
 
-        {data.gallery.length > 0 && (
+        {galleryItems.length > 0 && (
             <section class="project-section" aria-labelledby="gallery-heading">
                 <h2 id="gallery-heading" class="section-heading">Gallery</h2>
-                <div class:list={["gallery", { single: data.gallery.length === 1 }]}>
-                    {data.gallery.map((item) => (
+                <div class:list={["gallery", { single: galleryItems.length === 1 }]}>
+                    {galleryItems.map((item) => (
                         <figure>
                             <Image
                                 src={item.src}
                                 alt={item.alt}
                                 widths={[640, 960, 1280, 1600]}
-                                sizes={data.gallery.length === 1 ? "(min-width: 68rem) 68rem, calc(100vw - 2.5rem)" : "(min-width: 68rem) 34rem, (min-width: 40rem) 50vw, calc(100vw - 2.5rem)"}
+                                sizes={galleryItems.length === 1 ? "(min-width: 68rem) 78rem, calc(100vw - 2.25rem)" : "(min-width: 68rem) 38rem, (min-width: 40rem) 50vw, calc(100vw - 2.25rem)"}
                                 class="gallery-image"
                                 data-zoomable
                             />
@@ -203,7 +254,7 @@ const links = [
                     <span class="pager-label"><ProjectIcon name="arrow-left" />Previous</span>
                     <span class="pager-title">{previous.entry.data.title}</span>
                 </a>
-            ) : <span />}
+            ) : <span class="pager-spacer" aria-hidden="true" />}
             {next && (
                 <a href={next.url} class="pager-link pager-next" rel="next">
                     <span class="pager-label">Next<ProjectIcon name="arrow-right" /></span>
@@ -259,14 +310,16 @@ const links = [
 <style>
     .mono {
         font-family: var(--font-mono);
+        font-variant-numeric: tabular-nums;
     }
 
     .back-link {
         display: inline-flex;
         align-items: center;
         gap: 0.4rem;
-        margin-bottom: 2rem;
-        font-size: 0.875rem;
+        min-height: var(--tap);
+        margin-bottom: 1.25rem;
+        font-size: var(--text-small);
         color: var(--color-muted);
     }
 
@@ -284,9 +337,9 @@ const links = [
         gap: 0.75rem;
         margin-bottom: 0.75rem;
         font-family: var(--font-mono);
-        font-size: 0.6875rem;
+        font-size: var(--text-label);
         font-weight: 500;
-        letter-spacing: 0.12em;
+        letter-spacing: 0.1em;
         text-transform: uppercase;
         color: var(--color-accent);
     }
@@ -296,7 +349,7 @@ const links = [
         align-items: center;
         gap: 0.3rem;
         padding: 0.05rem 0.45rem;
-        font-size: 0.6875rem;
+        font-size: var(--text-label);
         letter-spacing: 0.02em;
         text-transform: none;
         color: var(--color-muted);
@@ -305,7 +358,7 @@ const links = [
     }
 
     .project-title {
-        font-size: clamp(2.75rem, 8vw, 4.25rem);
+        font-size: clamp(2.5rem, 7.5vw, 4.25rem);
         font-weight: 780;
         letter-spacing: -0.045em;
         line-height: 0.98;
@@ -313,8 +366,8 @@ const links = [
 
     .project-tagline {
         margin-top: 0.875rem;
-        max-width: 40ch;
-        font-size: clamp(1.1875rem, 2.4vw, 1.375rem);
+        max-width: 44ch;
+        font-size: clamp(var(--text-lead), 2.2vw, 1.4375rem);
         line-height: 1.4;
         color: var(--color-muted);
         text-wrap: balance;
@@ -332,8 +385,9 @@ const links = [
         display: inline-flex;
         align-items: center;
         gap: 0.5rem;
-        padding: 0.5rem 0.95rem;
-        font-size: 0.9375rem;
+        min-height: var(--tap);
+        padding: 0.5rem 1.05rem;
+        font-size: var(--text-small);
         font-weight: 550;
         color: var(--color-foreground);
         border: 1px solid var(--color-border);
@@ -360,12 +414,13 @@ const links = [
     .install {
         display: inline-flex;
         align-items: center;
-        gap: 0.625rem;
+        gap: 0.5rem;
         max-width: 100%;
         min-width: 0;
-        padding: 0.375rem 0.375rem 0.375rem 0.875rem;
+        min-height: var(--tap);
+        padding: 0 0 0 0.95rem;
         font-family: var(--font-mono);
-        font-size: 0.8125rem;
+        font-size: var(--text-label);
         background: var(--color-surface);
         border: 1px solid var(--color-border);
         border-radius: 999px;
@@ -373,20 +428,26 @@ const links = [
 
     .install-prompt {
         color: var(--color-accent);
+        flex-shrink: 0;
     }
 
     .install code {
+        flex: 1 1 auto;
+        min-width: 0;
         overflow-x: auto;
         white-space: nowrap;
+        padding-right: 1.25rem;
         scrollbar-width: none;
         color: var(--color-foreground);
+        -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 1.25rem), transparent 100%);
+        mask-image: linear-gradient(to right, #000 calc(100% - 1.25rem), transparent 100%);
     }
 
     .install-copy {
         display: inline-grid;
         place-items: center;
-        width: 1.875rem;
-        height: 1.875rem;
+        min-width: var(--tap);
+        min-height: var(--tap);
         flex-shrink: 0;
         color: var(--color-muted);
         background: transparent;
@@ -419,7 +480,7 @@ const links = [
         margin-bottom: 2.5rem;
         overflow: hidden;
         border: 1px solid var(--color-border);
-        border-radius: 1rem;
+        border-radius: var(--radius-panel);
         background: var(--color-surface);
     }
 
@@ -429,13 +490,13 @@ const links = [
         height: auto;
     }
 
-    /* Prose beside a sticky facts panel; on phones the facts come first. */
+    /* Facts come first on phones and tablets; beside the prose at >= 58rem. */
     .project-layout {
         display: grid;
-        grid-template-columns: minmax(0, 1fr) 19rem;
-        grid-template-areas: "body facts";
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas: "facts" "body";
         align-items: start;
-        gap: 3.5rem;
+        gap: 2.5rem;
     }
 
     .project-body {
@@ -448,8 +509,8 @@ const links = [
     }
 
     .project-prose :global(p:first-child) {
-        font-size: 1.1875rem;
-        line-height: 1.6;
+        font-size: var(--text-lead);
+        line-height: 1.55;
     }
 
     .project-prose :global(h2:first-child) {
@@ -458,8 +519,6 @@ const links = [
 
     .facts {
         grid-area: facts;
-        position: sticky;
-        top: 1.5rem;
         padding: 1.25rem;
         background: var(--color-surface);
         border: 1px solid var(--color-border);
@@ -468,7 +527,15 @@ const links = [
 
     .fact-list {
         display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        column-gap: 1.5rem;
         margin: 0;
+    }
+
+    @media (width < 36rem) {
+        .fact-list {
+            grid-template-columns: minmax(0, 1fr);
+        }
     }
 
     .fact-list div {
@@ -476,35 +543,31 @@ const links = [
         align-items: baseline;
         justify-content: space-between;
         gap: 1rem;
-        padding: 0.4rem 0;
+        padding: 0.45rem 0;
         border-bottom: 1px dashed var(--color-border);
     }
 
-    .fact-list div:first-child {
-        padding-top: 0;
-    }
-
     .fact-list dt {
-        font-size: 0.8125rem;
+        font-size: var(--text-label);
         color: var(--color-muted);
     }
 
     .fact-list dd {
         margin: 0;
-        font-size: 0.875rem;
+        font-size: var(--text-small);
         font-weight: 550;
         text-align: right;
         color: var(--color-foreground);
     }
 
     .fact-list dd.mono {
-        font-size: 0.8125rem;
+        font-size: var(--text-label);
     }
 
     .fact-detail {
         display: block;
         font-family: var(--font-sans);
-        font-size: 0.75rem;
+        font-size: var(--text-label);
         font-weight: 400;
         color: var(--color-muted);
     }
@@ -520,13 +583,13 @@ const links = [
         justify-content: space-between;
         gap: 0.25rem 0.75rem;
         margin-bottom: 0.625rem;
-        font-size: 0.875rem;
+        font-size: var(--text-small);
         font-weight: 600;
         letter-spacing: 0;
     }
 
     .fact-heading span {
-        font-size: 0.75rem;
+        font-size: var(--text-label);
         font-weight: 400;
         color: var(--color-muted);
     }
@@ -541,35 +604,33 @@ const links = [
     }
 
     .stack li {
-        padding: 0.125rem 0.5rem;
+        padding: 0.15rem 0.55rem;
         font-family: var(--font-mono);
-        font-size: 0.75rem;
+        font-size: var(--text-label);
         color: var(--color-foreground);
         background: var(--color-surface-raised);
         border: 1px solid var(--color-border);
         border-radius: var(--radius-chip);
     }
 
-    @media (max-width: 56rem) {
+    @media (width >= 58rem) {
         .project-layout {
-            grid-template-columns: minmax(0, 1fr);
-            grid-template-areas: "facts" "body";
-            gap: 2.5rem;
+            grid-template-columns: minmax(0, 1fr) 21rem;
+            grid-template-areas: "body facts";
+            gap: clamp(2rem, 4vw, 3.5rem);
         }
 
         .facts {
-            position: static;
+            position: sticky;
+            top: 1.5rem;
         }
 
         .fact-list {
-            grid-template-columns: 1fr 1fr;
-            column-gap: 1.5rem;
+            grid-template-columns: minmax(0, 1fr);
         }
-    }
 
-    @media (max-width: 26rem) {
-        .fact-list {
-            grid-template-columns: 1fr;
+        .fact-list div:first-child {
+            padding-top: 0;
         }
     }
 
@@ -584,7 +645,7 @@ const links = [
     }
 
     .gallery.single {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
     }
 
     .gallery figure {
@@ -596,25 +657,25 @@ const links = [
         width: 100%;
         height: auto;
         border: 1px solid var(--color-border);
-        border-radius: 0.75rem;
+        border-radius: var(--radius-card);
         cursor: zoom-in;
     }
 
     .gallery figcaption {
         margin-top: 0.5rem;
-        font-size: 0.875rem;
+        font-size: var(--text-small);
         color: var(--color-muted);
     }
 
-    @media (max-width: 40rem) {
+    @media (width < 40rem) {
         .gallery {
-            grid-template-columns: 1fr;
+            grid-template-columns: minmax(0, 1fr);
         }
     }
 
     .highlights {
         display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
+        grid-template-columns: minmax(0, 1fr);
         gap: 1rem;
         margin: 0;
         padding: 0;
@@ -623,7 +684,7 @@ const links = [
 
     .highlights li {
         padding: 1rem 1.125rem;
-        font-size: 1rem;
+        font-size: var(--text-body);
         font-weight: 550;
         line-height: 1.35;
         background: var(--color-surface);
@@ -633,9 +694,15 @@ const links = [
         text-wrap: balance;
     }
 
-    @media (max-width: 40rem) {
+    @media (width >= 36rem) {
         .highlights {
-            grid-template-columns: 1fr;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media (width >= 56rem) {
+        .highlights {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
         }
     }
 
@@ -648,9 +715,10 @@ const links = [
 
     .related-posts li {
         display: flex;
+        flex-wrap: wrap;
         align-items: baseline;
         justify-content: space-between;
-        gap: 1rem;
+        gap: 0.25rem 1rem;
         padding: 0.75rem 0;
         border-bottom: 1px solid var(--color-border);
     }
@@ -662,13 +730,14 @@ const links = [
     .related-posts time {
         flex-shrink: 0;
         font-family: var(--font-mono);
-        font-size: 0.8125rem;
+        font-size: var(--text-label);
+        font-variant-numeric: tabular-nums;
         color: var(--color-muted);
     }
 
     .pager {
         display: grid;
-        grid-template-columns: 1fr 1fr;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 1rem;
         margin-top: 4rem;
     }
@@ -677,6 +746,7 @@ const links = [
         display: flex;
         flex-direction: column;
         gap: 0.25rem;
+        min-width: 0;
         padding: 1rem 1.125rem;
         border: 1px solid var(--color-border);
         border-radius: var(--radius-card);
@@ -699,16 +769,33 @@ const links = [
         display: inline-flex;
         align-items: center;
         gap: 0.375rem;
-        font-size: 0.8125rem;
+        font-size: var(--text-label);
         color: var(--color-muted);
     }
 
     .pager-title {
-        font-size: 1.0625rem;
+        font-size: var(--text-body);
         font-weight: 650;
+        overflow-wrap: anywhere;
     }
 
     .pager-link:hover .pager-title {
         color: var(--color-accent);
+    }
+
+    @media (width < 40rem) {
+        .pager {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        .pager-spacer {
+            display: none;
+        }
+
+        .pager-next {
+            grid-column: auto;
+            align-items: flex-start;
+            text-align: left;
+        }
     }
 </style>

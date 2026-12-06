@@ -1,7 +1,12 @@
 ---
+import { getCollection } from 'astro:content';
 import PageViews from './PageViews.astro';
+import { siteConfig } from '../config';
+
 const currentYear = new Date().getFullYear();
 const startYear = 2011;
+const buildDate = new Date().toISOString().slice(0, 10);
+const projectCount = (await getCollection('projects')).length;
 ---
 
 <footer class="site-footer">
@@ -9,7 +14,7 @@ const startYear = 2011;
     <div class="site-footer-meta">
       <p>&copy; {startYear}&ndash;{currentYear} Niklas Heer</p>
       <PageViews />
-      <p class="mt-1">
+      <p class="site-footer-license">
         Content licensed under{' '}
         <a
           href="https://creativecommons.org/licenses/by-nc/4.0/"
@@ -19,13 +24,24 @@ const startYear = 2011;
           CC BY-NC 4.0
         </a>
       </p>
+      <p class="site-footer-status">
+        <span class="status-prompt" aria-hidden="true">❯</span>
+        built {buildDate} · {projectCount} projects · static HTML, zero tracking cookies
+      </p>
     </div>
 
     <nav class="site-footer-links" aria-label="Footer">
       <a href="/imprint/">Imprint</a>
       <a href="/rss.xml">RSS</a>
       <a
-        href="https://github.com/niklas-heer"
+        href={siteConfig.social.youtube}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        YouTube
+      </a>
+      <a
+        href={siteConfig.social.github}
         target="_blank"
         rel="noopener noreferrer"
       >
@@ -37,10 +53,10 @@ const startYear = 2011;
 
 <style>
   .site-footer {
-    margin-top: 5rem;
+    margin-top: clamp(3.5rem, 2.5rem + 3vw, 5.5rem);
     padding-top: 1.5rem;
     border-top: 1px solid var(--color-border);
-    font-size: 0.875rem;
+    font-size: var(--text-small);
     color: var(--color-muted);
   }
 
@@ -50,11 +66,28 @@ const startYear = 2011;
     gap: 1rem;
   }
 
+  .site-footer-license {
+    margin-top: 0.25rem;
+  }
+
+  .site-footer-status {
+    margin-top: 0.625rem;
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
+    color: var(--color-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .status-prompt {
+    color: var(--color-accent);
+    margin-right: 0.35em;
+  }
+
   .site-footer-meta a {
     color: var(--color-muted);
     text-decoration: underline;
     text-underline-offset: 0.2em;
-    text-decoration-color: color-mix(in srgb, var(--color-muted) 40%, transparent);
+    text-decoration-color: color-mix(in srgb, var(--color-muted) 45%, transparent);
   }
 
   .site-footer-meta a:hover {
@@ -64,24 +97,39 @@ const startYear = 2011;
 
   .site-footer-links {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 1.25rem;
+    gap: 0.25rem 0.5rem;
+    margin-inline: -0.5rem;
   }
 
   .site-footer-links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap, 2.75rem);
+    padding: 0.25rem 0.5rem;
+    border-radius: var(--radius-chip);
     color: var(--color-muted);
     font-weight: 500;
+    transition:
+      color 0.15s ease,
+      background-color 0.15s ease;
   }
 
   .site-footer-links a:hover {
     color: var(--color-foreground);
+    background: var(--color-surface-raised);
   }
 
-  @media (min-width: 40rem) {
+  @media (width >= 40rem) {
     .site-footer-row {
       flex-direction: row;
       align-items: flex-start;
       justify-content: space-between;
+    }
+
+    .site-footer-links {
+      margin-inline: 0;
     }
   }
 </style>

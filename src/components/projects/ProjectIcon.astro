@@ -2,7 +2,7 @@
 // Small 16px Octicon-style glyphs for project data. Decorative: the
 // surrounding text always names the figure.
 interface Props {
-    name: "star" | "fork" | "lock" | "tag" | "github" | "external" | "copy" | "check" | "arrow-left" | "arrow-right" | "issue" | "book";
+    name: "star" | "fork" | "lock" | "tag" | "github" | "external" | "copy" | "check" | "arrow-left" | "arrow-right" | "issue" | "book" | "play" | "film";
     class?: string;
 }
 const { name, class: className } = Astro.props;
@@ -19,6 +19,8 @@ const paths: Record<Props["name"], string> = {
     "arrow-right": "M8.22 2.97a.75.75 0 0 1 1.06 0l4.25 4.25a.75.75 0 0 1 0 1.06l-4.25 4.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042l2.97-2.97H3.75a.75.75 0 0 1 0-1.5h7.44L8.22 4.03a.75.75 0 0 1 0-1.06Z",
     issue: "M8 9.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3ZM8 0a8 8 0 1 1 0 16A8 8 0 0 1 8 0ZM1.5 8a6.5 6.5 0 1 0 13 0 6.5 6.5 0 0 0-13 0Z",
     book: "M0 1.75A.75.75 0 0 1 .75 1h4.253c1.227 0 2.317.59 3 1.501A3.743 3.743 0 0 1 11.006 1h4.245a.75.75 0 0 1 .75.75v10.5a.75.75 0 0 1-.75.75h-4.507a2.25 2.25 0 0 0-1.591.659l-.622.621a.75.75 0 0 1-1.06 0l-.622-.621A2.25 2.25 0 0 0 5.258 13H.75a.75.75 0 0 1-.75-.75Zm7.251 10.324.004-5.073-.002-2.253A2.25 2.25 0 0 0 5.003 2.5H1.5v9h3.757a3.75 3.75 0 0 1 1.994.574ZM8.755 4.75l-.004 7.322a3.752 3.752 0 0 1 1.992-.572H14.5v-9h-3.495a2.25 2.25 0 0 0-2.25 2.25Z",
+    play: "M4 3.5Q4 2.5 4.87 3L12.63 7.5Q13.5 8 12.63 8.5L4.87 13Q4 13.5 4 12.5Z",
+    film: "M2.75 2h10.5c.966 0 1.75.784 1.75 1.75v8.5A1.75 1.75 0 0 1 13.25 14H2.75A1.75 1.75 0 0 1 1 12.25v-8.5C1 2.784 1.784 2 2.75 2ZM2.5 3.5v2h1.5v-2h-1.5ZM2.5 7v2h1.5V7h-1.5ZM2.5 10.5v2h1.5v-2h-1.5ZM12 3.5v2h1.5v-2H12ZM12 7v2h1.5V7H12ZM12 10.5v2h1.5v-2H12ZM5.5 3.5v3.75h5V3.5h-5ZM5.5 8.75v3.75h5V8.75h-5Z",
 };
 ---
 

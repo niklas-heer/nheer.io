@@ -93,14 +93,25 @@ const comments = await getInkyComments();
     <span aria-hidden="true">❯</span> inky
 </button>
 
-<!-- Apply a remembered "hidden" before the first paint, so he never flashes. -->
+<!-- Apply a remembered "hidden" and narrow-gutter state before first paint, so he never flashes. -->
 <script is:inline data-astro-rerun define:vars={{ INKY_HIDDEN_KEY }}>
-    try {
-        if (localStorage.getItem(INKY_HIDDEN_KEY) === "true") {
-            document.getElementById("inky-container").dataset.hidden = "true";
+    const el = document.getElementById("inky-container");
+    if (el) {
+        try {
+            if (localStorage.getItem(INKY_HIDDEN_KEY) === "true") {
+                el.dataset.hidden = "true";
+            }
+        } catch {
+            // Without storage Inky simply starts out visible.
         }
-    } catch {
-        // Without storage Inky simply starts out visible.
+        const main = document.querySelector(".site-main, main");
+        if (main) {
+            const gutter = Math.max(0, Math.round(main.getBoundingClientRect().left));
+            el.style.setProperty("--inky-gutter", `${gutter}px`);
+            if (window.innerWidth >= 1200 && gutter < 224) {
+                el.dataset.compactGutter = "true";
+            }
+        }
     }
 </script>
 
@@ -122,6 +133,7 @@ const comments = await getInkyComments();
     const ANIMATION = "inky-animation";
     const DEACTIVATE_DELAY = 12000; // 12 seconds
     const IDLE_TIMEOUT = 4000;
+    const GUTTER_MIN = 224;
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     // Phones and narrow windows never see him, so nothing is loaded for them.
     const wide = window.matchMedia("(min-width: 1200px)");
@@ -129,6 +141,12 @@ const comments = await getInkyComments();
         Boolean((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData);
     // Whether this page's Inky may download and run the animation right now.
     const mayAnimate = () => !reducedMotion.matches && !savesData() && wide.matches;
+
+    function measureGutter(): number {
+        const main = document.querySelector<HTMLElement>(".site-main, main");
+        if (!main) return 0;
+        return Math.max(0, Math.round(main.getBoundingClientRect().left));
+    }
 
     // lottie-web is imported on demand only; see scheduleAnimation().
     let lottieModule: typeof import("lottie-web") | null = null;
@@ -149,11 +167,29 @@ const comments = await getInkyComments();
         }
     });
 
-    // A window that widens past the breakpoint shows Inky, so wake him then.
-    let startCurrentPage: (() => void) | null = null;
+    // A window that widens past the breakpoint shows Inky; narrowing stops him immediately.
+    let syncCurrentPage: (() => void) | null = null;
     wide.addEventListener("change", () => {
-        if (wide.matches) startCurrentPage?.();
+        if (!wide.matches) {
+            current?.stop();
+            current = null;
+        } else {
+            syncCurrentPage?.();
+        }
     });
+
+    let resizeFrame: number | undefined;
+    window.addEventListener(
+        "resize",
+        () => {
+            if (resizeFrame !== undefined) return;
+            resizeFrame = requestAnimationFrame(() => {
+                resizeFrame = undefined;
+                syncCurrentPage?.();
+            });
+        },
+        { passive: true },
+    );
 
     // What the page's Inky needs from the document-level listeners below.
     interface InkySession {
@@ -249,6 +285,7 @@ const comments = await getInkyComments();
 
         document.addEventListener("mousemove", (event) => { clientY = event.clientY; update(); }, { signal });
         document.addEventListener("scroll", update, { passive: true, signal });
+        window.addEventListener("resize", place, { passive: true, signal });
         place();
     }
 
@@ -420,11 +457,26 @@ const comments = await getInkyComments();
         if (mascot.dataset.inkyReady) return;
         mascot.dataset.inkyReady = "true";
 
-        const start = () => {
-            if (!wide.matches || container.dataset.hidden || current || !container.isConnected) return;
+        const sync = () => {
+            if (!container.isConnected) return;
+            if (!wide.matches) {
+                current?.stop();
+                current = null;
+                return;
+            }
+            const gutter = measureGutter();
+            container.style.setProperty("--inky-gutter", `${gutter}px`);
+            if (gutter < GUTTER_MIN) {
+                container.dataset.compactGutter = "true";
+                current?.stop();
+                current = null;
+                return;
+            }
+            delete container.dataset.compactGutter;
+            if (container.dataset.hidden || current) return;
             current = startSession(container, mascot, lottieContainer, bubble, text, sourceLink);
         };
-        startCurrentPage = start;
+        syncCurrentPage = sync;
 
         hide.addEventListener("click", (event) => {
             event.stopPropagation();
@@ -437,12 +489,12 @@ const comments = await getInkyComments();
         show.addEventListener("click", () => {
             delete container.dataset.hidden;
             writeInkyHidden(false);
-            start();
+            sync();
             mascot.focus();
         });
 
         if (readInkyHidden()) container.dataset.hidden = "true";
-        start();
+        sync();
     }
 
     // Initialize on first load and after View Transitions navigation
@@ -469,11 +521,12 @@ const comments = await getInkyComments();
             display: block;
         }
 
-        .inky-container[data-hidden] {
+        .inky-container[data-hidden],
+        .inky-container[data-compact-gutter] {
             display: none;
         }
 
-        .inky-container[data-hidden] + .inky-show {
+        .inky-container[data-hidden]:not([data-compact-gutter]) + .inky-show {
             display: inline-flex;
         }
     }
@@ -625,8 +678,8 @@ const comments = await getInkyComments();
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        width: 1.75rem;
-        height: 1.75rem;
+        width: 2.25rem;
+        height: 2.25rem;
         padding: 0;
         color: var(--color-muted);
         background: var(--color-surface);
@@ -640,6 +693,13 @@ const comments = await getInkyComments();
             border-color 0.15s ease;
     }
 
+    /* Expand interactive hit area to 44x44px without growing the visual circle. */
+    .inky-hide::after {
+        content: "";
+        position: absolute;
+        inset: -0.25rem;
+    }
+
     .inky-container:hover .inky-hide,
     .inky-container:focus-within .inky-hide,
     .inky-mascot.activated ~ .inky-hide {
@@ -651,17 +711,18 @@ const comments = await getInkyComments();
         border-color: var(--color-accent);
     }
 
-    /* Speech bubble */
+    /* Speech bubble: stays strictly inside the measured left margin gutter. */
     .inky-bubble {
         position: absolute;
         bottom: 180px;
-        left: 80px;
+        left: 12px;
         background: var(--color-surface);
         border: 2px solid var(--color-accent);
         border-radius: var(--radius-panel);
         padding: 1rem;
-        max-width: 280px;
-        min-width: 200px;
+        width: min(280px, calc(var(--inky-gutter, 280px) - 24px));
+        max-width: calc(var(--inky-gutter, 280px) - 24px);
+        min-width: 0;
         box-shadow:
             0 0 20px color-mix(in srgb, var(--color-accent) 20%, transparent),
             0 4px 20px rgb(0 0 0 / 0.15);

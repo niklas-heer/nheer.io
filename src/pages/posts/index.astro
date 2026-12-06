@@ -149,7 +149,7 @@ function getPostUrl(post: typeof sortedPosts[0]): string {
     gap: 0.5rem;
   }
 
-  @media (min-width: 40rem) {
+  @media (width >= 40rem) {
     .year-section {
       grid-template-columns: 4.5rem minmax(0, 1fr);
       gap: 1.5rem;
@@ -160,6 +160,7 @@ function getPostUrl(post: typeof sortedPosts[0]): string {
     font-family: var(--font-mono);
     font-size: 0.875rem;
     font-weight: 500;
+    font-variant-numeric: tabular-nums;
     letter-spacing: 0;
     color: var(--color-muted);
     padding-top: 1rem;
@@ -232,16 +233,13 @@ function getPostUrl(post: typeof sortedPosts[0]): string {
     gap: 0.125rem;
     font-family: var(--font-mono);
     font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
     color: var(--color-muted);
     white-space: nowrap;
     padding-top: 0.25rem;
   }
 
-  .post-meta span {
-    opacity: 0.7;
-  }
-
-  @media (max-width: 40rem) {
+  @media (width < 40rem) {
     .post-item {
       grid-template-columns: 2.5rem minmax(0, 1fr);
     }

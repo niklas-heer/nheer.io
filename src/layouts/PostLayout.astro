@@ -55,7 +55,7 @@ const newer = position >= 0 && position < siblings.length - 1 ? siblings[positio
     article={{ published: date, tags }}
 >
     {heckles && <script type="application/json" id="inky-heckles" set:html={heckles} />}
-    <ReadingProgress />
+    <ReadingProgress slot="floating" />
     <a href="/posts/" class="back-link">Back to posts</a>
 
     <article>
@@ -138,7 +138,12 @@ const newer = position >= 0 && position < siblings.length - 1 ? siblings[positio
         </footer>
     </article>
 
-    <BackToTop />
+    <aside class="post-toc" id="post-toc" slot="floating" aria-label="On this page" hidden>
+        <p class="mono-label post-toc-title">On this page</p>
+        <ol class="post-toc-list" id="post-toc-list"></ol>
+    </aside>
+
+    <BackToTop slot="floating" />
 </BaseLayout>
 
 <style>
@@ -304,6 +309,63 @@ const newer = position >= 0 && position < siblings.length - 1 ? siblings[positio
     .post-ending .back-link {
         margin-top: 0.5rem;
     }
+
+    /* Sticky right-margin TOC on wide desktops (1440px+); left gutter stays free for Inky. */
+    .post-toc {
+        display: none;
+    }
+
+    @media (width >= 90rem) {
+        .post-toc:not([hidden]) {
+            display: block;
+            position: fixed;
+            top: clamp(6.5rem, 14vh, 9.5rem);
+            left: calc(50% + var(--reading-width) / 2 + 2.5rem);
+            width: min(14.5rem, calc(50vw - var(--reading-width) / 2 - 4rem));
+            max-height: calc(100vh - 14rem);
+            overflow-y: auto;
+            scrollbar-width: thin;
+            z-index: 30;
+        }
+    }
+
+    .post-toc-title {
+        margin-bottom: 0.75rem;
+    }
+
+    .post-toc-list {
+        display: flex;
+        flex-direction: column;
+        gap: 0.125rem;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        border-left: 1px solid var(--color-border);
+    }
+
+    .post-toc-list :global(a) {
+        display: block;
+        padding: 0.3rem 0 0.3rem 0.875rem;
+        margin-left: -1px;
+        border-left: 2px solid transparent;
+        font-size: var(--text-label);
+        line-height: 1.4;
+        color: var(--color-muted);
+        text-decoration: none;
+        transition:
+            color 150ms ease,
+            border-color 150ms ease;
+    }
+
+    .post-toc-list :global(a:hover) {
+        color: var(--color-foreground);
+    }
+
+    .post-toc-list :global(a.is-active) {
+        color: var(--color-mark-ink);
+        border-left-color: var(--color-mark-ink);
+        font-weight: 500;
+    }
 </style>
 
 <script>
@@ -386,11 +448,111 @@ const newer = position >= 0 && position < siblings.length - 1 ? siblings[positio
         });
     }
 
+    let tocObserver: IntersectionObserver | null = null;
+
+    function cleanupToc() {
+        tocObserver?.disconnect();
+        tocObserver = null;
+    }
+
+    function initToc() {
+        cleanupToc();
+
+        const toc = document.getElementById("post-toc");
+        const list = document.getElementById("post-toc-list");
+        if (!toc || !list) return;
+
+        const headings = Array.from(
+            document.querySelectorAll<HTMLHeadingElement>("article .prose h2[id]"),
+        );
+
+        if (headings.length < 4) {
+            list.replaceChildren();
+            toc.hidden = true;
+            return;
+        }
+
+        const linksById = new Map<string, HTMLAnchorElement>();
+        const fragment = document.createDocumentFragment();
+        for (const heading of headings) {
+            const label = heading.textContent?.trim();
+            if (!label) continue;
+            const li = document.createElement("li");
+            const link = document.createElement("a");
+            link.href = `#${heading.id}`;
+            link.textContent = label;
+            li.append(link);
+            fragment.append(li);
+            linksById.set(heading.id, link);
+        }
+
+        if (linksById.size < 4) {
+            list.replaceChildren();
+            toc.hidden = true;
+            return;
+        }
+
+        list.replaceChildren(fragment);
+        toc.hidden = false;
+
+        let activeId = "";
+        const setActive = (id: string) => {
+            if (!id || id === activeId) return;
+            activeId = id;
+            for (const [candidateId, link] of linksById) {
+                const active = candidateId === id;
+                link.classList.toggle("is-active", active);
+                if (active) link.setAttribute("aria-current", "location");
+                else link.removeAttribute("aria-current");
+            }
+        };
+
+        const intersecting = new Set<string>();
+        const pickActive = () => {
+            for (const heading of headings) {
+                if (intersecting.has(heading.id)) {
+                    setActive(heading.id);
+                    return;
+                }
+            }
+            let current = headings[0]?.id ?? "";
+            for (const heading of headings) {
+                if (heading.getBoundingClientRect().top <= 120) {
+                    current = heading.id;
+                } else {
+                    break;
+                }
+            }
+            setActive(current);
+        };
+
+        tocObserver = new IntersectionObserver(
+            (entries) => {
+                for (const entry of entries) {
+                    const id = (entry.target as HTMLElement).id;
+                    if (entry.isIntersecting) intersecting.add(id);
+                    else intersecting.delete(id);
+                }
+                pickActive();
+            },
+            { rootMargin: "-80px 0px -65% 0px", threshold: 0 },
+        );
+
+        for (const heading of headings) {
+            tocObserver.observe(heading);
+        }
+        pickActive();
+    }
+
     function initAll() {
         initProgressiveImages();
         initZoom();
+        initToc();
     }
 
-    document.addEventListener("astro:before-swap", cleanupZoom);
+    document.addEventListener("astro:before-swap", () => {
+        cleanupZoom();
+        cleanupToc();
+    });
     document.addEventListener("astro:page-load", initAll);
 </script>

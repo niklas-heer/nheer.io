@@ -81,9 +81,14 @@ const fmt = (seconds: number) => (seconds < 10 ? seconds.toFixed(1) : Math.round
   .dot { position: absolute; top: 50%; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: var(--lane); opacity: .75; transform: translateY(var(--dy)); }
   .median { position: absolute; top: 4px; bottom: 4px; width: 2px; margin-left: -1px; background: #f0eafa; }
   .range { margin: .35rem 0 0; color: #bfb1ce; font: .72rem/1.6 ui-monospace, monospace; }
-  .axis { position: relative; height: 1.2rem; border-top: 1px solid #58486e; color: #bfb1ce; font: .7rem/1.6 ui-monospace, monospace; }
+  .axis { position: relative; height: 1.45rem; border-top: 1px solid #58486e; color: #bfb1ce; font: .7rem/1.6 ui-monospace, monospace; }
   .axis .plot span { position: absolute; top: .2rem; transform: translateX(-50%); white-space: nowrap; }
   .axis .plot span:first-child { transform: translateX(-6px); }
+  .axis .plot span:last-child { transform: translateX(-75%); }
+  @media (max-width: 480px) {
+    .axis .plot span:nth-child(even) { display: none; }
+    .axis .plot span:last-child { transform: translateX(calc(-100% + 6px)); }
+  }
   details { margin-top: 1.2rem; }
   summary { cursor: pointer; color: #c6adff; font-size: .8rem; }
   summary:focus-visible { outline: 2px solid #8ae0c6; outline-offset: 3px; border-radius: 4px; }

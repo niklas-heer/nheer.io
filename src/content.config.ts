@@ -69,6 +69,28 @@ const projects = defineCollection({
         featured: z.number().int().positive().optional(),
         cover: image(),
         coverAlt: z.string().min(1),
+        // Optional narrated YouTube film or local MP4 demo; replaces the cover
+        // as the lead visual on the project page.
+        video: z
+          .object({
+            kind: z.enum(["film", "demo"]),
+            youtube: z.string().regex(/^[\w-]{11}$/, "11-character YouTube video id").optional(),
+            src: z
+              .string()
+              .regex(/^\/assets\/projects\/[\w-]+\/[\w.-]+\.mp4$/, "same-origin MP4 under /assets/projects/<slug>/")
+              .optional(),
+            poster: image(),
+            posterAlt: z.string().min(1),
+            duration: z.number().int().positive(),
+            published: z.coerce.date(),
+            caption: z.string().max(160).optional(),
+            loop: z.boolean().default(false),
+          })
+          .strict()
+          .refine((value) => Boolean(value.youtube) !== Boolean(value.src), {
+            message: "video must specify exactly one of youtube or src",
+          })
+          .optional(),
         gallery: z
           .array(z.object({ src: image(), alt: z.string().min(1), caption: z.string().optional() }))
           .max(4)

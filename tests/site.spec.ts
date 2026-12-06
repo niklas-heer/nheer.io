@@ -272,12 +272,12 @@ for (const width of [1280, 390]) {
     };
     await page.goto('/projects/');
     const header = await edges('.site-header');
-    const wide = await edges('.wide-breakout');
+    const wide = await edges('main[data-layout="wide"]');
     expect(Math.abs(header.left - wide.left)).toBeLessThan(1);
     expect(Math.abs(header.right - wide.right)).toBeLessThan(1);
     const wordmark = await edges('.wordmark');
     expect(Math.abs(wordmark.left - wide.left)).toBeLessThan(1);
-    // The header does not move between a wide page, the homepage and reading pages,
+    // The header does not move between wide pages and reading pages,
     // and none of them scrolls sideways.
     for (const path of ['/', '/posts/', '/about/', '/reviews/', '/archive/', '/imprint/', '/listening/', '/reading/']) {
       await page.goto(path);

@@ -5,16 +5,89 @@ import CvPreview from "../components/CvPreview.astro";
 import SocialIcon from "../components/SocialIcon.astro";
 
 const connectLinks = [
-    { name: "LinkedIn", href: siteConfig.social.linkedin },
     { name: "GitHub", href: siteConfig.social.github },
+    { name: "YouTube", href: siteConfig.social.youtube },
     { name: "Bluesky", href: siteConfig.social.bluesky },
+    { name: "LinkedIn", href: siteConfig.social.linkedin },
     { name: "Email", href: `mailto:${siteConfig.author.email}` },
 ];
 
-const tradebbyteStartDate = new Date(2015, 8, 1); // September 2015
+const skills = [
+    { name: "Go", highlight: true },
+    { name: "Python", highlight: true },
+    { name: "PHP", highlight: false },
+    { name: "JS/TS", highlight: true },
+    { name: "Elixir", highlight: false },
+    { name: "Svelte", highlight: false },
+    { name: "SQL", highlight: false },
+    { name: "CSS", highlight: false },
+    { name: "Bash", highlight: false },
+    { name: "Docker", highlight: true },
+    { name: "AWS", highlight: true },
+    { name: "Kubernetes", highlight: true },
+    { name: "GitLab-CI", highlight: false },
+    { name: "GitHub-CI", highlight: false },
+    { name: "Earthly", highlight: false },
+    { name: "ArgoCD", highlight: false },
+    { name: "Vault", highlight: false },
+];
+
+const languages = [
+    { name: "German", level: "Native", code: "DE" },
+    { name: "English", level: "Fluent", code: "EN" },
+];
+
+const tradebyteRoles = [
+    {
+        title: "Engineering Manager Central Platform Services (CPS)",
+        period: "Jun 2024 – Present",
+        current: true,
+    },
+    {
+        title: "Acting Head of Engineering Product & Tech Platform",
+        period: "Oct 2023 – Jun 2024",
+    },
+    {
+        title: "Senior Team Lead Central Platform Services",
+        period: "Mar 2022 – Oct 2023",
+    },
+    {
+        title: "Team Lead Central Platform Services",
+        period: "Nov 2019 – Mar 2022",
+    },
+    {
+        title: "DevOps and Quality Engineer",
+        period: "Aug 2018 – Nov 2019",
+    },
+    {
+        title: "Software Developer",
+        period: "Jul 2017 – Aug 2018",
+    },
+    {
+        title: "IT Specialist for Application Development",
+        period: "Sep 2015 – Jul 2017",
+    },
+];
+
+const earlierRoles = [
+    {
+        title: "Web Frontend Developer",
+        company: "Bertsch Innovation GmbH",
+        href: "https://bertschinnovation.com/",
+        period: "Nov 2013 – Aug 2015 · Working Student",
+    },
+    {
+        title: "Web Frontend Developer",
+        company: "Sellaround GmbH",
+        href: "https://www.facebook.com/pg/sellaround/about/",
+        period: "Jan 2012 – Nov 2013 · Working Student",
+    },
+];
+
+const tradebyteStartDate = new Date(2015, 8, 1); // September 2015
 const now = new Date();
 const yearsAtTradebyte = Math.floor(
-    (now.getTime() - tradebbyteStartDate.getTime()) /
+    (now.getTime() - tradebyteStartDate.getTime()) /
         (1000 * 60 * 60 * 24 * 365.25),
 );
 ---
@@ -22,351 +95,443 @@ const yearsAtTradebyte = Math.floor(
 <BaseLayout
     title="About"
     description="About Niklas Heer - Engineering Manager, Central Platform Services at Tradebyte. Experience, skills, and downloadable CV."
+    layout="wide"
 >
-    <div class="about-hero">
-        <div class="about-image-container">
-            <img
-                src="/assets/images/about/nheer-memoji.png"
-                alt="Niklas Heer"
-                class="about-image"
-                style="view-transition-name: profile-image;"
-            />
-        </div>
-        <h1 class="about-title" style="view-transition-name: page-title;">
-            About Me
-        </h1>
-        <p class="about-tagline">
-            Engineering Manager · Central Platform Services · Tradebyte
-        </p>
-    </div>
-
-    <div class="about-content">
-        <section class="about-section about-intro">
-            <p class="intro-text">Hi, I am Niklas. 👋</p>
-            <p>
-                I'm an Engineering Manager at <a
-                    href="https://www.tradebyte.com/">Tradebyte</a
-                >
-                (Zalando Group), leading up to 9 platform and software engineers building our Internal Developer
-                Platform. We make life easier for engineering teams by providing the
-                tools and infrastructure they need to ship great software.
-            </p>
-            <p>
-                I care about ownership, honesty, and building things that
-                actually help people. When I'm not wrangling AWS costs or
-                leadership challenges, you'll find me reading, listening to
-                podcasts, or tinkering with side projects.
-            </p>
-        </section>
-
-        <CvPreview />
-
-        <section class="about-section">
-            <h2 class="section-title">
-                <span class="section-icon">🛠️</span>
-                Skills
-            </h2>
-            <div class="skills-cloud">
-                <span class="skill-tag highlight">Go</span>
-                <span class="skill-tag highlight">Python</span>
-                <span class="skill-tag">PHP</span>
-                <span class="skill-tag highlight">JS/TS</span>
-                <span class="skill-tag">Elixir</span>
-                <span class="skill-tag">Svelte</span>
-                <span class="skill-tag">SQL</span>
-                <span class="skill-tag">CSS</span>
-                <span class="skill-tag">Bash</span>
-                <span class="skill-tag highlight">Docker</span>
-                <span class="skill-tag highlight">AWS</span>
-                <span class="skill-tag highlight">Kubernetes</span>
-                <span class="skill-tag">GitLab-CI</span>
-                <span class="skill-tag">GitHub-CI</span>
-                <span class="skill-tag">Earthly</span>
-                <span class="skill-tag">ArgoCD</span>
-                <span class="skill-tag">Vault</span>
-            </div>
-        </section>
-
-        <section class="about-section">
-            <h2 class="section-title">
-                <span class="section-icon">🌍</span>
-                Languages
-            </h2>
-            <div class="languages-list">
-                <div class="language-item">
-                    <span class="language-flag">🇩🇪</span>
-                    <span class="language-name">German</span>
-                    <span class="language-level">Native</span>
-                </div>
-                <div class="language-item">
-                    <span class="language-flag">🇬🇧</span>
-                    <span class="language-name">English</span>
-                    <span class="language-level">Fluent</span>
-                </div>
-            </div>
-        </section>
-
-        <section class="about-section">
-            <h2 class="section-title">
-                <span class="section-icon">💼</span>
-                Work Experience
-            </h2>
-
-            <div class="timeline">
-                <div class="timeline-company">
-                    <div class="company-header">
-                        <img
-                            src="https://www.tradebyte.com/favicon.ico"
-                            alt="Tradebyte"
-                            class="company-logo"
-                        />
-                        <div>
-                            <h3>
-                                <a href="https://www.tradebyte.com/"
-                                    >Tradebyte Software GmbH</a
-                                >
-                            </h3>
-                            <span class="company-period"
-                                >2015 - Present ({yearsAtTradebyte} years)</span
-                            >
-                        </div>
-                    </div>
-                    <div class="timeline-roles">
-                        <div class="role current">
-                            <span class="role-dot"></span>
-                            <div class="role-content">
-                                <span class="role-title"
-                                    >Engineering Manager Central Platform Services (CPS)</span
-                                >
-                                <span class="role-period"
-                                    >Jun 2024 - Present</span
-                                >
-                            </div>
-                        </div>
-                        <div class="role">
-                            <span class="role-dot"></span>
-                            <div class="role-content">
-                                <span class="role-title"
-                                    >Acting Head of Engineering Product & Tech
-                                    Platform</span
-                                >
-                                <span class="role-period"
-                                    >Oct 2023 - Jun 2024</span
-                                >
-                            </div>
-                        </div>
-                        <div class="role">
-                            <span class="role-dot"></span>
-                            <div class="role-content">
-                                <span class="role-title"
-                                    >Senior Team Lead Central Platform Services</span
-                                >
-                                <span class="role-period"
-                                    >Mar 2022 - Oct 2023</span
-                                >
-                            </div>
-                        </div>
-                        <div class="role">
-                            <span class="role-dot"></span>
-                            <div class="role-content">
-                                <span class="role-title"
-                                    >Team Lead Central Platform Services</span
-                                >
-                                <span class="role-period"
-                                    >Nov 2019 - Mar 2022</span
-                                >
-                            </div>
-                        </div>
-                        <div class="role">
-                            <span class="role-dot"></span>
-                            <div class="role-content">
-                                <span class="role-title"
-                                    >DevOps and Quality Engineer</span
-                                >
-                                <span class="role-period"
-                                    >Aug 2018 - Nov 2019</span
-                                >
-                            </div>
-                        </div>
-                        <div class="role">
-                            <span class="role-dot"></span>
-                            <div class="role-content">
-                                <span class="role-title"
-                                    >Software Developer</span
-                                >
-                                <span class="role-period"
-                                    >Jul 2017 - Aug 2018</span
-                                >
-                            </div>
-                        </div>
-                        <div class="role">
-                            <span class="role-dot"></span>
-                            <div class="role-content">
-                                <span class="role-title"
-                                    >IT Specialist for Application Development</span
-                                >
-                                <span class="role-period"
-                                    >Sep 2015 - Jul 2017</span
-                                >
-                            </div>
-                        </div>
+    <div class="about-layout">
+        <aside class="about-rail" aria-label="Profile">
+            <header class="identity-card">
+                <div class="identity-header">
+                    <img
+                        src="/assets/images/about/nheer-memoji.png"
+                        alt="Niklas Heer"
+                        width="88"
+                        height="88"
+                        decoding="async"
+                        class="about-image"
+                        style="view-transition-name: profile-image;"
+                    />
+                    <div class="identity-titles">
+                        <p class="mono-label is-prompt">About</p>
+                        <h1 class="about-title" style="view-transition-name: page-title;">
+                            {siteConfig.author.name}
+                        </h1>
                     </div>
                 </div>
+                <p class="about-tagline">
+                    Engineering Manager · Central Platform Services · Tradebyte
+                </p>
+            </header>
 
-                <div class="timeline-item">
-                    <div class="timeline-dot"></div>
-                    <div class="timeline-content">
-                        <h3>Web Frontend Developer</h3>
-                        <p class="timeline-company-name">
-                            <a href="https://bertschinnovation.com/"
-                                >Bertsch Innovation GmbH</a
-                            >
-                        </p>
-                        <span class="timeline-period"
-                            >Nov 2013 - Aug 2015 · Working Student</span
-                        >
-                    </div>
-                </div>
-
-                <div class="timeline-item">
-                    <div class="timeline-dot"></div>
-                    <div class="timeline-content">
-                        <h3>Web Frontend Developer</h3>
-                        <p class="timeline-company-name">
+            <section class="rail-section" aria-labelledby="connect-heading">
+                <h2 id="connect-heading" class="mono-label is-prompt rail-heading">
+                    Connect
+                </h2>
+                <div class="connect-grid">
+                    {
+                        connectLinks.map((link) => (
                             <a
-                                href="https://www.facebook.com/pg/sellaround/about/"
-                                >Sellaround GmbH</a
+                                href={link.href}
+                                target={link.href.startsWith("mailto:") ? undefined : "_blank"}
+                                rel={link.href.startsWith("mailto:") ? undefined : "noopener noreferrer"}
+                                class="connect-card"
                             >
-                        </p>
-                        <span class="timeline-period"
-                            >Jan 2012 - Nov 2013 · Working Student</span
+                                <SocialIcon name={link.name} class="connect-icon" />
+                                <span>{link.name}</span>
+                            </a>
+                        ))
+                    }
+                </div>
+            </section>
+
+            <section class="rail-section" aria-labelledby="languages-heading">
+                <h2 id="languages-heading" class="mono-label is-prompt rail-heading">
+                    Languages
+                </h2>
+                <dl class="languages-list">
+                    {
+                        languages.map((lang) => (
+                            <div class="language-item">
+                                <dt class="language-name">
+                                    <span class="language-code" aria-hidden="true">{lang.code}</span>
+                                    {lang.name}
+                                </dt>
+                                <dd class="language-level">{lang.level}</dd>
+                            </div>
+                        ))
+                    }
+                </dl>
+            </section>
+
+            <section class="rail-section" aria-labelledby="skills-heading">
+                <h2 id="skills-heading" class="mono-label is-prompt rail-heading">
+                    Skills
+                </h2>
+                <div class="skills-cloud">
+                    {
+                        skills.map((skill) => (
+                            <span class:list={["skill-tag", { highlight: skill.highlight }]}>
+                                {skill.name}
+                            </span>
+                        ))
+                    }
+                </div>
+            </section>
+        </aside>
+
+        <div class="about-main">
+            <section class="about-intro" aria-labelledby="intro-heading">
+                <header class="section-head">
+                    <p class="mono-label is-prompt">Introduction</p>
+                    <h2 id="intro-heading" class="section-heading">
+                        Hi, I am Niklas.
+                    </h2>
+                </header>
+                <div class="intro-body">
+                    <p>
+                        I'm an Engineering Manager at <a
+                            href="https://www.tradebyte.com/"
+                            target="_blank"
+                            rel="noopener noreferrer">Tradebyte</a
                         >
+                        (Zalando Group), leading up to 9 platform and software engineers
+                        building our Internal Developer Platform. We make life easier
+                        for engineering teams by providing the tools and infrastructure
+                        they need to ship great software.
+                    </p>
+                    <p>
+                        I care about ownership, honesty, and building things that
+                        actually help people. When I'm not wrangling AWS costs or
+                        leadership challenges, you'll find me reading, listening to
+                        podcasts, or tinkering with side projects.
+                    </p>
+                </div>
+            </section>
+
+            <CvPreview />
+
+            <section class="experience-section" aria-labelledby="experience-heading">
+                <header class="section-head">
+                    <p class="mono-label is-prompt">Career</p>
+                    <h2 id="experience-heading" class="section-heading">
+                        Work Experience
+                    </h2>
+                </header>
+
+                <div class="timeline">
+                    <div class="timeline-company">
+                        <div class="company-header">
+                            <span class="company-monogram" aria-hidden="true">TB</span>
+                            <div class="company-meta">
+                                <h3>
+                                    <a
+                                        href="https://www.tradebyte.com/"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        class="experience-link"
+                                    >
+                                        Tradebyte Software GmbH
+                                    </a>
+                                </h3>
+                                <span class="company-period">
+                                    2015 – Present ({yearsAtTradebyte} years)
+                                </span>
+                            </div>
+                        </div>
+
+                        <ol class="timeline-roles">
+                            {
+                                tradebyteRoles.map((role) => (
+                                    <li class:list={["role", { current: role.current }]}>
+                                        <span class="role-dot" aria-hidden="true" />
+                                        <div class="role-content">
+                                            <span class="role-title">{role.title}</span>
+                                            <span class="role-period">{role.period}</span>
+                                        </div>
+                                    </li>
+                                ))
+                            }
+                        </ol>
+                    </div>
+
+                    <div class="earlier-roles">
+                        {
+                            earlierRoles.map((item) => (
+                                <div class="timeline-item">
+                                    <span class="timeline-dot" aria-hidden="true" />
+                                    <div class="timeline-content">
+                                        <h3>{item.title}</h3>
+                                        <p class="timeline-company-name">
+                                            <a
+                                                href={item.href}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                class="experience-link"
+                                            >
+                                                {item.company}
+                                            </a>
+                                        </p>
+                                        <span class="timeline-period">{item.period}</span>
+                                    </div>
+                                </div>
+                            ))
+                        }
                     </div>
                 </div>
-            </div>
-        </section>
-
-        <section class="about-section">
-            <h2 class="section-title">
-                <span class="section-icon">🔗</span>
-                Connect
-            </h2>
-            <div class="connect-grid">
-                {
-                    connectLinks.map((link) => (
-                        <a
-                            href={link.href}
-                            target={link.href.startsWith("mailto:") ? undefined : "_blank"}
-                            rel={link.href.startsWith("mailto:") ? undefined : "noopener noreferrer"}
-                            class="connect-card"
-                        >
-                            <SocialIcon name={link.name} class="connect-icon" />
-                            <span>{link.name}</span>
-                        </a>
-                    ))
-                }
-            </div>
-        </section>
+            </section>
+        </div>
     </div>
 </BaseLayout>
 
 <style>
-    .about-hero {
-        position: relative;
-        padding: 0 0 2.5rem;
+    .about-layout {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 2.5rem;
     }
 
-    .about-image-container {
-        display: inline-block;
-        margin-bottom: 1.25rem;
-        margin-left: -0.5rem;
+    @media (width >= 56rem) {
+        .about-layout {
+            grid-template-columns: minmax(18rem, 21.5rem) minmax(0, 1fr);
+            gap: clamp(2.5rem, 4vw, 4rem);
+            align-items: start;
+        }
+    }
+
+    /* Left sticky identity rail */
+    .about-rail {
+        display: flex;
+        flex-direction: column;
+        gap: 1.75rem;
+        min-width: 0;
+    }
+
+    @media (width >= 56rem) {
+        .about-rail {
+            position: sticky;
+            top: 2rem;
+            align-self: start;
+        }
+    }
+
+    .identity-card {
+        display: flex;
+        flex-direction: column;
+        gap: 0.875rem;
+        padding-bottom: 1.5rem;
+        border-bottom: 1px solid var(--color-border);
+    }
+
+    .identity-header {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
     }
 
     .about-image {
-        width: 112px;
-        height: 112px;
+        width: 5.5rem;
+        height: 5.5rem;
         object-fit: contain;
+        flex-shrink: 0;
+    }
+
+    .identity-titles {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+        min-width: 0;
     }
 
     .about-title {
-        font-size: clamp(2.5rem, 6vw, 3.25rem);
+        font-size: clamp(var(--text-heading), 3.5vw, var(--text-title));
         font-weight: 750;
-        letter-spacing: -0.035em;
+        letter-spacing: -0.03em;
         line-height: 1.05;
-        margin-bottom: 0.75rem;
+        margin: 0;
     }
 
     .about-tagline {
         color: var(--color-muted);
-        font-size: 1.125rem;
+        font-size: var(--text-small);
+        line-height: 1.5;
+        text-wrap: pretty;
     }
 
-    .about-content {
+    .rail-section {
         display: flex;
         flex-direction: column;
-        gap: 2.5rem;
+        gap: 0.75rem;
     }
 
-    .about-section {
-        padding: 1.5rem;
+    .rail-heading {
+        font-size: var(--text-label);
+        font-weight: 500;
+        line-height: 1.4;
+        letter-spacing: 0.08em;
+        margin: 0;
+    }
+
+    /* Connect cards */
+    .connect-grid {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+
+    .connect-card {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        min-height: var(--tap);
+        padding: 0.5rem 0.875rem;
         background: var(--color-surface);
         border: 1px solid var(--color-border);
-        border-radius: var(--radius-card);
+        border-radius: var(--radius-chip);
+        color: var(--color-foreground);
+        font-size: var(--text-small);
+        text-decoration: none;
+        transition:
+            color 0.15s ease,
+            border-color 0.15s ease,
+            transform 0.15s ease;
+    }
+
+    .connect-card:hover {
+        color: var(--color-accent);
+        border-color: var(--color-accent);
+        transform: translateY(-1px);
+    }
+
+    .connect-card :global(.connect-icon) {
+        width: 1.125rem;
+        height: 1.125rem;
+        color: var(--color-muted);
+        transition: color 0.15s ease;
+    }
+
+    .connect-card:hover :global(.connect-icon) {
+        color: var(--color-accent);
+    }
+
+    .connect-card span {
+        font-weight: 500;
+    }
+
+    /* Languages */
+    .languages-list {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+
+    .language-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        padding: 0.5rem 0.75rem;
+        background: var(--color-surface);
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-chip);
+    }
+
+    .language-name {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: var(--text-small);
+        font-weight: 500;
+        color: var(--color-foreground);
+    }
+
+    .language-code {
+        font-family: var(--font-mono);
+        font-size: var(--text-label);
+        font-weight: 600;
+        color: var(--color-accent);
+    }
+
+    .language-level {
+        font-family: var(--font-mono);
+        font-size: var(--text-label);
+        color: var(--color-muted);
+    }
+
+    /* Skills */
+    .skills-cloud {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.4375rem;
+    }
+
+    .skill-tag {
+        padding: 0.25rem 0.625rem;
+        background: var(--color-surface);
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-chip);
+        font-family: var(--font-mono);
+        font-size: var(--text-label);
+        line-height: 1.4;
+        color: var(--color-muted);
+        transition:
+            border-color 0.15s ease,
+            color 0.15s ease;
+    }
+
+    .skill-tag:hover {
+        border-color: var(--color-accent);
+        color: var(--color-foreground);
+    }
+
+    .skill-tag.highlight {
+        background: color-mix(in srgb, var(--color-accent) 14%, var(--color-surface));
+        border-color: color-mix(in srgb, var(--color-accent) 40%, var(--color-border));
+        color: var(--color-accent);
+    }
+
+    /* Right main column */
+    .about-main {
+        display: flex;
+        flex-direction: column;
+        gap: 3rem;
+        min-width: 0;
     }
 
     .about-intro {
-        padding: 0;
-        background: none;
-        border: none;
-        border-radius: 0;
-        font-size: 1.125rem;
+        max-width: var(--measure);
     }
 
-    .intro-text {
-        font-size: 1.375rem;
-        font-weight: 600;
-        letter-spacing: -0.015em;
-        margin-bottom: 1rem;
-    }
-
-    .about-section p {
-        color: var(--color-foreground);
+    .intro-body {
+        display: flex;
+        flex-direction: column;
+        gap: 1.125rem;
+        font-size: clamp(var(--text-body), 0.95rem + 0.35vw, 1.1875rem);
         line-height: 1.7;
-        margin-bottom: 1rem;
+        color: var(--color-foreground);
     }
 
-    .about-section p:last-child {
-        margin-bottom: 0;
+    .intro-body p {
+        text-wrap: pretty;
     }
 
-    .about-section a {
+    .intro-body a,
+    .experience-link {
         color: var(--color-accent);
         text-decoration: underline;
         text-decoration-thickness: 1.5px;
         text-underline-offset: 0.2em;
         text-decoration-color: color-mix(in srgb, var(--color-accent) 45%, transparent);
-        transition: text-decoration-color 0.15s ease;
+        transition:
+            color 0.15s ease,
+            text-decoration-color 0.15s ease;
     }
 
-    .about-section a:hover {
+    .intro-body a:hover,
+    .experience-link:hover {
+        color: var(--color-accent-hover);
         text-decoration-color: currentColor;
     }
 
-    .section-title {
-        display: flex;
-        align-items: center;
-        gap: 0.75rem;
-        font-size: 1.25rem;
-        font-weight: 600;
-        margin-bottom: 1.5rem;
-        color: var(--color-foreground);
-    }
-
-    .section-icon {
-        font-size: 1.5rem;
-    }
-
-    /* Timeline */
+    /* Work Experience timeline */
     .timeline {
         display: flex;
         flex-direction: column;
@@ -374,209 +539,171 @@ const yearsAtTradebyte = Math.floor(
     }
 
     .timeline-company {
-        background: var(--color-background);
-        border-radius: 0.75rem;
-        padding: 1.25rem;
+        background: var(--color-surface);
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-card);
+        padding: clamp(1.125rem, 2.5vw, 1.5rem);
     }
 
     .company-header {
         display: flex;
         align-items: center;
         gap: 1rem;
-        margin-bottom: 1rem;
+        margin-bottom: 1.25rem;
     }
 
-    .company-logo {
-        width: 40px;
-        height: 40px;
-        border-radius: 0.5rem;
+    .company-monogram {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 2.75rem;
+        height: 2.75rem;
+        flex-shrink: 0;
+        border-radius: var(--radius-chip);
+        background: color-mix(in srgb, var(--color-accent) 14%, var(--color-surface-raised));
+        border: 1px solid color-mix(in srgb, var(--color-accent) 38%, var(--color-border));
+        font-family: var(--font-mono);
+        font-size: var(--text-small);
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        color: var(--color-accent);
+    }
+
+    .company-meta {
+        display: flex;
+        flex-direction: column;
+        gap: 0.125rem;
+        min-width: 0;
     }
 
     .company-header h3 {
-        font-weight: 600;
+        font-size: var(--text-lead);
+        font-weight: 650;
         color: var(--color-foreground);
-    }
-
-    .company-header h3 a {
-        background: none !important;
-        padding: 0 !important;
+        line-height: 1.2;
     }
 
     .company-period {
-        font-size: 0.875rem;
+        font-family: var(--font-mono);
+        font-size: var(--text-label);
+        font-variant-numeric: tabular-nums;
         color: var(--color-muted);
     }
 
     .timeline-roles {
         display: flex;
         flex-direction: column;
-        gap: 0.75rem;
-        padding-left: 1rem;
+        gap: 0.875rem;
+        padding-left: 1.125rem;
+        margin-left: 1.25rem;
         border-left: 2px solid var(--color-border);
+        list-style: none;
     }
 
     .role {
         display: flex;
         align-items: flex-start;
-        gap: 1rem;
+        gap: 0.875rem;
         position: relative;
     }
 
     .role-dot {
-        width: 10px;
-        height: 10px;
+        width: 0.625rem;
+        height: 0.625rem;
         background: var(--color-border);
+        border: 2px solid var(--color-surface);
         border-radius: 50%;
         flex-shrink: 0;
-        margin-left: -1.35rem;
-        margin-top: 0.25rem;
+        margin-left: -1.5rem;
+        margin-top: 0.4rem;
     }
 
     .role.current .role-dot {
-        background: var(--color-green);
-        box-shadow: 0 0 10px var(--color-green);
+        background: var(--color-mark);
     }
 
     .role-content {
         display: flex;
         flex-direction: column;
+        gap: 0.125rem;
+        min-width: 0;
     }
 
     .role-title {
-        font-weight: 500;
+        font-weight: 550;
         color: var(--color-foreground);
+        line-height: 1.35;
+    }
+
+    .role.current .role-title {
+        font-weight: 650;
     }
 
     .role-period {
-        font-size: 0.75rem;
+        font-family: var(--font-mono);
+        font-size: var(--text-label);
+        font-variant-numeric: tabular-nums;
         color: var(--color-muted);
+    }
+
+    .role.current .role-period {
+        color: var(--color-mark-ink);
+    }
+
+    .earlier-roles {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 1rem;
+    }
+
+    @media (width >= 40rem) {
+        .earlier-roles {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
     }
 
     .timeline-item {
         display: flex;
-        gap: 1rem;
-        padding-left: 1rem;
+        gap: 0.875rem;
+        padding: 1.125rem 1.25rem;
+        background: var(--color-surface);
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-card);
+        min-width: 0;
     }
 
     .timeline-dot {
-        width: 10px;
-        height: 10px;
+        width: 0.5rem;
+        height: 0.5rem;
         background: var(--color-border);
         border-radius: 50%;
         flex-shrink: 0;
-        margin-top: 0.35rem;
+        margin-top: 0.45rem;
+    }
+
+    .timeline-content {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+        min-width: 0;
     }
 
     .timeline-content h3 {
-        font-weight: 500;
+        font-size: var(--text-body);
+        font-weight: 600;
         color: var(--color-foreground);
-        margin-bottom: 0.25rem;
+        line-height: 1.3;
     }
 
     .timeline-company-name {
-        font-size: 0.875rem;
+        font-size: var(--text-small);
         color: var(--color-muted);
-        margin-bottom: 0.25rem;
-    }
-
-    .timeline-company-name a {
-        background: none !important;
-        padding: 0 !important;
     }
 
     .timeline-period {
-        font-size: 0.75rem;
-        color: var(--color-muted);
-    }
-
-    /* Connect Grid */
-    .connect-grid {
-        display: flex;
-        justify-content: center;
-        gap: 0.75rem;
-        flex-wrap: wrap;
-    }
-
-    .connect-card {
-        display: flex;
-        align-items: center;
-        gap: 0.5rem;
-        padding: 0.625rem 1rem;
-        background: var(--color-background);
-        border-radius: 9999px;
-        color: var(--color-muted);
-        transition: all 0.2s ease;
-        font-size: 0.875rem;
-    }
-
-    .connect-card:hover {
-        color: var(--color-accent);
-        transform: translateY(-2px);
-        box-shadow: 0 4px 12px
-            color-mix(in srgb, var(--color-accent) 15%, transparent);
-    }
-
-    .connect-card :global(.connect-icon) {
-        width: 18px;
-        height: 18px;
-    }
-
-    .connect-card span {
-        font-weight: 500;
-    }
-
-    /* Skills */
-    .skills-cloud {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 0.5rem;
-    }
-
-    .skill-tag {
-        padding: 0.375rem 0.75rem;
-        background: var(--color-background);
-        border: 1px solid var(--color-border);
-        border-radius: 9999px;
-        font-size: 0.875rem;
-        color: var(--color-muted);
-        transition: all 0.2s ease;
-    }
-
-    .skill-tag:hover {
-        border-color: var(--color-accent);
-        color: var(--color-accent);
-    }
-
-    .skill-tag.highlight {
-        background: color-mix(in srgb, var(--color-accent) 15%, transparent);
-        border-color: color-mix(in srgb, var(--color-accent) 40%, transparent);
-        color: var(--color-accent);
-    }
-
-    /* Languages */
-    .languages-list {
-        display: flex;
-        gap: 1.5rem;
-        flex-wrap: wrap;
-    }
-
-    .language-item {
-        display: flex;
-        align-items: center;
-        gap: 0.5rem;
-    }
-
-    .language-flag {
-        font-size: 1.5rem;
-    }
-
-    .language-name {
-        font-weight: 500;
-        color: var(--color-foreground);
-    }
-
-    .language-level {
-        font-size: 0.875rem;
+        font-family: var(--font-mono);
+        font-size: var(--text-label);
+        font-variant-numeric: tabular-nums;
         color: var(--color-muted);
     }
 </style>

@@ -2,7 +2,7 @@
 // BackToTop - A reusable scroll-to-top button component
 ---
 
-<button id="back-to-top" class="back-to-top" aria-label="Back to top">
+<button type="button" id="back-to-top" class="back-to-top" aria-label="Back to top">
     <svg
         width="20"
         height="20"
@@ -56,8 +56,8 @@
         .back-to-top {
             bottom: 1rem;
             right: 1rem;
-            width: 2.5rem;
-            height: 2.5rem;
+            width: var(--tap, 2.75rem);
+            height: var(--tap, 2.75rem);
         }
     }
 </style>
