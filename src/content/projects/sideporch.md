@@ -8,7 +8,6 @@ summary: >-
 category: apps
 status: active
 visibility: public
-featured: 5
 repo: "niklas-heer/sideporch"
 homepage: "https://sideporch.app"
 docs: "https://sideporch.app/docs/"
@@ -32,10 +31,10 @@ highlights:
 
 Slack works well, but it is someone else's server, and a small group pays for it either in money or in history that disappears. Many self-hosted alternatives ask for a database server, a mail server and an afternoon. Sideporch is my attempt at a chat that a team, a club or a family can run on a small VPS, a home server or an ARM board without any of that.
 
-It is one program and one data directory. The first person to open it becomes the admin and invites everyone else with a link; nobody needs an email address. Backups are a download from the browser or a daily file, and moving to another server means copying that directory.
+It is one program and one data directory. The first person to open it becomes the admin and invites everyone else with a link, or opens registration for a public community with bot checks that skip CAPTCHAs, progressive trust levels, role badges, and moderation tools for reports, time-outs and bans. Accounts support passkeys, TOTP authenticator apps and email sign-in links. Backups are a download from the browser or a daily file, and moving to another server means copying that directory.
 
-Inside, it tries to feel familiar: public and private channels, threads, direct messages, mentions, reactions, Markdown with diagrams, files, pins, reminders and messages sent later. Polls can rank options to find what most people can live with. Search corrects typos using your own team's words. On phones it installs as a web app with push notifications from your own server.
+Inside, it tries to feel familiar: public and private channels, threads, direct messages, mentions, reactions, Markdown with diagrams, files, pins, reminders and messages sent later. Polls can rank options to find what most people can live with. Search corrects typos using your own team's words, and built-in read-aloud and voice dictation run locally on the server through `tract-onnx` across dozens of languages. On phones it installs as a web app with push notifications from your own server.
 
 Beyond chatting, there is plumbing. Monitoring and CI tools post through Slack-compatible webhooks, so something like Gatus works unchanged. Automations are small Lua scripts that you write and test in the browser, or let an AI write through MCP. Separate Sideporch servers can share channels with signed requests, and a Slack export can be imported, history included.
 
-The web interface is rendered on the server, and the styles are compiled in Rust at build time, so there is no Node toolchain anywhere. It is early: it works end to end, and there will be rough edges and breaking changes before a stable release. A [live demo](https://sideporch-demo.fly.dev) starts over every night.
+The web interface is rendered on the server, and the styles are compiled in Rust at build time, so there is no Node toolchain anywhere. It installs from Homebrew, my signed `[nheer]` Arch Linux repository (`pacman -S nheer/sideporch`), or prebuilt binaries. It is early: it works end to end, and there will be rough edges and breaking changes before a stable release. A [live demo](https://sideporch-demo.fly.dev) starts over every night.

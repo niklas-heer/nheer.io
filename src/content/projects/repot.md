@@ -14,6 +14,15 @@ stack: ["Rust", "Ratatui", "Git", "KDL"]
 install: "brew install niklas-heer/tap/repot"
 cover: "./repot/cover.webp"
 coverAlt: "repot status in a terminal grouping eight sample repositories into Needs review, Ready to update, Work in progress and Up to date"
+video:
+  kind: demo
+  src: "/assets/projects/repot/demo.mp4"
+  poster: "./repot/video-poster.jpg"
+  posterAlt: "Terminal running repot status across ten repositories grouped into Held back, Needs review, Ready to push, Ready to update and Up to date"
+  duration: 35
+  published: 2026-11-20
+  caption: "Parallel repository status, fast-forward sync and the inline repot cd picker."
+  loop: true
 gallery:
   - src: "./repot/sync.webp"
     alt: "repot sync fast-forwarding four repositories, returning a merged feature branch to main, and leaving one with local commits and one with uncommitted work alone"
@@ -33,6 +42,6 @@ Every repository gets a home at `<root>/<host>/<owner>/<repo>`, the same layout 
 
 The rule I care most about is that it never risks work. Updates are fast-forward only. Anything dirty or diverged is listed for review instead of touched. repot doesn't commit, stash, reset, rebase or force-push, removing a checkout archives it, and every command that changes something has `--dry-run`.
 
-The everyday part is `repot cd`: a fuzzy picker that opens under the prompt instead of taking over the screen, ranks repositories by how often and how recently I went there, and previews the branch and recent commits on wide terminals. `repot new` starts a scratch project locally, and `repot publish` later creates the GitHub or GitLab remote and moves it into the tree. A manifest in TOML, KDL or YAML brings the same set of projects to the next machine.
+The everyday part is `repot cd`: a fuzzy picker that opens under the prompt instead of taking over the screen, ranks repositories by how often and how recently I went there, and previews the branch and recent commits on wide terminals. `repot new` starts a scratch project locally, and `repot publish` later creates the GitHub or GitLab remote and moves it into the tree. A manifest in TOML, KDL or YAML brings the same set of projects to the next machine, and `repot mcp` exposes a local stdio MCP server so coding agents can inspect and sync checkouts cleanly.
 
-repot runs on Linux and macOS, with shell integration for Bash, Zsh, Fish and Nushell. Since September 2026 it handles cloning and navigation in my own setup, with ghq still installed next to it.
+repot runs on Linux and macOS, with shell integration for Bash, Zsh, Fish and Nushell, and installs from Homebrew or my signed `[nheer]` Arch Linux repository (`pacman -S nheer/repot`). Since September 2026 it handles cloning and navigation in my own setup, with ghq still installed next to it.

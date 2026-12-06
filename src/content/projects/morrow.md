@@ -9,6 +9,7 @@ category: tools
 status: active
 visibility: public
 repo: "morrow-lang/morrow"
+homepage: "https://morrow-lang.org"
 started: 2026-01-27
 stack: ["Rust", "Cranelift", "WebAssembly"]
 cover: "./morrow/cover.webp"

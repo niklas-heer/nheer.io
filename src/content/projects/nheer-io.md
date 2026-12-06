@@ -10,7 +10,7 @@ visibility: public
 repo: "niklas-heer/nheer.io"
 homepage: "https://nheer.com"
 started: 2019-08-11
-stack: ["Astro", "TypeScript", "Tailwind CSS", "PostgreSQL", "Lottie", "Playwright"]
+stack: ["Astro", "TypeScript", "Tailwind CSS", "Cloudflare Workers", "PostgreSQL", "Playwright"]
 cover: "./nheer-io/cover.webp"
 coverAlt: "The nheer.com home page in dark mode: a terminal card with whoami and now, and Inky the purple octopus in the corner saying something snarky"
 gallery:
@@ -39,6 +39,6 @@ The pages I enjoy most are not posts. The Reading page pulls my books from Hardc
 
 Then there is Inky. On a wide screen a purple octopus peeks in from the bottom-left corner. Click him and he says something snarky, usually about a tech headline. A job in my homelab fetches the news, has a small model write his lines, and the build bakes them into the page. He doesn't chat and he doesn't remember you.
 
-That homelab also does the publishing. An Argo workflow refreshes the site's data, keeping the podcast history and Inky's comments in a private PostgreSQL database, then builds the site, runs browser tests against the result and deploys it if they pass.
+That homelab also does the publishing. An Argo workflow refreshes the site's data, keeping the podcast history and Inky's comments in a private PostgreSQL database, then builds the site, runs browser tests against the result and deploys it to Cloudflare Workers if they pass. A small Worker serves the prebuilt pages and counts page views in a Cloudflare D1 database.
 
 The posts below tell the longer stories: moving to Astro, the reading page, the homelab, and Inky.

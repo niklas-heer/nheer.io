@@ -31,4 +31,4 @@ It started as a fork of [Leader Key](https://github.com/mikker/LeaderKey) by Mik
 
 A few things are new. Global shortcuts such as Hyper+G can jump straight into a group. Optional usage statistics count which keys you use from which app, stay on your Mac, and can sort the guide by frequency. The configuration can be JSON, TOML or KDL, edited by hand or in the built-in editor, and `keywink://` URLs make it scriptable. That is how my text-to-speech app Spokn gets a read-aloud key sequence without a second global shortcut.
 
-Keywink needs macOS 13 or later and runs on Apple Silicon and Intel. Releases are signed and notarized by Apple, and since September the app updates itself from GitHub Releases through Sparkle.
+Keywink needs macOS 13 or later and runs on Apple Silicon and Intel. Releases are signed and notarized by Apple, and since September the app updates itself from GitHub Releases through Sparkle. On Linux, its sibling [Keywink for Omarchy](/projects/omarchy-keywink/) brings the same key-sequence guide and JSON config format to Hyprland.

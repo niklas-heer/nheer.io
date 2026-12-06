@@ -7,12 +7,22 @@ summary: >-
 category: apps
 status: active
 visibility: public
+featured: 1
 repo: "niklas-heer/focal"
 started: 2026-03-25
 stack: ["Rust", "GPUI", "pulldown-cmark", "MathJax", "Sparkle"]
 install: "brew install --cask niklas-heer/tap/focal"
 cover: "./focal/cover.webp"
 coverAlt: "Focal in dark mode showing a Markdown document with a heading, a tip callout, a task list, a table and a typeset integral"
+video:
+  kind: film
+  youtube: "RAGhqeU2rJ0"
+  poster: "./focal/video-poster.jpg"
+  posterAlt: "Thumbnail for the Focal film: 'Same Markdown file' over raw Markdown in a terminal on the left and the rendered release plan in Focal on the right"
+  duration: 54
+  published: 2026-11-23
+  caption: "A 54-second film: live rendering, focus mode, word-by-word agent diffs and review notes."
+  loop: false
 gallery:
   - src: "./focal/diagrams.webp"
     alt: "A Mermaid flowchart and a Vega-Lite bar chart drawn in place inside a document"
@@ -33,8 +43,8 @@ More and more of the Markdown on my disk is written by something else: a coding 
 
 Focal is that place. You type `focal notes.md` in a terminal and get a quiet, single-column window in the iA Writer typefaces. Markdown is rendered while you write, the way Bear does it: headings look like headings, tables are tables, math is typeset. Put the caret into a word and its asterisks appear so you can edit them. Move away and they hide again.
 
-The rule I care about most is that the file stays mine. Focal saves the bytes you typed, in their encoding and line endings, and never reformats anything. When another program changes the file, Focal reloads it, and if we both changed it, it asks which version to keep. `focal --wait` makes it usable as `$EDITOR`, and piping text into `focal` opens it as a new document.
+The rule I care about most is that the file stays mine. Focal saves the bytes you typed, in their encoding and line endings, and never reformats anything. When another program changes the file, Focal reloads it, and if we both changed it, it asks which version to keep. After an agent edits a document, Focal highlights what changed word by word with a gutter bar and lets you compare against the last Git commit. You can also attach review notes to any passage; they stay in a sidecar `.review.md` file and copy straight back to your agent as a prompt. `focal --wait` makes it usable as `$EDITOR`, and piping text into `focal` opens it as a new document.
 
-Around that sit the comforts I wanted: tables you edit as a grid, focus mode, an outline, a word goal, wiki links and tags across a folder, export to HTML and PDF, and Vim or Helix keys for when my fingers insist. Code blocks in Mermaid, Graphviz, Vega and a handful of other diagram languages draw in place.
+Around that sit the comforts I wanted: tables you edit as a grid, focus mode, an outline, a word goal, wiki links and tags across a folder, macOS spelling, grammar and Apple Writing Tools, export to HTML and PDF, and Vim or Helix keys for when my fingers insist. Code blocks in Mermaid, Graphviz, Vega and a handful of other diagram languages draw in place.
 
-The first attempt in March was an Electron, React and CodeMirror app. It stalled on rendering that broke while scrolling. At the end of September I started again as a native app. After a spike with Apple's TextKit I settled on Rust and GPUI, the GPU-accelerated UI framework from the Zed editor, and that version is the one I use now. It runs on Apple Silicon Macs with macOS 14 or later, is young, and has rough edges I still find.
+The first attempt in March was an Electron, React and CodeMirror app. It stalled on rendering that broke while scrolling. At the end of September I started again as a native app. After a spike with Apple's TextKit I settled on Rust and GPUI, the GPU-accelerated UI framework from the Zed editor, and that version is now at v0.6.1. It runs on Apple Silicon Macs with macOS 14 or later, is still growing, and has rough edges I keep smoothing out.

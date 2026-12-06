@@ -7,7 +7,7 @@ summary: >-
 category: tools
 status: active
 visibility: public
-featured: 1
+featured: 3
 repo: "niklas-heer/tdx"
 homepage: "https://niklas-heer.github.io/tdx/"
 started: 2025-11-21
@@ -15,6 +15,15 @@ stack: ["Go", "Bubble Tea", "Lip Gloss", "Goldmark"]
 install: "brew install niklas-heer/tap/tdx"
 cover: "./tdx/cover.webp"
 coverAlt: "tdx in a terminal showing a Markdown todo list with Backend, Frontend and Release headings, tags, priorities and due dates"
+video:
+  kind: film
+  youtube: "Z2-yN1zXzK4"
+  poster: "./tdx/video-poster.jpg"
+  posterAlt: "Thumbnail for the tdx film: '- [x]' and 'Just a text file.' on light paper beside a checked box and 'tdx' on dark terminal background"
+  duration: 58
+  published: 2026-11-24
+  caption: "A 58-second film: one Markdown file, one key, one box checked."
+  loop: false
 gallery:
   - src: "./tdx/sections.webp"
     alt: "The tdx section overview listing the Backend, Frontend and Release headings with their completion counts"
@@ -40,4 +49,4 @@ It also works without the interface. `tdx list` filters by status, tag, priority
 
 The first version was TypeScript on Bun with Ink. A day later I rewrote it in Go, mostly to get one small binary. In September I measured a Rust port of the Markdown handling: much faster, and still nobody would have noticed, because the Go version already edits a thousand tasks in a few milliseconds. So it stayed in Go.
 
-tdx runs on macOS, Linux and Windows, and releases come with checksums and signed provenance. My own configuration for it lives in my dotfiles, and it keeps getting small improvements.
+tdx runs on macOS, Linux and Windows, with packages on Homebrew, my signed `[nheer]` Arch Linux repository (`pacman -S nheer/tdx`), and release archives with checksums and signed provenance. Now at v0.15.1, my own configuration for it lives in my dotfiles, and it keeps getting small improvements.

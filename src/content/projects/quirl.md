@@ -8,7 +8,6 @@ summary: >-
 category: tools
 status: active
 visibility: public
-featured: 3
 repo: "niklas-heer/quirl"
 homepage: "https://quirl.dev"
 docs: "https://quirl.dev/docs"
@@ -17,6 +16,15 @@ stack: ["Rust", "Lua", "reedline"]
 install: "brew install niklas-heer/tap/quirl"
 cover: "./quirl/cover.webp"
 coverAlt: "A Quirl session: source .env and a pasted for-loop, a byte pipeline with wc, then a JSON file filtered and sorted into a colored table in data mode"
+video:
+  kind: demo
+  src: "/assets/projects/quirl/demo.mp4"
+  poster: "./quirl/video-poster.jpg"
+  posterAlt: "Quirl in data mode filtering and sorting services.json into a colored table and grouping rows by status"
+  duration: 68
+  published: 2026-11-20
+  caption: "Pasted Bash commands, typed data pipelines and embedded Lua in one Quirl session."
+  loop: true
 gallery:
   - src: "./quirl/data-and-lua.webp"
     alt: "Quirl in data mode grouping services by region, averaging latency with math avg, and evaluating a Lua expression that returns answer 42 and Lua 5.5"
@@ -40,4 +48,4 @@ Type `mode data` and the same session speaks Nushell's vocabulary: `open service
 
 For scripting I wanted a real language instead of a configuration format that grew loops. Quirl embeds Lua with resource limits, and the same runtime drives configuration, prompt segments, completion providers and plugins. Completion asks your installed Zsh and tools like `git` or `kubectl` for candidates, and one catalogue of command knowledge feeds completion, the F1 help, the documentation and the language server.
 
-Quirl is German for a wooden whisk. It is young and moves fast, with releases for Linux and macOS through Homebrew, checksummed archives and a Nix flake.
+Quirl is German for a wooden whisk. Now at v0.8, it is young and moves fast, with releases for Linux and macOS through Homebrew, my signed `[nheer]` Arch Linux repository (`pacman -S nheer/quirl`), checksummed archives and a Nix flake.

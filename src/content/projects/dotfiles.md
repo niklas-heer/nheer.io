@@ -1,10 +1,10 @@
 ---
 title: "dotfiles"
-tagline: "My Mac setup, managed with chezmoi, with the reasons written down."
+tagline: "My macOS and Omarchy Linux setups, managed with chezmoi and a decision log."
 summary: >-
-  The configuration for my Macs, managed with chezmoi: Homebrew packages, a fast
-  Zsh setup, editor and terminal settings, shared instructions for coding agents,
-  and a log of the decisions behind them.
+  The configuration for my Macs and Omarchy Linux machines, managed with
+  chezmoi: Brewfile and Omarchyfile packages, Zsh with zdeck, Ghostty, shared
+  coding agent skills, and the decisions behind them.
 category: infrastructure
 status: active
 visibility: public
@@ -23,15 +23,15 @@ gallery:
 posts:
   - "/posts/2026/09/2026-09-19_the-repository-between-my-repositories/"
 highlights:
-  - "A new Mac is set up with chezmoi init"
-  - "Zsh only, starting in about 30 ms"
+  - "Sets up macOS or Omarchy Linux from one repo"
+  - "Zsh with zdeck, Ghostty and declarative packages"
   - "A decision log for every larger change"
 ---
 
 The repository has existed since 2016, but the history only goes back to January 2025, when I threw the old setup away. I had noticed that it took me minutes to find my own `repo` shell function, and that I hadn't used most of my scripts in years. So I started again, small, with chezmoi.
 
-chezmoi keeps the source of truth in this repository and writes it into my home directory. Files named `dot_zshrc` become `~/.zshrc`, templates fill in machine-specific values, and secrets stay out of the repository; the setup expects 1Password and its SSH agent instead. Numbered `run_once_` and `run_onchange_` scripts prepare a new Mac, install everything in the Brewfile, and set up the Bun and Go tools I use. A fresh Mac needs chezmoi and a single `chezmoi init --apply` to get there.
+chezmoi keeps the source of truth in this repository and writes it into my home directory. Files named `dot_zshrc` become `~/.zshrc`, templates detect whether a machine runs macOS or Omarchy Linux without prompts, and `.chezmoiignore` skips files that belong to the other platform. Secrets stay out of the repository; the setup expects 1Password and its SSH agent instead. Numbered `run_once_` and `run_onchange_` scripts prepare a machine and install declarative package lists: `Brewfile`, `Bunfile` and `Gofile` on macOS, and an `Omarchyfile` mirroring that model on Arch and Omarchy. A fresh machine needs chezmoi and a single `chezmoi init --apply` to get there.
 
-What's in it changes more than the mechanism. Zsh is the only shell now, with startup cached so that a new terminal opens in about 30 milliseconds. Ghostty, Zed, Helix, mise, Keywink and a few of my own tools such as tdx and repot get their configuration here. A growing part is for coding agents: one shared set of development preferences and skills that Claude Code, Codex, Cursor, Pi and OpenCode all read.
+What's in it changes more than the mechanism. Zsh is the shared shell on both platforms, wrapped in [zdeck](/projects/zdeck/) for live completions and history recall, with Ghostty as the terminal so Omarchy themes sync live. Zed, Helix, mise, Keywink and my own tools such as tdx and repot get their configuration here. A growing part is for coding agents: one shared set of development preferences and skills that Claude Code, Codex, Cursor, Pi and OpenCode all read.
 
 The part that might be useful to others is the decision log. Every larger change, from adopting Ghostty to dropping Nushell again, is a short record with the decision, the context and the consequences, kept with vrdx. Several of them supersede earlier ones, so the log shows how the setup got to where it is. The cover shows it in vrdx's dashboard.
