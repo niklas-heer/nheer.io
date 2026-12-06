@@ -1,6 +1,6 @@
 ---
 title: "Kindred"
-tagline: "A family tree the whole family can open, with the stories that go with it."
+tagline: "A family tree your whole family shares and adds to."
 summary: >-
   A self-hosted web app for a family's history: a tree everyone can browse,
   houses with coats of arms, photographs, places and memories, and an optional AI assistant.
@@ -13,6 +13,7 @@ homepage: "https://kindred-demo.niklas-heer.workers.dev"
 docs: "https://github.com/niklas-heer/kindred/tree/main/docs"
 started: 2026-09-19
 stack: ["TypeScript", "React", "TanStack Start", "SQLite", "Cloudflare Workers", "Durable Objects"]
+install: "docker run -p 3000:3000 ghcr.io/niklas-heer/kindred:2.6.0"
 cover: "./kindred/cover.webp"
 coverAlt: "Kindred's Dynasty view of an invented medieval realm: generations of portrait cards, a person panel on the left and a minimap of the whole tree"
 video:
@@ -46,6 +47,6 @@ Kindred is a web app for that. The tree opens on one person and the people aroun
 
 The parts that make people come back live around the tree. **Today** opens as the family's common room: a feed of family notes, birthdays, a Question of the week that prompts relatives to share a short memory, and a Daily quiz built from your own tree. A branch can become a house with a coat of arms drawn in a designer that explains heraldry as you go, and you can even rule your house in the Campaign, a 12-turn strategy game played across an invented continent. Around that sit the Chronicle, the Cookbook for family recipes, the Gallery for tagged photographs, the Atlas of birthplaces, and a Print view that lays out ancestor charts or a full family book. An optional assistant can answer questions and propose edits if a steward adds an API key, with every change approved by a person.
 
-You run it yourself with Docker, on Node, or on Cloudflare Workers with Durable Objects and R2 so each family gets its own isolated storage and database with no server to tend. Kindred speaks 11 languages, signs people in with passkeys, uses roles and per-field visibility for privacy, and exports to GEDCOM and Markdown.
+You run it yourself from the published container image (`ghcr.io/niklas-heer/kindred:2.6.0`), on Node, or on Cloudflare Workers with Durable Objects and R2 so each family gets its own isolated storage and database with no server to tend. Kindred speaks 11 languages, signs people in with passkeys, uses roles and per-field visibility for privacy, and imports and exports GEDCOM 5.5.1 (with a preview) and Markdown.
 
 The first version, from September, was a Rust command-line tool over a Markdown archive. Version 2 replaced it with this shared web app in November and is now at v2.6. The pictures and the live demo use the invented families that ship with the repository.

@@ -2,8 +2,8 @@
 title: "tdx"
 tagline: "Your todos, in Markdown, done fast."
 summary: >-
-  A terminal todo manager for the Markdown checklists you already keep. Vim-style
-  keys, sections, filters and scriptable JSON, and the file stays plain Markdown.
+  A terminal todo manager for the todo.md checklists you already keep. Vim-style
+  keys, sections, filters and scriptable JSON, while the file stays plain Markdown.
 category: tools
 status: active
 visibility: public
@@ -49,4 +49,4 @@ It also works without the interface. `tdx list` filters by status, tag, priority
 
 The first version was TypeScript on Bun with Ink. A day later I rewrote it in Go, mostly to get one small binary. In September I measured a Rust port of the Markdown handling: much faster, and still nobody would have noticed, because the Go version already edits a thousand tasks in a few milliseconds. So it stayed in Go.
 
-tdx runs on macOS, Linux and Windows, with packages on Homebrew, my signed `[nheer]` Arch Linux repository (`pacman -S nheer/tdx`), and release archives with checksums and signed provenance. Now at v0.15.1, my own configuration for it lives in my dotfiles, and it keeps getting small improvements.
+tdx runs on macOS, Linux and Windows, with packages on Homebrew, my signed `[nheer]` Arch Linux repository (`pacman -S nheer/tdx`), and release archives with checksums and signed provenance. Now at v0.15.2, my own configuration for it lives in my dotfiles, and it keeps getting small improvements.

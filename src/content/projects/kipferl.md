@@ -2,9 +2,9 @@
 title: "Kipferl"
 tagline: "Write Python-style code, hand someone one small executable."
 summary: >-
-  A toolkit for small command-line apps: write Python-style code with built-in
-  boxes, tables and prompts, then build a single native executable that needs no
-  Python on the other machine.
+  Write small CLI tools in a PocketPy Python subset with built-in boxes, tables
+  and prompts, then build one standalone native binary that needs no Python
+  installed.
 category: tools
 status: active
 visibility: public

@@ -1,6 +1,6 @@
 ---
 title: "repot"
-tagline: "Every Git repository on your machine, organised and current."
+tagline: "Keep every Git repository organised, current and portable."
 summary: >-
   A CLI that gives every checkout a predictable home, fetches them all in
   parallel, shows which need attention, updates the safe ones by fast-forward,

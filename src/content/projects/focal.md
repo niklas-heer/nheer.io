@@ -1,9 +1,10 @@
 ---
 title: "Focal"
-tagline: "A calm Markdown editor for the Mac that you open from the terminal."
+tagline: "Review Markdown and agent edits in a calm, native Mac editor."
 summary: >-
-  A native macOS Markdown editor with live rendering, written in Rust on Zed's
-  GPUI. You open files from the terminal, and they are saved exactly as you wrote them.
+  A native macOS Markdown editor written in Rust on GPUI. Open files from the
+  terminal, review word-by-word diffs and notes on agent edits, and save your
+  bytes untouched.
 category: apps
 status: active
 visibility: public

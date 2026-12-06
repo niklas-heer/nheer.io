@@ -1,10 +1,10 @@
 ---
 title: "Sceno"
-tagline: "Architecture diagrams as text you can diff and validate."
+tagline: "Architecture diagrams your agent can check and fix."
 summary: >-
-  Declarative architecture diagrams in KDL. One readable file becomes SVG, PNG,
-  PDF, HTML or slides, and validation reports overlaps and crowded labels before
-  anyone looks at the picture.
+  Declarative architecture diagrams in KDL. One readable file exports to SVG,
+  PNG, PDF, HTML or slides, and validation reports overlaps and crowded labels
+  so people and agents can fix them.
 category: tools
 status: active
 visibility: public

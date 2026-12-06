@@ -1,6 +1,6 @@
 ---
 title: "vrdx"
-tagline: "Keep the decision. Keep the why."
+tagline: "Decision records in Markdown that people and agents query."
 summary: >-
   Engineering decision records as Markdown files in your repository, with stable
   IDs, explicit replacement history, a CLI for people and AI agents, and a local
@@ -44,4 +44,4 @@ Decisions outlive the conversations that produced them. Half a year later, someo
 
 From there it is a matter of finding things again. `list`, `search`, `chain` and `relations` work in the terminal, and every command can answer in JSON. `vrdx context` gives an AI agent a compact summary with source paths, and `vrdx init` installs a skill so agents know how to read and write records. `vrdx dashboard` starts a local, read-only web view with a map of how decisions connect and the full reasoning beside it. There's no database and no account; the Markdown files are the source.
 
-vrdx began in autumn 2025 as a Python tool with a terminal interface. In September 2026 I rewrote it in Rust, and it now ships at v0.4.1 as one native binary for macOS and Linux via Homebrew and my signed `[nheer]` Arch Linux repository (`pacman -S nheer/vrdx`). Several of my other projects keep their decisions with it, Sideporch and my dotfiles among them.
+vrdx began in autumn 2025 as a Python tool with a terminal interface. In September 2026 I rewrote it in Rust, and it now ships at v0.4.2 as one native binary for macOS and Linux via Homebrew and my signed `[nheer]` Arch Linux repository (`pacman -S nheer/vrdx`). Several of my other projects keep their decisions with it, Sideporch and my dotfiles among them.

@@ -1,10 +1,10 @@
 ---
 title: "Latchrun"
-tagline: "Scoped credentials for approved commands, resolved once per session."
+tagline: "Let agents run approved commands with your secrets."
 summary: >-
-  A local Rust service that gives exactly approved commands the credentials they
-  need from 1Password, pass or a file, keeps them in a short-lived session, and
-  shows what ran in a local dashboard.
+  A local Rust broker that gives approved commands scoped secrets from
+  1Password, pass or a file, so coding agents can test or deploy without seeing
+  your vault.
 category: tools
 status: active
 visibility: public

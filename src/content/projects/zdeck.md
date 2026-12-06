@@ -1,10 +1,10 @@
 ---
 title: "zdeck"
-tagline: "A fast inline IDE interface wrapped around your real Zsh session."
+tagline: "Fish-style completions and history recall for your real Zsh."
 summary: >-
-  A compiled Rust wrapper that runs your real Zsh in a persistent PTY and draws
-  live completions, Up-key history recall, a fuzzy file picker and live Omarchy
-  themes right under your prompt.
+  Runs your real Zsh inside a persistent PTY and adds live completions, Up-key
+  history recall, a fuzzy file picker and Omarchy theme sync right under your
+  prompt.
 category: tools
 status: active
 visibility: public
