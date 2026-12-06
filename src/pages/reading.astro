@@ -1,4 +1,7 @@
 ---
+export const prerender = false;
+Astro.response.headers.set("Cache-Control", "public, max-age=300, stale-while-revalidate=3600");
+
 import BaseLayout from "../layouts/BaseLayout.astro";
 import BackToTop from "../components/BackToTop.astro";
 import {

@@ -78,7 +78,7 @@ Be concise. Use exact category names from the list.`;
       },
     );
 
-    const data = await response.json();
+    const data = (await response.json()) as { choices?: Array<{ message?: { content?: string } }> };
     const content = data.choices?.[0]?.message?.content || "{}";
 
     // Extract JSON from response (handle markdown code blocks)

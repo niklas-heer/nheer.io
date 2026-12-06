@@ -65,12 +65,12 @@ export async function authenticate(
       }),
     });
 
-    const data = await response.json();
+    const data = (await response.json()) as { token?: string; email?: string; message?: string };
 
     if (data.token) {
       return {
         token: data.token,
-        email: data.email,
+        email: data.email ?? "",
       };
     }
 
@@ -200,7 +200,7 @@ export async function fetchInProgress(
       },
     });
 
-    const data = await response.json();
+    const data = (await response.json()) as { episodes?: any[] };
 
     if (!data.episodes) {
       return [];
@@ -242,7 +242,7 @@ export async function fetchPodcastDetails(
       },
     );
 
-    const data = await response.json();
+    const data = (await response.json()) as { podcast?: any };
 
     if (!data.podcast) {
       return null;

@@ -1,7 +1,11 @@
 ---
+export const prerender = false;
+Astro.response.headers.set("Cache-Control", "public, max-age=300, stale-while-revalidate=3600");
+
 import { Image } from "astro:assets";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import BackToTop from "../components/BackToTop.astro";
+import { getRuntimeFlag } from "../utils/cloudflare-env";
 import {
     fetchPodcastData,
     formatDuration,
@@ -12,7 +16,7 @@ import {
 import { snapshotStatus } from '../utils/podcast-health.mjs';
 const data = await fetchPodcastData();
 const freshness = snapshotStatus(data?.stats?.date);
-const fixture = (process.env.SITE_TEST_DATA ?? import.meta.env.SITE_TEST_DATA) === 'true';
+const fixture = (await getRuntimeFlag("SITE_TEST_DATA")) === "true";
 const snapshotDate = data?.stats?.date ? new Date(data.stats.date).toISOString().slice(0, 10) : null;
 const stats = data?.stats;
 const podcasts = data?.podcasts || [];

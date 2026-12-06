@@ -5,9 +5,19 @@
     "moduleResolution": "bundler",
     "lib": ["es2024"],
     "types": ["@cloudflare/workers-types"],
+    "resolveJsonModule": true,
+    "allowJs": true,
     "strict": true,
     "noEmit": true,
     "skipLibCheck": true
   },
-  "include": ["index.ts"]
+  "include": [
+    "../src/worker.ts",
+    "../src/worker/**/*.ts",
+    "../src/utils/cloudflare-env.ts",
+    "../src/utils/database.ts",
+    "../src/utils/inky.ts",
+    "../src/utils/inky-generator.ts",
+    "../src/utils/hardcover.ts"
+  ]
 }

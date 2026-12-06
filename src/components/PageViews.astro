@@ -2,8 +2,9 @@
 // Each page's view count. The number is not in the HTML: on nheer.com the page asks the site's own counter
 // (worker/index.ts, POST /api/view) to count this view and shows the total it answers. Elsewhere (previews, local
 // builds) nothing is counted and the line stays invisible.
+import { getRuntimeFlag } from '../utils/cloudflare-env';
 const enabled = import.meta.env.PUBLIC_PAGE_VIEWS_ENABLED === 'true';
-const testData = (process.env.SITE_TEST_DATA ?? import.meta.env.SITE_TEST_DATA) === 'true';
+const testData = (await getRuntimeFlag('SITE_TEST_DATA')) === 'true';
 const path = Astro.url.pathname.replace(/\/+$/, '') || '/';
 const publicPage = !path.startsWith('/drafts') && !['/404', '/404.html'].includes(path);
 ---

@@ -1,18 +1,22 @@
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, readFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { assertLiveSnapshot } from '../src/utils/podcast-health.mjs';
 
-// Publish the tested dist/ to the Cloudflare Worker `nheer` (wrangler.jsonc, docs/cloudflare.md):
-// apply new D1 migrations first, then deploy the Worker and its static assets.
+// Publish the tested Astro + Cloudflare Worker build (dist/server + dist/client) to Cloudflare:
+// apply new D1 migrations first, then deploy the Worker, cron triggers, and static assets.
 const required = ['CLOUDFLARE_API_TOKEN', 'CLOUDFLARE_ACCOUNT_ID'];
 if (required.some(key => !process.env[key])) throw new Error(`Publishing needs ${required.join(', ')}`);
-assertLiveSnapshot(JSON.parse(readFileSync('dist/build-health.json', 'utf8')));
-if (!readFileSync('dist/index.html', 'utf8').includes('data-page-views')) {
+if (!existsSync(resolve('dist/server/entry.mjs')) || !existsSync(resolve('dist/client/404.html'))) {
+  throw new Error('Build the site first (npm run build) before publishing to Cloudflare');
+}
+if (process.env.SITE_TEST_DATA === 'true' || existsSync(resolve('dist/client/component-preview/index.html'))) {
+  throw new Error('Cloudflare publishing requires a production build without SITE_TEST_DATA');
+}
+if (existsSync(resolve('dist/client/about/index.html')) && !readFileSync(resolve('dist/client/about/index.html'), 'utf8').includes('data-page-views')) {
   throw new Error('Rebuild with PUBLIC_PAGE_VIEWS_ENABLED=true before publishing to Cloudflare');
 }
 
-// The job's home directory may be read-only; keep Wrangler's config and logs in the ignored .wrangler/.
+// Keep Wrangler's config and logs in the ignored .wrangler/ directory.
 const state = resolve('.wrangler');
 mkdirSync(join(state, 'logs'), { recursive: true });
 const env = { ...process.env, CI: 'true', XDG_CONFIG_HOME: state, WRANGLER_LOG_PATH: join(state, 'logs'), WRANGLER_SEND_METRICS: 'false' };

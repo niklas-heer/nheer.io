@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { existsSync } from 'node:fs';
 
-const hasGallery = existsSync('dist/component-preview/index.html');
+const hasGallery = existsSync('dist/client/component-preview/index.html');
 
 test('the corner mascot mounts once on wide screens and answers clicks', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 844 });

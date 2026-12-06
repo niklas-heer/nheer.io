@@ -43,6 +43,31 @@ export interface LiveData {
   accountCreatedAt: string | null;
 }
 
+export interface SerializedLiveData {
+  source: "live" | "fixture" | "unavailable";
+  repos: Record<string, LiveRepo>;
+  archive: Record<string, LiveArchiveRepo>;
+  accountCreatedAt: string | null;
+}
+
+export function serializeLiveData(data: LiveData): SerializedLiveData {
+  return {
+    source: data.source,
+    repos: Object.fromEntries(data.repos.entries()),
+    archive: Object.fromEntries(data.archive.entries()),
+    accountCreatedAt: data.accountCreatedAt,
+  };
+}
+
+export function deserializeLiveData(data: SerializedLiveData): LiveData {
+  return {
+    source: data.source,
+    repos: new Map(Object.entries(data.repos ?? {})),
+    archive: new Map(Object.entries(data.archive ?? {})),
+    accountCreatedAt: data.accountCreatedAt ?? null,
+  };
+}
+
 export interface SnapshotRepo {
   syncedAt: string;
   head?: string;
@@ -95,7 +120,8 @@ export interface ProjectStats {
 }
 
 const env = (name: string): string | undefined =>
-  process.env[name] ?? (import.meta.env?.[name] as string | undefined);
+  (typeof process !== "undefined" ? process.env[name] : undefined) ??
+  ((import.meta as unknown as { env?: Record<string, string | undefined> }).env?.[name]);
 const liveRequired = () => env("REQUIRE_LIVE_DATA") === "true";
 
 // GitHub's linguist colours for languages the snapshot may report without live
@@ -299,19 +325,22 @@ function unavailable(): LiveData {
 export async function fetchLiveData(
   projects: string[],
   archive: string[],
-  options: { snapshot?: Snapshot; now?: Date } = {},
+  options: { snapshot?: Snapshot; now?: Date; token?: string; requireLive?: boolean } = {},
 ): Promise<LiveData> {
   const now = options.now ?? new Date();
-  if (env("SITE_TEST_DATA") === "true") return fixtureLiveData(projects, archive, options.snapshot ?? { repos: {} }, now);
+  if (!options.token && env("SITE_TEST_DATA") === "true") {
+    return fixtureLiveData(projects, archive, options.snapshot ?? { repos: {} }, now);
+  }
 
+  const mustSucceed = options.requireLive ?? liveRequired();
   const fail = (message: string, error?: unknown): LiveData => {
     console.error(message, error ?? "");
-    if (liveRequired()) throw new Error("Required GitHub data unavailable");
+    if (mustSucceed) throw new Error("Required GitHub data unavailable");
     return unavailable();
   };
-  const token = env("GITHUB_TOKEN");
+  const token = options.token ?? env("GITHUB_TOKEN");
   if (!token) {
-    if (liveRequired()) throw new Error("Required GitHub data unavailable");
+    if (mustSucceed) throw new Error("Required GitHub data unavailable");
     console.warn("GITHUB_TOKEN not set; project pages use snapshot figures only");
     return unavailable();
   }
@@ -322,8 +351,13 @@ export async function fetchLiveData(
     try {
       const response = await fetch(GITHUB_GRAPHQL_URL, {
         method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+          "User-Agent": "nheer.com",
+        },
         body: JSON.stringify({ query: request.query }),
+        signal: AbortSignal.timeout(15_000),
       });
       if (!response.ok) return { error: `GitHub API error: ${response.status} ${response.statusText}` };
       return { parsed: parseLiveResponse(await response.json(), request, now) };
@@ -333,7 +367,7 @@ export async function fetchLiveData(
   }));
   const failures = responses.filter((response) => "error" in response);
   if (failures.length === responses.length) return fail("GitHub project statistics unavailable:", failures[0].error);
-  if (failures.length && liveRequired()) return fail("GitHub project statistics incomplete:", failures[0].error);
+  if (failures.length && mustSucceed) return fail("GitHub project statistics incomplete:", failures[0].error);
   for (const response of responses) {
     if (!("parsed" in response) || !response.parsed) {
       console.warn("Some GitHub project statistics are unavailable:", (response as { error: string }).error);
@@ -417,7 +451,7 @@ export function mergeStats(
 
   if (remote?.weekly) {
     stats.activity = { weeks: alignWeeks(remote.weekly, remote.weeksFrom, now), from: weekWindows(now)[0].since.toISOString(), source: "live" };
-  } else if (snapshot?.weekly?.length === WEEKS) {
+  } else if (snapshot && snapshot.weekly && snapshot.weekly.length === WEEKS) {
     const weeks = alignWeeks(snapshot.weekly, snapshotWeeksFrom(snapshot), now);
     if (weeks.some((week) => week !== null)) {
       stats.activity = { weeks, from: weekWindows(now)[0].since.toISOString(), source: "snapshot" };

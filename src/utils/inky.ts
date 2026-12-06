@@ -1,8 +1,6 @@
-// Inky comment utilities
+// Inky comment utilities backed by Cloudflare D1.
 
-import pg from "pg";
-
-const { Client } = pg;
+import { getD1, getRuntimeFlag } from "./cloudflare-env";
 
 export interface InkyComment {
   id: number;
@@ -12,121 +10,100 @@ export interface InkyComment {
   sourceUrl: string | null;
 }
 
-/**
- * Get Inky comments for the page (fetched at build time)
- * - News comments: Get the most recent ones (they're timely)
- * - General comments: Get all of them (they're timeless, randomized at runtime via JS)
- */
-let commentsPromise: Promise<InkyComment[]> | undefined;
-
-export function getInkyComments(): Promise<InkyComment[]> {
-  // Sample-data builds and tests stay deterministic: no database, fallback lines.
-  if ((process.env.SITE_TEST_DATA ?? import.meta.env.SITE_TEST_DATA) === "true") {
-    return Promise.resolve(getFallbackComments());
-  }
-  if (import.meta.env.DEV) return loadInkyComments();
-  return (commentsPromise ??= loadInkyComments());
+interface RawInkyRow {
+  id: number;
+  comment: string;
+  source_type: string;
+  source_title: string | null;
+  source_url: string | null;
 }
 
-async function loadInkyComments(): Promise<InkyComment[]> {
-  const connectionString = (process.env.DATABASE_URL ?? import.meta.env.DATABASE_URL);
-  if (!connectionString) {
-    console.warn("DATABASE_URL not set, using fallback comments");
-    if ((process.env.REQUIRE_LIVE_DATA ?? import.meta.env.REQUIRE_LIVE_DATA) === "true") {
+export function interleaveInkyComments(
+  newsComments: InkyComment[],
+  generalComments: InkyComment[],
+): InkyComment[] {
+  const interleaved: InkyComment[] = [];
+  let newsIndex = 0;
+  let generalIndex = 0;
+
+  while (newsIndex < newsComments.length || generalIndex < generalComments.length) {
+    const newsToAdd = Math.min(3, newsComments.length - newsIndex);
+    for (let i = 0; i < newsToAdd; i++) {
+      interleaved.push(newsComments[newsIndex++]);
+    }
+    if (generalIndex < generalComments.length) {
+      interleaved.push(generalComments[generalIndex++]);
+    }
+  }
+
+  return interleaved;
+}
+
+export async function getInkyComments(dbOverride?: D1Database | null): Promise<InkyComment[]> {
+  const testData = (await getRuntimeFlag("SITE_TEST_DATA")) === "true";
+  const requireLive = (await getRuntimeFlag("REQUIRE_LIVE_DATA")) === "true";
+
+  if (testData) {
+    return getFallbackComments();
+  }
+
+  const db = dbOverride === undefined ? await getD1() : dbOverride;
+  if (!db) {
+    console.warn("D1 binding unavailable for Inky comments, using fallbacks");
+    if (requireLive) {
       throw new Error("Required Inky comments unavailable");
     }
     return getFallbackComments();
   }
 
-  let client: InstanceType<typeof Client> | undefined;
   try {
-    client = new Client({
-      connectionString,
-      connectionTimeoutMillis: 5000,
-      query_timeout: 10000,
-      statement_timeout: 10000,
+    const sevenDaysAgo = new Date(Date.now() - 7 * 86_400_000).toISOString();
+    const [newsRes, generalRes] = await db.batch([
+      db
+        .prepare(`
+          SELECT id, comment, source_type, source_title, source_url
+          FROM inky_comments
+          WHERE is_active = 1
+            AND source_type != 'general'
+            AND created_at > ?1
+          ORDER BY created_at DESC
+          LIMIT 10
+        `)
+        .bind(sevenDaysAgo),
+      db.prepare(`
+        SELECT id, comment, source_type, source_title, source_url
+        FROM inky_comments
+        WHERE is_active = 1
+          AND source_type = 'general'
+        ORDER BY created_at DESC
+      `),
+    ]);
+
+    const mapRow = (row: RawInkyRow): InkyComment => ({
+      id: Number(row.id),
+      comment: row.comment,
+      sourceType: row.source_type,
+      sourceTitle: row.source_title,
+      sourceUrl: row.source_url,
     });
-    client.on("error", () => console.error("Inky database connection lost"));
-    await client.connect();
 
-    // Get recent news comments (from the last 7 days)
-    const newsResult = await client.query(
-      `SELECT id, comment, source_type, source_title, source_url
-       FROM inky_comments
-       WHERE is_active = true
-         AND source_type != 'general'
-         AND created_at > NOW() - INTERVAL '7 days'
-       ORDER BY created_at DESC
-       LIMIT 10`,
-    );
-
-    // Get all general comments (timeless humor)
-    const generalResult = await client.query(
-      `SELECT id, comment, source_type, source_title, source_url
-       FROM inky_comments
-       WHERE is_active = true
-         AND source_type = 'general'
-       ORDER BY created_at DESC`,
-    );
-
-    const newsComments = newsResult.rows.map((row) => ({
-      id: row.id,
-      comment: row.comment,
-      sourceType: row.source_type,
-      sourceTitle: row.source_title,
-      sourceUrl: row.source_url,
-    }));
-
-    const generalComments = generalResult.rows.map((row) => ({
-      id: row.id,
-      comment: row.comment,
-      sourceType: row.source_type,
-      sourceTitle: row.source_title,
-      sourceUrl: row.source_url,
-    }));
+    const newsComments = ((newsRes.results ?? []) as RawInkyRow[]).map(mapRow);
+    const generalComments = ((generalRes.results ?? []) as RawInkyRow[]).map(mapRow);
 
     if (newsComments.length === 0 && generalComments.length === 0) {
-      if ((process.env.REQUIRE_LIVE_DATA ?? import.meta.env.REQUIRE_LIVE_DATA) === "true") {
+      if (requireLive) {
         throw new Error("Required Inky comments unavailable");
       }
       return getFallbackComments();
     }
 
-    // Interleave: 2-3 news comments, then 1 general, repeat
-    // This keeps news as priority but mixes in general for variety
-    const interleaved: InkyComment[] = [];
-    let newsIndex = 0;
-    let generalIndex = 0;
-
-    while (
-      newsIndex < newsComments.length ||
-      generalIndex < generalComments.length
-    ) {
-      // Add 2-3 news comments
-      const newsToAdd = Math.min(3, newsComments.length - newsIndex);
-      for (let i = 0; i < newsToAdd; i++) {
-        interleaved.push(newsComments[newsIndex++]);
-      }
-
-      // Add 1 general comment
-      if (generalIndex < generalComments.length) {
-        interleaved.push(generalComments[generalIndex++]);
-      }
-    }
-
-    return interleaved;
+    return interleaveInkyComments(newsComments, generalComments);
   } catch (error) {
-    console.error("Failed to fetch Inky comments:", error);
-    if ((process.env.REQUIRE_LIVE_DATA ?? import.meta.env.REQUIRE_LIVE_DATA) === "true") {
+    console.error("Failed to fetch Inky comments from D1:", error);
+    if (requireLive) {
       throw new Error("Required Inky comments unavailable");
     }
     return getFallbackComments();
-  } finally {
-    try {
-      await client?.end();
-    } catch {
-      console.warn("Could not close Inky database connection");
-    }
   }
 }
 
@@ -176,6 +153,6 @@ export const FALLBACK_INKY_COMMENTS: InkyComment[] = [
   },
 ];
 
-function getFallbackComments(): InkyComment[] {
+export function getFallbackComments(): InkyComment[] {
   return FALLBACK_INKY_COMMENTS;
 }

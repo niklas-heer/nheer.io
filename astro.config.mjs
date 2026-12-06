@@ -1,5 +1,6 @@
 // @ts-check
 import { defineConfig } from "astro/config";
+import cloudflare from "@astrojs/cloudflare";
 import tailwindcss from "@tailwindcss/vite";
 import expressiveCode from "astro-expressive-code";
 import mdx from "@astrojs/mdx";
@@ -11,6 +12,11 @@ import { remarkOptimizeImages } from "./src/utils/remark-optimize-images.mjs";
 
 // https://astro.build/config
 export default defineConfig({
+  adapter: cloudflare({
+    imageService: "compile",
+    prerenderEnvironment: "node",
+  }),
+  session: false,
   compressHTML: true,
   devToolbar: { enabled: process.env.PREVIEW_DRAFTS !== "true" },
   prefetch: {
@@ -77,5 +83,8 @@ export default defineConfig({
   },
   vite: {
     plugins: [tailwindcss()],
+    define: {
+      __BUILD_TEST_DATA__: JSON.stringify(process.env.SITE_TEST_DATA === "true"),
+    },
   },
 });

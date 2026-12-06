@@ -2,7 +2,7 @@ import { test, expect, type Locator } from '@playwright/test';
 import { existsSync } from 'node:fs';
 
 // The gallery deliberately exists only in sample/draft builds.
-test.skip(!existsSync('dist/component-preview/index.html'), 'Component gallery is excluded from live builds');
+test.skip(!existsSync('dist/client/component-preview/index.html'), 'Component gallery is excluded from live builds');
 
 async function expectWholeDiagram(svg: Locator) {
   const bounds = await svg.evaluate((element: SVGSVGElement) => {

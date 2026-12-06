@@ -1,4 +1,6 @@
 ---
+export const prerender = false;
+
 import { Image, getImage } from "astro:assets";
 import { render } from "astro:content";
 import BaseLayout from "../../layouts/BaseLayout.astro";
@@ -6,29 +8,19 @@ import ActivityChart from "../../components/projects/ActivityChart.astro";
 import LanguageBar from "../../components/projects/LanguageBar.astro";
 import ProjectIcon from "../../components/projects/ProjectIcon.astro";
 import ProjectVideo from "../../components/projects/ProjectVideo.astro";
-import { CATEGORIES, STATUS_LABELS, getProjectsData, type Project } from "../../utils/project-data";
+import { CATEGORIES, STATUS_LABELS, getProjectsData } from "../../utils/project-data";
 import { formatDay, formatMonth, formatRelative } from "../../utils/projects";
 
-export async function getStaticPaths() {
-    const { projects } = await getProjectsData();
-    return projects.map((project, index) => ({
-        params: { slug: project.slug },
-        props: {
-            project,
-            previous: projects[index - 1] ?? null,
-            next: projects[index + 1] ?? null,
-        },
-    }));
+const { slug } = Astro.params;
+const { projects, now } = await getProjectsData();
+const index = projects.findIndex((candidate) => candidate.slug === slug);
+if (index === -1) {
+    return new Response(null, { status: 404, statusText: "Not Found" });
 }
-
-interface Props {
-    project: Project;
-    previous: Project | null;
-    next: Project | null;
-}
-
-const { project, previous, next } = Astro.props;
-const { now } = await getProjectsData();
+Astro.response.headers.set("Cache-Control", "public, max-age=300, stale-while-revalidate=3600");
+const project = projects[index];
+const previous = projects[index - 1] ?? null;
+const next = projects[index + 1] ?? null;
 const { data } = project.entry;
 const { stats } = project;
 const { Content } = await render(project.entry);

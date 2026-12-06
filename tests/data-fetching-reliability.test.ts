@@ -1,153 +1,181 @@
 import { afterAll, afterEach, beforeEach, describe, expect, mock, spyOn, test } from "bun:test";
-import { EventEmitter } from "node:events";
+import { setCloudflareEnvOverride } from "../src/utils/cloudflare-env";
+import { fetchPodcastData } from "../src/utils/database";
+import { getInkyComments } from "../src/utils/inky";
+import { fetchStats } from "../src/utils/pocketcasts";
+import { acquireLease, releaseLease } from "../src/worker/lease";
+import { publicRepoTargets } from "../src/worker/sync-snapshots";
 
-const originalDatabaseUrl = process.env.DATABASE_URL;
-const originalDev = process.env.DEV;
 const originalRequireLive = process.env.REQUIRE_LIVE_DATA;
 const originalTestData = process.env.SITE_TEST_DATA;
 const originalFetch = globalThis.fetch;
-let failure: "constructor" | "connect" | "query" | undefined;
-let cleanupFails = false;
-const clients: FakeClient[] = [];
 
-class FakeClient extends EventEmitter {
-  closed = 0;
-  queries = 0;
+function makeFakeD1(options: {
+  fail?: boolean;
+  batchResults?: Array<{ results: unknown[] }>;
+} = {}) {
+  let batchCalls = 0;
+  const leases = new Map<string, { owner: string; expires_at: string }>();
 
-  constructor(public config: Record<string, unknown>) {
-    super();
-    if (failure === "constructor") throw new Error("Invalid connection configuration");
-    clients.push(this);
-  }
+  const makeStmt = (sql: string, args: unknown[] = []) => ({
+    sql,
+    args,
+    bind(...next: unknown[]) {
+      return makeStmt(sql, next);
+    },
+    async first<T = Record<string, unknown>>(): Promise<T | null> {
+      if (options.fail) throw new Error("D1 query failed");
+      if (sql.includes("INSERT INTO sync_leases")) {
+        const [name, owner, expiresAt, nowIso] = args as [string, string, string, string];
+        const existing = leases.get(name);
+        if (!existing || existing.expires_at <= nowIso) {
+          leases.set(name, { owner, expires_at: expiresAt });
+          return { owner } as T;
+        }
+        return null;
+      }
+      return null;
+    },
+    async all<T = Record<string, unknown>>() {
+      if (options.fail) throw new Error("D1 query failed");
+      return { results: [] as T[] };
+    },
+    async run() {
+      if (options.fail) throw new Error("D1 query failed");
+      if (sql.includes("DELETE FROM sync_leases")) {
+        const [name, owner] = args as [string, string];
+        const existing = leases.get(name);
+        if (existing?.owner === owner) leases.delete(name);
+      }
+      return { success: true };
+    },
+  });
 
-  async connect() {
-    if (failure === "connect") throw new Error("Connection timeout");
-  }
+  const db = {
+    get batchCalls() {
+      return batchCalls;
+    },
+    prepare(sql: string) {
+      return makeStmt(sql);
+    },
+    async batch(stmts: Array<{ sql: string }>) {
+      batchCalls++;
+      if (options.fail) throw new Error("D1 batch failed");
+      if (options.batchResults) return options.batchResults;
+      return stmts.map((stmt) => ({
+        results: stmt.sql.includes("COUNT(*)") ? [{ count: 0 }] : [],
+      }));
+    },
+  };
 
-  async query(sql: string) {
-    this.queries++;
-    if (failure === "query") throw new Error("Query timeout");
-    return { rows: sql.includes("COUNT(*)") ? [{ count: "0" }] : [] };
-  }
-
-  async end() {
-    this.closed++;
-    if (cleanupFails) throw new Error("Connection already broken");
-  }
+  return db as unknown as D1Database & { batchCalls: number };
 }
 
-// Import only after mocking pg: these tests never open a real connection.
-mock.module("pg", () => ({ default: { Client: FakeClient }, Client: FakeClient }));
-const { fetchPodcastData } = await import("../src/utils/database");
-const { getInkyComments } = await import("../src/utils/inky");
-const { fetchStats } = await import("../src/utils/pocketcasts");
-
 beforeEach(() => {
-  process.env.DATABASE_URL = "postgres://test.invalid/example";
-  process.env.DEV = "true";
   process.env.REQUIRE_LIVE_DATA = "false";
   process.env.SITE_TEST_DATA = "false";
-  failure = undefined;
-  cleanupFails = false;
-  clients.length = 0;
+  setCloudflareEnvOverride(null);
   spyOn(console, "error").mockImplementation(() => {});
   spyOn(console, "warn").mockImplementation(() => {});
 });
 
 afterEach(() => {
   globalThis.fetch = originalFetch;
+  setCloudflareEnvOverride(undefined);
   mock.restore();
 });
 
 afterAll(() => {
-  if (originalDatabaseUrl === undefined) delete process.env.DATABASE_URL;
-  else process.env.DATABASE_URL = originalDatabaseUrl;
-  if (originalDev === undefined) delete process.env.DEV;
-  else process.env.DEV = originalDev;
   if (originalRequireLive === undefined) delete process.env.REQUIRE_LIVE_DATA;
   else process.env.REQUIRE_LIVE_DATA = originalRequireLive;
   if (originalTestData === undefined) delete process.env.SITE_TEST_DATA;
   else process.env.SITE_TEST_DATA = originalTestData;
 });
 
-describe("database reads", () => {
-  test("missing credentials use existing fallbacks without creating a client", async () => {
-    delete process.env.DATABASE_URL;
+describe("D1 database reads", () => {
+  test("missing D1 binding uses fallbacks cleanly", async () => {
+    setCloudflareEnvOverride(null);
     expect(await fetchPodcastData()).toBeNull();
-    expect((await getInkyComments()).length).toBeGreaterThan(0);
-    expect(clients).toHaveLength(0);
+    expect((await getInkyComments()).length).toBe(5);
   });
 
-  test("sample-data builds read the fallback Inky lines without opening a client", async () => {
+  test("sample-data builds return fixture podcasts and fallback Inky lines without touching D1", async () => {
+    const db = makeFakeD1();
+    setCloudflareEnvOverride({ DB: db });
     process.env.SITE_TEST_DATA = "true";
+
+    const podcasts = await fetchPodcastData();
     const comments = await getInkyComments();
+    expect(podcasts?.stats).not.toBeNull();
     expect(comments).toHaveLength(5);
     expect(comments.every((comment) => comment.sourceType === "general")).toBe(true);
-    expect(clients).toHaveLength(0);
+    expect(db.batchCalls).toBe(0);
   });
 
-  for (const phase of ["constructor", "connect", "query"] as const) {
-    test(`${phase} failures return fallbacks and close any created clients`, async () => {
-      failure = phase;
-      expect(await fetchPodcastData()).toBeNull();
-      expect((await getInkyComments()).length).toBeGreaterThan(0);
-      expect(clients).toHaveLength(phase === "constructor" ? 0 : 2);
-      for (const client of clients) expect(client.closed).toBe(1);
-    });
-  }
-
-  test("cleanup failures cannot reject successful reads or fallbacks", async () => {
-    cleanupFails = true;
-    expect((await fetchPodcastData())?.totalEpisodes).toBe(0);
-    expect((await getInkyComments()).length).toBeGreaterThan(0);
-    failure = "query";
+  test("D1 query errors return fallbacks when live data is optional", async () => {
+    const db = makeFakeD1({ fail: true });
+    setCloudflareEnvOverride({ DB: db });
     expect(await fetchPodcastData()).toBeNull();
-    expect((await getInkyComments()).length).toBeGreaterThan(0);
-    for (const client of clients) expect(client.closed).toBe(1);
+    expect((await getInkyComments()).length).toBe(5);
+    expect(db.batchCalls).toBe(2);
   });
 
-  test("required live builds reject missing or failed database reads", async () => {
+  test("empty D1 tables return null podcasts and fallback Inky lines", async () => {
+    const db = makeFakeD1();
+    setCloudflareEnvOverride({ DB: db });
+    expect(await fetchPodcastData()).toBeNull();
+    expect((await getInkyComments()).length).toBe(5);
+    expect(db.batchCalls).toBe(2);
+  });
+
+  test("required live mode rejects missing, empty, or failing D1 reads", async () => {
     process.env.REQUIRE_LIVE_DATA = "true";
-    for (const phase of ["constructor", "connect", "query"] as const) {
-      failure = phase;
-      await expect(fetchPodcastData()).rejects.toThrow("Required podcast data unavailable");
-      await expect(getInkyComments()).rejects.toThrow("Required Inky comments unavailable");
-    }
-    delete process.env.DATABASE_URL;
+    setCloudflareEnvOverride(null);
     await expect(fetchPodcastData()).rejects.toThrow("Required podcast data unavailable");
     await expect(getInkyComments()).rejects.toThrow("Required Inky comments unavailable");
-    for (const client of clients) expect(client.closed).toBe(1);
+
+    setCloudflareEnvOverride({ DB: makeFakeD1({ fail: true }) });
+    await expect(fetchPodcastData()).rejects.toThrow("Required podcast data unavailable");
+    await expect(getInkyComments()).rejects.toThrow("Required Inky comments unavailable");
   });
 
-  test("fixture builds avoid database access and cannot masquerade as live builds", async () => {
+  test("fixture mode cannot masquerade as a required live build", async () => {
     process.env.SITE_TEST_DATA = "true";
-    expect((await fetchPodcastData())?.stats).not.toBeNull();
-    expect(clients).toHaveLength(0);
     process.env.REQUIRE_LIVE_DATA = "true";
     await expect(fetchPodcastData()).rejects.toThrow("Test data cannot be used in a live build");
-    expect(clients).toHaveLength(0);
+  });
+});
+
+describe("D1 sync leases and private-repo isolation", () => {
+  test("lease prevents overlapping syncs until released or expired", async () => {
+    const db = makeFakeD1();
+    const t0 = new Date("2026-12-06T22:00:00.000Z");
+    const t1 = new Date("2026-12-06T22:01:00.000Z");
+    const tExpired = new Date("2026-12-06T22:10:00.000Z");
+
+    expect(await acquireLease(db, "pocketcasts", "owner-a", 300_000, t0)).toBe(true);
+    expect(await acquireLease(db, "pocketcasts", "owner-b", 300_000, t1)).toBe(false);
+    // Releasing by a non-owner does not steal the lease.
+    await releaseLease(db, "pocketcasts", "owner-b");
+    expect(await acquireLease(db, "pocketcasts", "owner-b", 300_000, t1)).toBe(false);
+    // Expired leases can be reclaimed automatically.
+    expect(await acquireLease(db, "pocketcasts", "owner-b", 300_000, tExpired)).toBe(true);
+    // Explicit release frees the lease immediately.
+    await releaseLease(db, "pocketcasts", "owner-b");
+    expect(await acquireLease(db, "pocketcasts", "owner-c", 300_000, tExpired)).toBe(true);
   });
 
-  test("reads bound connection/query waits and handle idle connection errors", async () => {
-    await fetchPodcastData();
-    await getInkyComments();
-    for (const client of clients) {
-      expect(client.config.connectionTimeoutMillis).toBe(5000);
-      expect(client.config.query_timeout).toBe(10000);
-      expect(client.config.statement_timeout).toBe(10000);
-      expect(() => client.emit("error", new Error("Connection lost"))).not.toThrow();
-      expect(client.closed).toBe(1);
-    }
-  });
-
-  test("concurrent production pages share one snapshot per data source", async () => {
-    delete process.env.DEV;
-    const podcasts = await Promise.all([fetchPodcastData(), fetchPodcastData()]);
-    const comments = await Promise.all([getInkyComments(), getInkyComments()]);
-    expect(clients).toHaveLength(2);
-    expect(podcasts[0]).toBe(podcasts[1]);
-    expect(comments[0]).toBe(comments[1]);
-    for (const client of clients) expect(client.closed).toBe(1);
+  test("publicRepoTargets strictly excludes private:* snapshot keys", () => {
+    const targets = publicRepoTargets({
+      repos: {
+        "niklas-heer/focal": { syncedAt: "2026-12-06" },
+        "morrow-lang/morrow": { syncedAt: "2026-12-06" },
+        "private:bloom": { syncedAt: "2026-12-06" },
+        "private:tripfilm": { syncedAt: "2026-12-06" },
+        "private:homelab": { syncedAt: "2026-12-06" },
+      },
+    });
+    expect(targets).toEqual(["niklas-heer/focal", "morrow-lang/morrow"]);
   });
 });
 
@@ -204,7 +232,9 @@ describe("Pocket Casts cumulative stats", () => {
   test("invalid JSON and network failures abort the sync", async () => {
     globalThis.fetch = mock(async () => new Response("not JSON")) as typeof fetch;
     await expect(fetchStats("test-token")).rejects.toThrow("Pocket Casts statistics request failed");
-    globalThis.fetch = mock(async () => { throw new Error("Request timed out"); }) as typeof fetch;
+    globalThis.fetch = mock(async () => {
+      throw new Error("Request timed out");
+    }) as typeof fetch;
     await expect(fetchStats("test-token")).rejects.toThrow("Pocket Casts statistics request failed");
   });
 });

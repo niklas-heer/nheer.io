@@ -1,12 +1,13 @@
-// nheer.com on Cloudflare Workers (docs/cloudflare.md).
-// Every page, image, script and feed in dist/ is a static asset: Cloudflare serves it without running worker/index.ts,
-// so pages cost no Worker requests and keep working even if the free daily request allowance runs out. Only /api/*
-// runs the Worker: the page-view counter, kept in the D1 database `nheer`.
+// nheer.com on Cloudflare Workers + D1 (docs/cloudflare.md).
+// Static pages (/posts/*, /reviews/*, /about/, /rss.xml, /sitemap.xml, /_astro/*) are served directly
+// from Cloudflare Assets. Live pages (/, /listening/, /reading/, /projects/*, /build-health.json),
+// /api/* endpoints, and 3-hourly scheduled D1 syncs run in src/worker.ts.
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "nheer",
-  "main": "worker/index.ts",
+  "main": "src/worker.ts",
   "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat"],
   "observability": { "enabled": true },
   "upload_source_maps": true,
   // nheer.com is a Worker Custom Domain (it owns the apex DNS record). www.nheer.com is a proxied placeholder record
@@ -16,17 +17,26 @@
   "workers_dev": false,
   "preview_urls": false,
   "assets": {
-    "directory": "./dist",
     "binding": "ASSETS",
     // /about answers with a redirect to /about/, the address the site links to.
     "html_handling": "auto-trailing-slash",
-    // An unknown address gets dist/404.html with status 404, without running the Worker.
-    "not_found_handling": "404-page",
+    // Route non-asset paths (SSR routes and unknown URLs) through src/worker.ts so Astro handles
+    // live pages and serves dist/client/404.html with status 404.
+    "not_found_handling": "none",
     "run_worker_first": ["/api/*"]
   },
-  // public/_headers and public/_redirects (copied into dist/) set the security and cache headers and the old addresses.
+  // Refresh Pocket Casts, Inky, Hardcover, and GitHub stats in D1 every three hours.
+  "triggers": {
+    "crons": ["15 */3 * * *"]
+  },
+  // public/_headers and public/_redirects set security/cache headers on static assets and legacy redirects.
   "vars": { "SITE_ORIGIN": "https://nheer.com" },
   "d1_databases": [
-    { "binding": "DB", "database_name": "nheer", "database_id": "13f4bee1-ca3d-47f0-8f20-19b1518268f8", "migrations_dir": "migrations" }
+    {
+      "binding": "DB",
+      "database_name": "nheer",
+      "database_id": "13f4bee1-ca3d-47f0-8f20-19b1518268f8",
+      "migrations_dir": "migrations"
+    }
   ]
 }

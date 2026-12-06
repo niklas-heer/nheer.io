@@ -4,8 +4,8 @@ import { join } from 'node:path';
 import { initReadingFilters } from '../src/utils/reading-filters';
 import { privateRepositoryNames } from './private-project-names';
 
-test('each page counts its view and shows the total, also after client navigation', async ({ page }) => {
-  const html = readFileSync('dist/index.html', 'utf8');
+test('each page counts its view and shows the total, also after client navigation', async ({ page, request }) => {
+  const html = await (await request.get('/')).text();
   test.skip(!html.includes('data-page-views'), 'View counts disabled');
   const counted: string[] = [];
   const totals: Record<string, number> = { '/': 1234, '/posts': 1, '/about': 56789 };
@@ -330,7 +330,8 @@ test('a post without a description shows no dek', async ({ page }) => {
     const text = readFileSync(join(root, candidate), 'utf8');
     return !/^description:/m.test(text) && !/^draft: true$/m.test(text);
   }).map((candidate) => candidate.split('/').pop()!.replace(/\.mdx?$/, '').toLowerCase()));
-  const built = readdirSync('dist/posts', { recursive: true }).map(String)
+  const builtPostsDir = existsSync('dist/client/posts') ? 'dist/client/posts' : 'dist/posts';
+  const built = readdirSync(builtPostsDir, { recursive: true }).map(String)
     .filter((file) => file.endsWith('/index.html'))
     .find((file) => undescribed.has(file.split('/').at(-2)!.toLowerCase()));
   test.skip(!built, 'Every published post has a description');
@@ -442,9 +443,10 @@ test('draft reviews are absent from the production build', async ({ request }) =
     .map(String)
     .filter((file) => file.endsWith('.md') && /^draft: true$/m.test(readFileSync(join(root, file), 'utf8')));
   expect(drafts.length).toBeGreaterThan(0);
+  const builtReviewsDir = existsSync('dist/client/reviews') ? 'dist/client/reviews' : 'dist/reviews';
   for (const file of drafts) {
     const slug = file.replace(/\.md$/, '');
-    expect(existsSync(join('dist/reviews', slug, 'index.html'))).toBe(false);
+    expect(existsSync(join(builtReviewsDir, slug, 'index.html'))).toBe(false);
     const response = await request.get(`/reviews/${slug}/`);
     expect(response.status()).toBe(404);
   }

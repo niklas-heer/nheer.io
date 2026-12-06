@@ -1,4 +1,7 @@
 ---
+export const prerender = false;
+Astro.response.headers.set("Cache-Control", "public, max-age=300, stale-while-revalidate=3600");
+
 import { Image } from "astro:assets";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import ActivityChart from "../../components/projects/ActivityChart.astro";

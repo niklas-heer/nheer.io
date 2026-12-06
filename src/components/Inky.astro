@@ -301,7 +301,18 @@ const comments = await getInkyComments();
         const controller = new AbortController();
         const { signal } = controller;
         const comments = ((window as any).inkyComments ?? []) as InkyLine[];
-        const deck: InkyDeck = createInkyDeck(comments);
+        let deck: InkyDeck = createInkyDeck(comments);
+        // Prerendered static articles embed fallback lines (id === 0); refresh from D1 when idle on wide screens.
+        if (comments.every((c) => c.id === 0) && wide.matches && !savesData()) {
+            fetch("/api/inky", { signal })
+                .then((res) => (res.ok ? res.json() : null))
+                .then((payload) => {
+                    if (!signal.aborted && Array.isArray(payload?.comments) && payload.comments.length > 0) {
+                        deck = createInkyDeck(payload.comments as InkyLine[]);
+                    }
+                })
+                .catch(() => {});
+        }
         let isActivated = false;
         let deactivateTimer: ReturnType<typeof setTimeout> | null = null;
         let animationRequested = false;

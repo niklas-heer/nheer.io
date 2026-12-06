@@ -1,6 +1,8 @@
 // Hardcover API utility for fetching reading data
 // Docs: https://docs.hardcover.app/api/getting-started/
 
+import { getD1, getRuntimeFlag } from "./cloudflare-env";
+
 const HARDCOVER_API_URL = "https://api.hardcover.app/v1/graphql";
 
 export interface Edition {
@@ -180,68 +182,93 @@ const READING_QUERY = `
   }
 `;
 
-export async function fetchReadingData(): Promise<ReadingData | null> {
-  const token = (process.env.HARDCOVER_API_TOKEN ?? import.meta.env.HARDCOVER_API_TOKEN);
+export async function fetchHardcoverFromApi(token: string): Promise<ReadingData> {
+  const response = await fetch(HARDCOVER_API_URL, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      authorization: token,
+    },
+    body: JSON.stringify({ query: READING_QUERY }),
+    signal: AbortSignal.timeout(15_000),
+  });
 
+  if (!response.ok) {
+    throw new Error(`Hardcover API error: ${response.status} ${response.statusText}`);
+  }
+
+  const data = (await response.json()) as {
+    errors?: unknown;
+    data?: { me?: Array<Record<string, unknown>> };
+  };
+
+  if (data.errors) {
+    throw new Error(`Hardcover GraphQL errors: ${JSON.stringify(data.errors)}`);
+  }
+
+  const me = data.data?.me?.[0] as
+    | {
+        username: string;
+        name: string;
+        books_count: number;
+        image?: { url: string };
+        goals?: Goal[];
+        currently_reading?: UserBook[];
+        recently_read?: UserBook[];
+      }
+    | undefined;
+
+  return {
+    profile: me
+      ? {
+          username: me.username,
+          name: me.name,
+          books_count: me.books_count,
+          image: me.image,
+          goals: me.goals || [],
+        }
+      : null,
+    currentlyReading: me?.currently_reading || [],
+    recentlyRead: me?.recently_read || [],
+  };
+}
+
+export async function fetchReadingData(dbOverride?: D1Database | null): Promise<ReadingData | null> {
+  const testData = (await getRuntimeFlag("SITE_TEST_DATA")) === "true";
+  const requireLive = (await getRuntimeFlag("REQUIRE_LIVE_DATA")) === "true";
+
+  if (testData) {
+    return null;
+  }
+
+  const db = dbOverride === undefined ? await getD1() : dbOverride;
+  if (db) {
+    try {
+      const row = await db
+        .prepare(`SELECT payload FROM snapshots WHERE key = 'hardcover'`)
+        .first<{ payload: string }>();
+      if (row?.payload) {
+        return JSON.parse(row.payload) as ReadingData;
+      }
+    } catch (error) {
+      console.error("Failed to read Hardcover snapshot from D1:", error);
+    }
+  }
+
+  const token = await getRuntimeFlag("HARDCOVER_API_TOKEN");
   if (!token) {
-    console.warn("HARDCOVER_API_TOKEN not set - skipping Hardcover data fetch");
-    if ((process.env.REQUIRE_LIVE_DATA ?? import.meta.env.REQUIRE_LIVE_DATA) === "true") {
+    console.warn("HARDCOVER_API_TOKEN not set and no D1 snapshot available - skipping Hardcover data fetch");
+    if (requireLive) {
       throw new Error("Required hardcover data unavailable");
     }
     return null;
   }
 
   try {
-    const response = await fetch(HARDCOVER_API_URL, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        authorization: token,
-      },
-      body: JSON.stringify({ query: READING_QUERY }),
-    });
-
-    if (!response.ok) {
-      console.error(
-        "Hardcover API error:",
-        response.status,
-        response.statusText,
-      );
-      if ((process.env.REQUIRE_LIVE_DATA ?? import.meta.env.REQUIRE_LIVE_DATA) === "true") {
-        throw new Error("Required hardcover data unavailable");
-      }
-      return null;
-    }
-
-    const data = await response.json();
-
-    if (data.errors) {
-      console.error("Hardcover GraphQL errors:", data.errors);
-      if ((process.env.REQUIRE_LIVE_DATA ?? import.meta.env.REQUIRE_LIVE_DATA) === "true") {
-        throw new Error("Required hardcover data unavailable");
-      }
-      return null;
-    }
-
-    // me returns an array, get the first element
-    const me = data.data?.me?.[0];
-
-    return {
-      profile: me
-        ? {
-            username: me.username,
-            name: me.name,
-            books_count: me.books_count,
-            image: me.image,
-            goals: me.goals || [],
-          }
-        : null,
-      currentlyReading: me?.currently_reading || [],
-      recentlyRead: me?.recently_read || [],
-    };
+    return await fetchHardcoverFromApi(token);
   } catch (error) {
     console.error("Failed to fetch Hardcover data:", error);
-    if ((process.env.REQUIRE_LIVE_DATA ?? import.meta.env.REQUIRE_LIVE_DATA) === "true") {
+    if (requireLive) {
       throw new Error("Required hardcover data unavailable");
     }
     return null;

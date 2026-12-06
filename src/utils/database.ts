@@ -1,9 +1,7 @@
-// Database utility for querying podcast data
+// Database utility for querying podcast data from Cloudflare D1.
 
-import pg from "pg";
+import { getD1, getRuntimeFlag } from "./cloudflare-env";
 import { podcastFixture } from "./podcast-fixture";
-
-const { Client } = pg;
 
 // Pocket Casts data starts from this date
 export const POCKETCASTS_START_DATE = new Date("2015-08-02");
@@ -67,156 +65,213 @@ export interface PodcastData {
   daysSinceStart: number;
 }
 
-let podcastDataPromise: Promise<PodcastData | null> | undefined;
+interface RawListeningStatsRow {
+  date: string;
+  time_listened: number;
+  time_silence_removal: number;
+  time_skipping: number;
+  time_intro_skipping: number;
+  time_variable_speed: number;
+}
 
-export async function fetchPodcastData(): Promise<PodcastData | null> {
-  if ((process.env.SITE_TEST_DATA ?? import.meta.env.SITE_TEST_DATA) === "true") {
-    if ((process.env.REQUIRE_LIVE_DATA ?? import.meta.env.REQUIRE_LIVE_DATA) === "true") {
+interface RawDailyStatsRow {
+  date: string;
+  time_listened: number;
+  episodes_started: number;
+  episodes_completed: number;
+}
+
+interface RawPodcastRow {
+  uuid: string;
+  title: string;
+  author: string | null;
+  description: string | null;
+  image_url: string | null;
+  category: string | null;
+  slug: string | null;
+  episode_count: number;
+}
+
+interface RawEpisodeRow {
+  uuid: string;
+  podcast_uuid: string;
+  title: string;
+  slug: string | null;
+  duration: number;
+  played_up_to: number;
+  published_at: string | null;
+  completed: number | boolean;
+  starred: number | boolean;
+  completed_at: string | null;
+  podcast_title: string;
+  podcast_image_url: string | null;
+  podcast_slug: string | null;
+}
+
+function mapListeningStats(row: RawListeningStatsRow): ListeningStats {
+  return {
+    date: String(row.date),
+    timeListened: Number(row.time_listened) || 0,
+    timeSilenceRemoval: Number(row.time_silence_removal) || 0,
+    timeSkipping: Number(row.time_skipping) || 0,
+    timeIntroSkipping: Number(row.time_intro_skipping) || 0,
+    timeVariableSpeed: Number(row.time_variable_speed) || 0,
+  };
+}
+
+function mapDailyStats(row: RawDailyStatsRow): DailyStats {
+  return {
+    date: String(row.date),
+    timeListened: Number(row.time_listened) || 0,
+    episodesStarted: Number(row.episodes_started) || 0,
+    episodesCompleted: Number(row.episodes_completed) || 0,
+  };
+}
+
+function mapEpisode(row: RawEpisodeRow): Episode {
+  return {
+    uuid: row.uuid,
+    podcastUuid: row.podcast_uuid,
+    podcastTitle: row.podcast_title,
+    podcastImageUrl: row.podcast_image_url,
+    podcastSlug: row.podcast_slug,
+    title: row.title,
+    slug: row.slug,
+    duration: Number(row.duration) || 0,
+    playedUpTo: Number(row.played_up_to) || 0,
+    publishedAt: row.published_at,
+    completedAt: row.completed_at,
+    completed: Boolean(row.completed),
+    starred: Boolean(row.starred),
+  };
+}
+
+export async function fetchPodcastData(dbOverride?: D1Database | null): Promise<PodcastData | null> {
+  const testData = (await getRuntimeFlag("SITE_TEST_DATA")) === "true";
+  const requireLive = (await getRuntimeFlag("REQUIRE_LIVE_DATA")) === "true";
+
+  if (testData) {
+    if (requireLive) {
       throw new Error("Test data cannot be used in a live build");
     }
     return podcastFixture();
   }
-  // Share one snapshot across static pages, but refresh on requests in dev.
-  if (import.meta.env.DEV) return loadPodcastData();
-  return (podcastDataPromise ??= loadPodcastData());
-}
 
-async function loadPodcastData(): Promise<PodcastData | null> {
-  const connectionString = (process.env.DATABASE_URL ?? import.meta.env.DATABASE_URL);
-  if (!connectionString) {
-    console.warn("DATABASE_URL not set");
-    if ((process.env.REQUIRE_LIVE_DATA ?? import.meta.env.REQUIRE_LIVE_DATA) === "true") {
+  const db = dbOverride === undefined ? await getD1() : dbOverride;
+  if (!db) {
+    console.warn("D1 binding unavailable for podcast data");
+    if (requireLive) {
       throw new Error("Required podcast data unavailable");
     }
     return null;
   }
 
-  let client: InstanceType<typeof Client> | undefined;
   try {
-    client = new Client({
-      connectionString,
-      connectionTimeoutMillis: 5000,
-      query_timeout: 10000,
-      statement_timeout: 10000,
-    });
-    // pg emits errors when a connection drops between queries as well.
-    client.on("error", () => console.error("Podcast database connection lost"));
-    await client.connect();
-    // Calculate days since Pocket Casts start
     const now = new Date();
     const daysSinceStart = Math.floor(
-      (now.getTime() - POCKETCASTS_START_DATE.getTime()) /
-        (1000 * 60 * 60 * 24),
+      (now.getTime() - POCKETCASTS_START_DATE.getTime()) / (1000 * 60 * 60 * 24),
     );
+    const yesterday = new Date(now.getTime() - 86_400_000).toISOString().slice(0, 10);
+    const firstOfMonth = `${now.toISOString().slice(0, 7)}-01`;
 
-    // Get latest cumulative stats
-    const statsResult = await client.query(`
-      SELECT date::text AS date, time_listened, time_silence_removal, time_skipping,
-             time_intro_skipping, time_variable_speed
-      FROM listening_stats
-      ORDER BY date DESC
-      LIMIT 1
-    `);
+    const [
+      statsRes,
+      historyRes,
+      dailyRes,
+      yesterdayRes,
+      monthlyRes,
+      podcastsRes,
+      recentRes,
+      inProgressRes,
+      completedRes,
+      totalCountRes,
+      completedCountRes,
+    ] = await db.batch([
+      db.prepare(`
+        SELECT date, time_listened, time_silence_removal, time_skipping,
+               time_intro_skipping, time_variable_speed
+        FROM listening_stats
+        ORDER BY date DESC
+        LIMIT 1
+      `),
+      db.prepare(`
+        SELECT date, time_listened, time_silence_removal, time_skipping,
+               time_intro_skipping, time_variable_speed
+        FROM listening_stats
+        ORDER BY date ASC
+      `),
+      db.prepare(`
+        SELECT date, time_listened, episodes_started, episodes_completed
+        FROM daily_stats
+        ORDER BY date DESC
+        LIMIT 30
+      `),
+      db
+        .prepare(`
+          SELECT date, time_listened, episodes_started, episodes_completed
+          FROM daily_stats
+          WHERE date = ?1
+        `)
+        .bind(yesterday),
+      db
+        .prepare(`
+          SELECT date, time_listened, episodes_started, episodes_completed
+          FROM daily_stats
+          WHERE date >= ?1
+          ORDER BY date ASC
+        `)
+        .bind(firstOfMonth),
+      db.prepare(`
+        SELECT p.uuid, p.title, p.author, p.description, p.image_url, p.category, p.slug,
+               COUNT(e.uuid) AS episode_count
+        FROM podcasts p
+        LEFT JOIN episodes e ON e.podcast_uuid = p.uuid
+        WHERE p.is_subscribed = 1
+        GROUP BY p.uuid, p.title, p.author, p.description, p.image_url, p.category, p.slug
+        ORDER BY episode_count DESC, p.title ASC
+      `),
+      db.prepare(`
+        SELECT e.uuid, e.podcast_uuid, e.title, e.slug, e.duration, e.played_up_to,
+               e.published_at, e.completed, e.starred, e.completed_at,
+               p.title AS podcast_title, p.image_url AS podcast_image_url, p.slug AS podcast_slug
+        FROM episodes e
+        JOIN podcasts p ON p.uuid = e.podcast_uuid
+        ORDER BY e.first_seen_at DESC, e.published_at DESC
+        LIMIT 20
+      `),
+      db.prepare(`
+        SELECT e.uuid, e.podcast_uuid, e.title, e.slug, e.duration, e.played_up_to,
+               e.published_at, e.completed, e.starred, e.completed_at,
+               p.title AS podcast_title, p.image_url AS podcast_image_url, p.slug AS podcast_slug
+        FROM episodes e
+        JOIN podcasts p ON p.uuid = e.podcast_uuid
+        WHERE e.completed = 0 AND e.played_up_to > 0
+        ORDER BY (e.last_played_at IS NULL) ASC, e.last_played_at DESC, e.played_up_to DESC
+        LIMIT 10
+      `),
+      db.prepare(`
+        SELECT e.uuid, e.podcast_uuid, e.title, e.slug, e.duration, e.played_up_to,
+               e.published_at, e.completed, e.starred, e.completed_at,
+               p.title AS podcast_title, p.image_url AS podcast_image_url, p.slug AS podcast_slug
+        FROM episodes e
+        JOIN podcasts p ON p.uuid = e.podcast_uuid
+        WHERE e.completed = 1 AND e.completed_at IS NOT NULL
+        ORDER BY e.completed_at DESC
+        LIMIT 10
+      `),
+      db.prepare(`SELECT COUNT(*) AS count FROM episodes`),
+      db.prepare(`SELECT COUNT(*) AS count FROM episodes WHERE completed = 1`),
+    ]);
 
-    const stats: ListeningStats | null = statsResult.rows[0]
-      ? {
-          date: statsResult.rows[0].date,
-          timeListened: parseInt(statsResult.rows[0].time_listened),
-          timeSilenceRemoval: parseInt(
-            statsResult.rows[0].time_silence_removal,
-          ),
-          timeSkipping: parseInt(statsResult.rows[0].time_skipping),
-          timeIntroSkipping: parseInt(statsResult.rows[0].time_intro_skipping),
-          timeVariableSpeed: parseInt(statsResult.rows[0].time_variable_speed),
-        }
-      : null;
+    const latestRow = (statsRes.results?.[0] ?? null) as RawListeningStatsRow | null;
+    const stats = latestRow ? mapListeningStats(latestRow) : null;
+    const statsHistory = ((historyRes.results ?? []) as RawListeningStatsRow[]).map(mapListeningStats);
+    const dailyStats = ((dailyRes.results ?? []) as RawDailyStatsRow[]).map(mapDailyStats);
+    const yesterdayRow = (yesterdayRes.results?.[0] ?? null) as RawDailyStatsRow | null;
+    const yesterdayStats = yesterdayRow ? mapDailyStats(yesterdayRow) : null;
+    const monthlyStats = ((monthlyRes.results ?? []) as RawDailyStatsRow[]).map(mapDailyStats);
 
-    // Get cumulative stats history for chart
-    const historyResult = await client.query(`
-      SELECT date::text AS date, time_listened, time_silence_removal, time_skipping,
-             time_intro_skipping, time_variable_speed
-      FROM listening_stats
-      ORDER BY date ASC
-    `);
-
-    const statsHistory: ListeningStats[] = historyResult.rows.map((row) => ({
-      date: row.date,
-      timeListened: parseInt(row.time_listened),
-      timeSilenceRemoval: parseInt(row.time_silence_removal),
-      timeSkipping: parseInt(row.time_skipping),
-      timeIntroSkipping: parseInt(row.time_intro_skipping),
-      timeVariableSpeed: parseInt(row.time_variable_speed),
-    }));
-
-    // Get daily stats (actual per-day listening)
-    const dailyStatsResult = await client.query(`
-      SELECT date::text AS date, time_listened, episodes_started, episodes_completed
-      FROM daily_stats
-      ORDER BY date DESC
-      LIMIT 30
-    `);
-
-    const dailyStats: DailyStats[] = dailyStatsResult.rows.map((row) => ({
-      date: row.date,
-      timeListened: parseInt(row.time_listened),
-      episodesStarted: parseInt(row.episodes_started),
-      episodesCompleted: parseInt(row.episodes_completed),
-    }));
-
-    // Get yesterday's stats
-    const yesterday = new Date();
-    yesterday.setDate(yesterday.getDate() - 1);
-    const yesterdayStr = yesterday.toISOString().split("T")[0];
-
-    const yesterdayResult = await client.query(
-      `SELECT date::text AS date, time_listened, episodes_started, episodes_completed
-       FROM daily_stats
-       WHERE date = $1`,
-      [yesterdayStr],
-    );
-
-    const yesterdayStats: DailyStats | null = yesterdayResult.rows[0]
-      ? {
-          date: yesterdayResult.rows[0].date,
-          timeListened: parseInt(yesterdayResult.rows[0].time_listened),
-          episodesStarted: parseInt(yesterdayResult.rows[0].episodes_started),
-          episodesCompleted: parseInt(
-            yesterdayResult.rows[0].episodes_completed,
-          ),
-        }
-      : null;
-
-    // Get this month's daily stats for the chart
-    const firstOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
-    const firstOfMonthStr = firstOfMonth.toISOString().split("T")[0];
-
-    const monthlyStatsResult = await client.query(
-      `SELECT date::text AS date, time_listened, episodes_started, episodes_completed
-       FROM daily_stats
-       WHERE date >= $1
-       ORDER BY date ASC`,
-      [firstOfMonthStr],
-    );
-
-    const monthlyStats: DailyStats[] = monthlyStatsResult.rows.map((row) => ({
-      date: row.date,
-      timeListened: parseInt(row.time_listened),
-      episodesStarted: parseInt(row.episodes_started),
-      episodesCompleted: parseInt(row.episodes_completed),
-    }));
-
-    // Get subscribed podcasts with episode counts, ordered by listen count
-    const podcastsResult = await client.query(`
-      SELECT p.uuid, p.title, p.author, p.description, p.image_url, p.category, p.slug,
-             COUNT(e.uuid) as episode_count
-      FROM podcasts p
-      LEFT JOIN episodes e ON e.podcast_uuid = p.uuid
-      WHERE p.is_subscribed = true
-      GROUP BY p.uuid, p.title, p.author, p.description, p.image_url, p.category, p.slug
-      ORDER BY episode_count DESC, p.title
-    `);
-
-    const podcasts: Podcast[] = podcastsResult.rows.map((row) => ({
+    const podcasts: Podcast[] = ((podcastsRes.results ?? []) as RawPodcastRow[]).map((row) => ({
       uuid: row.uuid,
       title: row.title,
       author: row.author,
@@ -224,10 +279,9 @@ async function loadPodcastData(): Promise<PodcastData | null> {
       imageUrl: row.image_url,
       category: row.category,
       slug: row.slug,
-      episodeCount: parseInt(row.episode_count),
+      episodeCount: Number(row.episode_count) || 0,
     }));
 
-    // Group by category
     const podcastsByCategory = new Map<string, Podcast[]>();
     for (const podcast of podcasts) {
       const category = podcast.category || "Uncategorized";
@@ -237,100 +291,20 @@ async function loadPodcastData(): Promise<PodcastData | null> {
       podcastsByCategory.get(category)!.push(podcast);
     }
 
-    // Get recent episodes
-    const episodesResult = await client.query(`
-      SELECT e.uuid, e.podcast_uuid, e.title, e.slug, e.duration, e.played_up_to,
-             e.published_at, e.completed, e.starred, e.completed_at,
-             p.title as podcast_title, p.image_url as podcast_image_url, p.slug as podcast_slug
-      FROM episodes e
-      JOIN podcasts p ON p.uuid = e.podcast_uuid
-      ORDER BY e.first_seen_at DESC, e.published_at DESC
-      LIMIT 20
-    `);
-
-    const recentEpisodes: Episode[] = episodesResult.rows.map((row) => ({
-      uuid: row.uuid,
-      podcastUuid: row.podcast_uuid,
-      podcastTitle: row.podcast_title,
-      podcastImageUrl: row.podcast_image_url,
-      podcastSlug: row.podcast_slug,
-      title: row.title,
-      slug: row.slug,
-      duration: row.duration,
-      playedUpTo: row.played_up_to,
-      publishedAt: row.published_at,
-      completedAt: row.completed_at,
-      completed: row.completed,
-      starred: row.starred,
-    }));
-
-    // Get in-progress episodes (not completed)
-    const inProgressResult = await client.query(`
-      SELECT e.uuid, e.podcast_uuid, e.title, e.slug, e.duration, e.played_up_to,
-             e.published_at, e.completed, e.starred, e.completed_at,
-             p.title as podcast_title, p.image_url as podcast_image_url, p.slug as podcast_slug
-      FROM episodes e
-      JOIN podcasts p ON p.uuid = e.podcast_uuid
-      WHERE e.completed = false AND e.played_up_to > 0
-      ORDER BY e.last_played_at DESC NULLS LAST, e.played_up_to DESC
-      LIMIT 10
-    `);
-
-    const inProgressEpisodes: Episode[] = inProgressResult.rows.map((row) => ({
-      uuid: row.uuid,
-      podcastUuid: row.podcast_uuid,
-      podcastTitle: row.podcast_title,
-      podcastImageUrl: row.podcast_image_url,
-      podcastSlug: row.podcast_slug,
-      title: row.title,
-      slug: row.slug,
-      duration: row.duration,
-      playedUpTo: row.played_up_to,
-      publishedAt: row.published_at,
-      completedAt: row.completed_at,
-      completed: row.completed,
-      starred: row.starred,
-    }));
-
-    // Get recently completed episodes
-    const recentlyCompletedResult = await client.query(`
-      SELECT e.uuid, e.podcast_uuid, e.title, e.slug, e.duration, e.played_up_to,
-             e.published_at, e.completed, e.starred, e.completed_at,
-             p.title as podcast_title, p.image_url as podcast_image_url, p.slug as podcast_slug
-      FROM episodes e
-      JOIN podcasts p ON p.uuid = e.podcast_uuid
-      WHERE e.completed = true AND e.completed_at IS NOT NULL
-      ORDER BY e.completed_at DESC
-      LIMIT 10
-    `);
-
-    const recentlyCompleted: Episode[] = recentlyCompletedResult.rows.map(
-      (row) => ({
-        uuid: row.uuid,
-        podcastUuid: row.podcast_uuid,
-        podcastTitle: row.podcast_title,
-        podcastImageUrl: row.podcast_image_url,
-        podcastSlug: row.podcast_slug,
-        title: row.title,
-        slug: row.slug,
-        duration: row.duration,
-        playedUpTo: row.played_up_to,
-        publishedAt: row.published_at,
-        completedAt: row.completed_at,
-        completed: row.completed,
-        starred: row.starred,
-      }),
+    const recentEpisodes = ((recentRes.results ?? []) as RawEpisodeRow[]).map(mapEpisode);
+    const inProgressEpisodes = ((inProgressRes.results ?? []) as RawEpisodeRow[]).map(mapEpisode);
+    const recentlyCompleted = ((completedRes.results ?? []) as RawEpisodeRow[]).map(mapEpisode);
+    const totalEpisodes = Number((totalCountRes.results?.[0] as { count?: number } | undefined)?.count ?? 0);
+    const totalCompletedEpisodes = Number(
+      (completedCountRes.results?.[0] as { count?: number } | undefined)?.count ?? 0,
     );
 
-    // Get total episode count
-    const countResult = await client.query(`SELECT COUNT(*) FROM episodes`);
-    const totalEpisodes = parseInt(countResult.rows[0].count);
-
-    // Get total completed episode count
-    const completedCountResult = await client.query(
-      `SELECT COUNT(*) FROM episodes WHERE completed = true`,
-    );
-    const totalCompletedEpisodes = parseInt(completedCountResult.rows[0].count);
+    if (!stats && podcasts.length === 0 && totalEpisodes === 0) {
+      if (requireLive) {
+        throw new Error("Required podcast data unavailable");
+      }
+      return null;
+    }
 
     return {
       stats,
@@ -348,17 +322,11 @@ async function loadPodcastData(): Promise<PodcastData | null> {
       daysSinceStart,
     };
   } catch (error) {
-    console.error("Failed to fetch podcast data:", error);
-    if ((process.env.REQUIRE_LIVE_DATA ?? import.meta.env.REQUIRE_LIVE_DATA) === "true") {
+    console.error("Failed to fetch podcast data from D1:", error);
+    if (requireLive) {
       throw new Error("Required podcast data unavailable");
     }
     return null;
-  } finally {
-    try {
-      await client?.end();
-    } catch {
-      console.warn("Could not close podcast database connection");
-    }
   }
 }
 

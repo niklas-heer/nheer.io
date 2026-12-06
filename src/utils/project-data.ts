@@ -2,16 +2,20 @@
 // statistics. Every page shares one promise, so a build sends the GitHub
 // requests once.
 import { getCollection, type CollectionEntry } from "astro:content";
+import { getD1, getRuntimeFlag } from "./cloudflare-env";
 import { getPostPath } from "./content-metadata";
 import { snapshotKey } from "./project-keys.mjs";
 import {
+  deserializeLiveData,
   fetchLiveData,
+  fixtureLiveData,
   liveTargets,
   mergeStats,
   withoutActivity,
   type Activity,
   type LiveData,
   type ProjectStats,
+  type SerializedLiveData,
   type Snapshot,
 } from "./projects";
 
@@ -78,14 +82,43 @@ export function compareProjects(a: ProjectEntry, b: ProjectEntry): number {
   return category || a.data.title.localeCompare(b.data.title, "en", { sensitivity: "base" });
 }
 
-async function load(): Promise<ProjectsData> {
+async function loadLiveFromD1(db: D1Database | null): Promise<LiveData | null> {
+  if (!db) return null;
+  try {
+    const row = await db
+      .prepare(`SELECT payload FROM snapshots WHERE key = 'github_projects'`)
+      .first<{ payload: string }>();
+    if (!row?.payload) return null;
+    return deserializeLiveData(JSON.parse(row.payload) as SerializedLiveData);
+  } catch (error) {
+    console.error("Failed to read GitHub projects snapshot from D1:", error);
+    return null;
+  }
+}
+
+async function load(dbOverride?: D1Database | null): Promise<ProjectsData> {
   const now = new Date();
   const entries = (await getCollection("projects")).sort(compareProjects);
   const snapshot: Snapshot = Object.values(snapshotFiles)[0] ?? { repos: {} };
   const archiveRecords: ArchiveRecord[] = Object.values(archiveFiles)[0] ?? [];
 
   const publicRepos = liveTargets(entries.map((entry) => entry.data));
-  const live = await fetchLiveData(publicRepos, archiveRecords.map((record) => record.repo), { snapshot, now });
+  const archiveRepos = archiveRecords.map((record) => record.repo);
+  const testData = (await getRuntimeFlag("SITE_TEST_DATA")) === "true";
+
+  let live: LiveData;
+  if (testData) {
+    live = fixtureLiveData(publicRepos, archiveRepos, snapshot, now);
+  } else {
+    const db = dbOverride === undefined ? await getD1() : dbOverride;
+    const fromD1 = await loadLiveFromD1(db);
+    if (fromD1) {
+      live = fromD1;
+    } else {
+      const token = await getRuntimeFlag("GITHUB_TOKEN");
+      live = await fetchLiveData(publicRepos, archiveRepos, { snapshot, now, token });
+    }
+  }
 
   const posts = await getCollection("posts", ({ data }) => !data.draft);
   const postsByPath = new Map(posts.map((post) => [getPostPath(post), post]));
@@ -130,9 +163,6 @@ async function load(): Promise<ProjectsData> {
   };
 }
 
-let cached: Promise<ProjectsData> | undefined;
-
-export function getProjectsData(): Promise<ProjectsData> {
-  cached ??= load();
-  return cached;
+export function getProjectsData(dbOverride?: D1Database | null): Promise<ProjectsData> {
+  return load(dbOverride);
 }

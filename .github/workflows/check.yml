@@ -4,8 +4,7 @@ on:
   pull_request:
   push:
     branches: [main]
-  # Publishing tolerates new low and moderate advisories, so this daily strict
-  # run is what reports them (a failed scheduled run emails the owner).
+  # Daily strict dependency and test check (emails on failure).
   schedule:
     - cron: "23 5 * * *"
   workflow_dispatch:
@@ -23,14 +22,42 @@ jobs:
           persist-credentials: false
       - uses: jdx/mise-action@90f833d396d0cc3674b631d2d225e306476c303a # v5.2.10
         with:
-          # The checks never use the Vercel CLI, and mise 2026.11 refuses to
-          # install it: Vercel stopped publishing npm provenance for the CLI
-          # and every @vercel/* dependency (trustPolicy=no-downgrade).
           install_args: node bun
       - run: npm ci --include=dev
       - run: npx playwright install --with-deps chromium
       - run: npm run build:check
       - run: npm test
+
+  # Deploy directly to Cloudflare Workers + D1 on push to main (or manual dispatch),
+  # once every check above has passed. Live data refreshes in D1 via Worker Cron Triggers.
+  deploy:
+    needs: check
+    if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: deploy-cloudflare
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@90f833d396d0cc3674b631d2d225e306476c303a # v5.2.10
+        with:
+          install_args: node bun
+      - run: npm ci --include=dev
+      - name: Build and deploy to Cloudflare Workers
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: 338c28d4727afe5c502384db4f3504b2
+          PUBLIC_PAGE_VIEWS_ENABLED: "true"
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "CLOUDFLARE_API_TOKEN secret not set; skipping automatic deploy."
+            exit 0
+          fi
+          npm run build
+          npm run deploy:cloudflare
 
   # Merges Dependabot's patch and minor updates, and any update that fixes a
   # security advisory, once the whole check above has passed. Major updates
