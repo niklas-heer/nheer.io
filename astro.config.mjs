@@ -41,10 +41,7 @@ export default defineConfig({
     ],
   },
   site: "https://nheer.com",
-  redirects: {
-    // The listening page used to live under /podcasts.
-    "/podcasts": "/listening",
-  },
+  // /podcasts -> /listening/ and /gh/sc redirects live in public/_redirects (Cloudflare Workers Assets).
   integrations: [
     expressiveCode({
       themes: ["tokyo-night", "github-light"],
