@@ -44,10 +44,10 @@
     "unist-util-visit": "^5.1.0"
   },
   "devDependencies": {
-    "@cloudflare/workers-types": "5.20261120.1",
+    "@cloudflare/workers-types": "5.20261203.1",
     "@playwright/test": "1.63.0",
     "typescript": "5.9.3",
-    "wrangler": "4.165.0"
+    "wrangler": "4.171.0"
   },
   "overrides": {
     "katex": "^0.18.11",
