@@ -5,8 +5,6 @@ import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import test from 'node:test';
-import { buildMigrationSql } from '../export-postgres-to-d1.mjs';
-import { seedSql } from '../seed-page-views.mjs';
 
 // Runs the built hybrid Astro + Cloudflare Worker (dist/server/wrangler.json) in the real Worker runtime
 // (wrangler dev: workerd with a local D1 database). Nothing reaches Cloudflare: credentials are removed and
@@ -15,32 +13,6 @@ const root = resolve(import.meta.dirname, '../..');
 const wrangler = join(root, 'node_modules/wrangler/bin/wrangler.js');
 const builtConfig = join(root, 'dist/server/wrangler.json');
 const origin = 'https://nheer.com';
-
-test('seed SQL replaces the copied history and recomputes totals', () => {
-  const sql = seedSql([{ day: '2026-09-19', path: "/it's", views: '3' }]);
-  assert.match(sql, /DELETE FROM page_views_daily WHERE source = 'vercel';/);
-  assert.match(sql, /\('2026-09-19', '\/it''s', 'vercel', 3\)/);
-  assert.match(sql, /INSERT OR REPLACE INTO page_view_totals/);
-  assert.doesNotMatch(seedSql([]), /VALUES/);
-  for (const row of [{ day: '2026-9-1', path: '/', views: 1 }, { day: '2026-09-19', path: 'x', views: 1 }, { day: '2026-09-19', path: '/', views: -1 }]) {
-    assert.throws(() => seedSql([row]), /Invalid/);
-  }
-});
-
-test('Postgres-to-D1 migration SQL builder produces idempotent upserts', () => {
-  const sql = buildMigrationSql({
-    listeningStats: [{ date: '2026-12-06', time_listened: 360000, time_silence_removal: 1200 }],
-    dailyStats: [{ date: '2026-12-06', time_listened: 1800, episodes_started: 1, episodes_completed: 1 }],
-    podcasts: [{ uuid: 'pod-1', title: "Builder's Radio", author: 'Host', is_subscribed: true, category: 'Technology' }],
-    episodes: [{ uuid: 'ep-1', podcast_uuid: 'pod-1', title: 'Episode 1', duration: 1800, played_up_to: 1800, completed: true, first_seen_at: '2026-12-06' }],
-    episodeHistory: [{ episode_uuid: 'ep-1', date: '2026-12-06', played_up_to: 1800, delta_seconds: 1800, completed: true }],
-    inkyComments: [{ comment: 'Incident #42: all tests pass.', source_type: 'general', source_url: 'general-42' }],
-  });
-  assert.match(sql, /INSERT INTO listening_stats/);
-  assert.match(sql, /Builder''s Radio/);
-  assert.match(sql, /INSERT INTO episodes/);
-  assert.match(sql, /INSERT INTO inky_comments/);
-});
 
 const freePort = () => new Promise((done, fail) => {
   const server = createServer().on('error', fail).listen(0, '127.0.0.1', () => {
@@ -61,13 +33,8 @@ test('the Worker serves static + SSR pages from D1, counts page views, and guard
   };
   run(['d1', 'migrations', 'apply', 'nheer']);
 
-  const seed = join(work, 'seed.sql');
-  writeFileSync(seed, seedSql([{ day: '2026-09-19', path: '/', views: 40 }, { day: '2026-09-20', path: '/', views: 2 }]));
-  run(['d1', 'execute', 'nheer', '--file', seed]);
-
-  // Seed live D1 data (listening, Inky, Hardcover snapshot) so we test real D1 SSR rendering!
   const today = new Date().toISOString().slice(0, 10);
-  const d1Seed = join(work, 'd1-site-data.sql');
+  const nowIso = new Date().toISOString();
   const hardcoverSnapshot = JSON.stringify({
     profile: { username: 'nheer', name: 'Niklas', books_count: 1, goals: [{ goal: 12, progress: 1, start_date: '2026-01-01', end_date: '2026-12-31', metric: 'book' }] },
     currentlyReading: [{
@@ -76,19 +43,21 @@ test('the Worker serves static + SSR pages from D1, counts page views, and guard
     }],
     recentlyRead: [],
   });
-  const historySql = buildMigrationSql({
-    listeningStats: [{ date: today, time_listened: 720000, time_silence_removal: 12000 }],
-    dailyStats: [{ date: today, time_listened: 3600, episodes_started: 1, episodes_completed: 1 }],
-    podcasts: [{ uuid: 'pod-d1', title: 'D1 Live Podcast', author: 'Worker Host', is_subscribed: true, category: 'Technology' }],
-    episodes: [{ uuid: 'ep-d1', podcast_uuid: 'pod-d1', title: 'Running Fully on Cloudflare', duration: 3600, played_up_to: 1800, completed: false, first_seen_at: today }],
-    episodeHistory: [{ episode_uuid: 'ep-d1', date: today, played_up_to: 1800, delta_seconds: 1800, completed: false }],
-    inkyComments: [{ comment: 'Incident #99: D1 is live from the edge.', source_type: 'general', source_url: 'general-d1-99' }],
-  });
+  const seed = join(work, 'd1-site-data.sql');
   writeFileSync(
-    d1Seed,
-    `${historySql}\nINSERT OR REPLACE INTO snapshots (key, payload, updated_at) VALUES ('hardcover', '${hardcoverSnapshot.replace(/'/g, "''")}', '${new Date().toISOString()}');\n`,
+    seed,
+    [
+      "INSERT INTO page_views_daily (day, path, source, views) VALUES ('2026-09-19', '/', 'vercel', 40), ('2026-09-20', '/', 'vercel', 2);",
+      "INSERT INTO page_view_totals (path, views) VALUES ('/', 42);",
+      `INSERT INTO listening_stats (date, time_listened, time_silence_removal) VALUES ('${today}', 720000, 12000);`,
+      `INSERT INTO daily_stats (date, time_listened, episodes_started, episodes_completed) VALUES ('${today}', 3600, 1, 1);`,
+      "INSERT INTO podcasts (uuid, title, author, category, is_subscribed) VALUES ('pod-d1', 'D1 Live Podcast', 'Worker Host', 'Technology', 1);",
+      `INSERT INTO episodes (uuid, podcast_uuid, title, duration, played_up_to, first_seen_at, completed) VALUES ('ep-d1', 'pod-d1', 'Running Fully on Cloudflare', 3600, 1800, '${today}', 0);`,
+      "INSERT INTO inky_comments (comment, source_type, source_url, is_active) VALUES ('Incident #99: D1 is live from the edge.', 'general', 'general-d1-99', 1);",
+      `INSERT INTO snapshots (key, payload, updated_at) VALUES ('hardcover', '${hardcoverSnapshot.replace(/'/g, "''")}', '${nowIso}');`,
+    ].join('\n'),
   );
-  run(['d1', 'execute', 'nheer', '--file', d1Seed]);
+  run(['d1', 'execute', 'nheer', '--file', seed]);
 
   const port = await freePort();
   let log = '';
@@ -133,11 +102,9 @@ test('the Worker serves static + SSR pages from D1, counts page views, and guard
     const asset = readdirSync(join(root, 'dist/client/_astro')).find(file => file.endsWith('.js'));
     assert.equal((await get(`/_astro/${asset}`)).headers.get('cache-control'), 'public, max-age=31536000, immutable');
     assert.notEqual((await get('/')).headers.get('cache-control'), 'public, max-age=31536000, immutable');
-    // Cloudflare's rules files are read, not served.
     assert.equal((await get('/_headers')).status, 404);
     assert.equal((await get('/_redirects')).status, 404);
 
-    // Live D1 data renders directly on SSR routes and API endpoints.
     const listeningHtml = await (await get('/listening/')).text();
     assert.match(listeningHtml, /D1 Live Podcast/);
     const readingHtml = await (await get('/reading/')).text();
@@ -178,7 +145,6 @@ test('the Worker serves static + SSR pages from D1, counts page views, and guard
     assert.deepEqual(await (await view({ path: '/about' })).json(), { views: 2 });
     assert.deepEqual(await (await view({ path: '/listening/' })).json(), { views: 1 });
 
-    // Not counted: other sites, crawlers, non-pages, drafts, malformed requests.
     assert.equal((await view({ path: '/' }, { Origin: 'https://example.com' })).status, 403);
     assert.equal((await fetch(`${base}/api/view`, { method: 'POST', body: '{"path":"/"}' })).status, 403);
     assert.equal((await view({ path: '/' }, { 'User-Agent': 'Mozilla/5.0 (compatible; Googlebot/2.1)' })).status, 204);
@@ -189,7 +155,6 @@ test('the Worker serves static + SSR pages from D1, counts page views, and guard
     assert.equal((await view({ path: '/', pad: 'x'.repeat(2000) })).status, 413);
     assert.equal((await get('/api/view')).status, 405);
     assert.equal((await get('/api/other')).status, 404);
-    // Manual sync stays closed when SYNC_TRIGGER_SECRET is not set.
     assert.equal((await fetch(`${base}/api/sync`, { method: 'POST' })).status, 404);
 
     const rows = JSON.parse(run(['d1', 'execute', 'nheer', '--json', '--command',
@@ -200,10 +165,5 @@ test('the Worker serves static + SSR pages from D1, counts page views, and guard
       { path: '/about', source: 'worker', views: 2 },
       { path: '/listening', source: 'worker', views: 1 },
     ]);
-
-    // Seeding again replaces the copied history and keeps the counted views.
-    run(['d1', 'execute', 'nheer', '--file', seed]);
-    const totals = JSON.parse(run(['d1', 'execute', 'nheer', '--json', '--command', 'SELECT path, views FROM page_view_totals ORDER BY path']))[0].results;
-    assert.deepEqual(totals, [{ path: '/', views: 44 }, { path: '/about', views: 2 }, { path: '/listening', views: 1 }]);
   });
 });

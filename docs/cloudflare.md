@@ -39,21 +39,9 @@ cron syncs (`src/worker/run-syncs.ts`):
 For automatic deploy-on-push in GitHub Actions, set repository secret `CLOUDFLARE_API_TOKEN` (Workers Scripts, D1,
 Account Settings Read, and `nheer.com` Workers Routes / Zone Read / DNS).
 
-## One-time migration from homelab Postgres
+## Triggering a manual sync
 
-To copy existing Pocket Casts history (since 2015) and Inky comments from homelab Postgres into D1 without losing
-history:
-
-```sh
-# Export idempotent SQL from homelab Postgres:
-DATABASE_URL=postgres://... node scripts/export-postgres-to-d1.mjs scratch/d1-history.sql
-
-# Apply migrations and import into Cloudflare D1:
-npx wrangler d1 migrations apply nheer --remote
-npx wrangler d1 execute nheer --remote --file scratch/d1-history.sql
-```
-
-After setting Worker secrets, trigger an immediate sync (or wait for the next `15 */3 * * *` UTC cron tick):
+Scheduled syncs run automatically at `15 */3 * * *` UTC. To trigger an immediate sync on demand:
 
 ```sh
 curl -X POST -H "Authorization: Bearer $SYNC_TRIGGER_SECRET" "https://nheer.com/api/sync?job=all"

@@ -9,7 +9,7 @@ import {
   fetchHackerNews,
   generateGeneralComments,
   generateNewsComments,
-} from "./sync-inky";
+} from "../src/utils/inky-generator";
 
 const candidates = process.argv.slice(2).length
   ? process.argv.slice(2)

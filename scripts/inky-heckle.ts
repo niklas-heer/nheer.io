@@ -12,7 +12,8 @@
  * model while the page is served. Review the lines like any other content.
  */
 import { readFile, writeFile } from "node:fs/promises";
-import { INKY_MODEL, INKY_PERSONA, outputBudget, requestCommentArray } from "./sync-inky";
+import { DEFAULT_INKY_MODEL, INKY_PERSONA, outputBudget, requestCommentArray } from "../src/utils/inky-generator";
+const INKY_MODEL = process.env.INKY_MODEL || DEFAULT_INKY_MODEL;
 
 export interface Section {
   id: string;
