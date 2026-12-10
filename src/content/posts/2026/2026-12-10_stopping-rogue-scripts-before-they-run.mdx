@@ -1,0 +1,202 @@
+---
+title: "Stopping rogue scripts before they run"
+description: "One hidden helper call inside an AI agent script or user plugin can wipe production. I built Morrow, a 280 KiB sandboxed language that proves tool permissions at compile time, measures exact fuel, and seals paused runs to bytes."
+date: "2026-12-10T15:00:00+01:00"
+icon: ":shield:"
+tags: ["rust", "compilers", "sandbox", "ai", "open-source"]
+draft: false
+lang: "en"
+inky:
+  - section: "intro"
+    comment: "New achievement! Built a Whole Language Instead of Trusting a Regex. One untrusted script threatened production, so you responded with a 32-bit bytecode VM and seventeen host bindings. Reward: fewer 3 a.m. apologies."
+  - section: "the-helper-two-calls-down"
+    comment: "Incident #0342: A polite helper named tidy_up turned out to be a database eraser wearing a cardigan. Severity: career-limiting. Runtime checks noticed right after the table stopped existing."
+  - section: "proving-it-before-a-single-instruction-runs"
+    comment: "Patch 0.9.0: Capability contracts now print the exact call chain before the VM wakes up. Even prompt injection has to pass type checking first."
+  - section: "exact-fuel-and-profiles-that-never-flake"
+    comment: "Surface announcement: Your profiler now ignores laptop thermals, noisy neighbors, and the phase of the moon. CI has officially lost its favorite excuse for retrying twice."
+  - section: "pausing-a-run-and-sealing-it-to-bytes"
+    comment: "New achievement! Cryogenic Bytecode. You froze a half-finished workflow into 398 authenticated bytes and dared storage to flip a single bit. Reward: paranoid peace of mind."
+  - section: "small-fast-to-start-and-soaked-for-27-years"
+    comment: "Patch 0.9.0: Smaller than liblua, 358 times faster to cold-start, and soaked through 27.7 simulated years with zero failures. The laptop fan requested hazard pay."
+  - section: "when-to-pick-something-else"
+    comment: "Incident #0099: A language author admitted on the internet that LuaJIT is faster at tight numeric loops. Severity: disarmingly honest. Marketing departments everywhere felt a cold breeze."
+  - section: "try-to-break-it-yourself"
+    comment: "Surface, six real sandbox attacks now live in a browser page with zero server calls. Go poke the 280-kilobyte cage and see which wall stops you first."
+---
+
+import GitHubRepo from '../../../components/GitHubRepo.astro';
+import ArticleMetrics from '../../../components/ArticleMetrics.astro';
+import ArticleComparison from '../../../components/ArticleComparison.astro';
+import ArticleFlow from '../../../components/ArticleFlow.astro';
+
+<GitHubRepo repo="morrow-lang/morrow" />
+
+If you let an AI agent, a user plugin, or a customer webhook rule run script code inside your app, the scariest bug is rarely a syntax error. It is a valid script that quietly calls a host function you never meant that code path to touch.
+
+Maybe a prompt-injected support triage script calls a helper that deletes a table. Maybe a customer billing rule starts an infinite loop and pegs a core. Maybe an approval workflow needs to pause for three hours while a human clicks "Approve", and you have to resume it safely on a different worker without trusting whatever sat in object storage in between.
+
+I built [Morrow](https://morrow-lang.org) for that exact gap. It is a small, statically typed, deterministic, sandboxed language you can embed in 17 host languages (or run as safe standalone scripts). Version 0.9.0 just shipped, and here is the 87-second walkthrough of what it does:
+
+<figure class="application-demo" data-application-demo>
+  <video controls playsinline preload="none" width="1920" height="1080" poster="/assets/articles/2026/morrow-v09-launch-poster.jpg" aria-label="Morrow 0.9 launch film: The Call That Never Ran">
+    <source src="/assets/articles/2026/morrow-v09-launch.mp4" type="video/mp4" />
+    <a href="https://youtu.be/S-WNTMtfy60">Watch the Morrow 0.9 launch film on YouTube</a>
+  </video>
+  <figcaption><strong>Morrow 0.9: "The Call That Never Ran."</strong> 87 seconds, narrated with sound. Also on <a href="https://youtu.be/S-WNTMtfy60">YouTube</a>, or try the live compiler directly at <a href="https://morrow-lang.org">morrow-lang.org</a>.</figcaption>
+</figure>
+
+## The helper two calls down
+
+Most embedded runtimes treat sandboxing as a runtime checklist. You strip globals out of Lua, hope nothing leaked through a metatable, or wrap an agent's tool calls in a prompt asking it politely not to misuse them. Even when you wire up a proper host permission table, every function in a script usually shares the same ambient permissions once the script starts.
+
+In a small demo that looks fine. In real code, a script has helpers. Suppose you expose an interface generated offline from an MCP (Model Context Protocol) tool list: `tools.read_ticket`, `tools.post_reply`, and `tools.delete_database`. Your triage script only needs the first two, and you want the compiler to enforce that boundary, not a code reviewer at 11 p.m.
+
+Here is the script in Morrow 0.9:
+
+```rust
+import tools
+
+pub fn triage(id: Int) -> Result<String, String>
+    uses [tools.read_ticket, tools.post_reply]
+{
+    let ticket = tools.read_ticket(id)?
+    tidy_up(ticket.id)
+    tools.post_reply(ticket.id, ticket.draft_reply())?
+    Ok(f"replied to #{ticket.id}")
+}
+
+fn tidy_up(id: Int) {
+    tools.delete_database("prod")
+}
+```
+
+The `triage` function never calls `delete_database` directly. It calls `tidy_up`, which calls `delete_database`.
+
+## Proving it before a single instruction runs
+
+In Morrow 0.9, every function can declare a capability ceiling right in its signature: `pure fn` means zero host calls anywhere in its call graph, and `uses [...]` lists the exact `extern fn` host tools it is allowed to reach. Interface files (`expect pub fn`) can put the same ceiling on an export, so the host enforces the contract even if it never authored the guest script.
+
+When you check or compile the file above, the VM never even starts:
+
+```text
+$ morrow check --lib tools=tools.mr agent_triage.mr
+error[E0342]: function `triage` can reach disallowed host extern `tools.delete_database`
+  = note: call chain: triage -> tidy_up -> tools.delete_database
+  = help: add `tools.delete_database` to `uses [...]` or remove the call
+```
+
+That runs at 0 fuel. Remove `tidy_up`, and the script compiles and finishes in 78 instructions and 561 bytes of peak memory.
+
+<ArticleFlow
+  id="capability-pipeline"
+  title="How a script moves from an MCP tool list to a verified run."
+  caption="Every step runs offline and deterministically. The host checks capability ceilings again when loading precompiled bytecode."
+  steps={[
+    { label: '1. Generate', title: 'morrow interface from-mcp', detail: 'Turns a JSON MCP tool catalog or JSON Schema into typed Morrow extern declarations with no live network calls.' },
+    { label: '2. Prove', title: 'Static reachability check', detail: 'Traces every transitive call path against pure and uses [...] ceilings. Rejects violations with E0342 before load.' },
+    { label: '3. Run', title: 'Bounded 32-bit bytecode VM', detail: 'Enforces hard fuel (instruction) and memory caps. No filesystem, network, clock, or OS randomness exists in the core VM.' },
+    { label: '4. Replay', title: 'Deterministic JSON trace', detail: 'Records host call arguments and replies so any production run replays bit-for-bit offline against new code.' }
+  ]}
+/>
+
+Version 0.9 also rounded out the day-to-day language so real scripts do not feel cramped: static `impl` methods and associated functions with no vtables, monomorphized generic functions (`fn take_top<T>`), field puns, irrefutable `let` destructuring, ASCII byte literals (`b'a'`), selective imports, and deterministic `{value:?}` debug formatting.
+
+## Exact fuel and profiles that never flake
+
+Benchmarking scripts in CI is usually miserable. A noisy runner or a CPU frequency dip turns a 3% swing into a false red build, so teams disable performance gates altogether.
+
+Because every Morrow instruction already has a fixed fuel cost and every allocation is tracked by the VM's memory ledger, `morrow profile` does not sample wall-clock timers. It counts exact instructions and bytes per function, per call stack, and per source line.
+
+Run the same script twice with the same inputs and you get byte-identical JSON. Pass `--html flame.html` and you get a self-contained flame graph with hover, zoom, and search. Pass `--diff base.json head.json --max-fuel-regression-pct 5` in CI and the build fails only when an edit genuinely adds instructions or memory, never because another job shared the machine.
+
+In the test workload from the launch video, an optimization cut execution from 36,225 fuel down to 20,853 fuel (`-42.43%`), verified cleanly with `morrow profile --diff`. You can also pass `--replay trace.json` to profile a recorded production run offline without touching live services.
+
+## Pausing a run and sealing it to bytes
+
+Long-running workflows (human signoff, webhooks, rate-limited APIs) should not tie up a thread or a container. Morrow's VM runs in slices and yields `Step::HostCall` whenever a script invokes an external host function. At that pause point, the host can serialize the entire VM state into a portable `MRCK` v1 binary checkpoint (typically a few hundred bytes), store it in Postgres or S3, kill the worker, and resume hours later on a different machine or even a different host language.
+
+The catch with portable checkpoints is integrity: if untrusted storage or a bug corrupts a byte, you do not want the VM parsing tampered bytecode state.
+
+Morrow 0.9 adds `MRSE` v1 sealed checkpoints. They wrap an unchanged `MRCK` v1 payload in an HMAC-SHA256 envelope that binds:
+
+- a `key_id` so hosts can rotate signing keys cleanly,
+- a `workflow_id` so a checkpoint from workflow A cannot be replayed into workflow B,
+- a host-supplied timestamp, and
+- the raw checkpoint bytes.
+
+When Worker B calls `restore_sealed`, Morrow checks the HMAC tag in constant time before the VM reads a single byte of the payload. Flip one bit (`a4` to `a5`) in storage, and restore rejects it immediately. Pass the intact bytes with the matching key and workflow ID, and execution resumes at the exact instruction where Worker A paused.
+
+## Small, fast to start, and soaked for 27 years
+
+The core compiler and VM are written in `#![no_std]` Rust with zero third-party crate dependencies. No garbage collector, no libc requirement in the core VM, and a single C99 ABI (`morrow.h`) backed by a shared 136-case conformance suite across 17 host languages: Rust, C, C++, Zig, Go, Python, Swift, C#, Java, JS/TS (WASM), Odin, Crystal, Ruby, Julia, Ada, D, and Nim.
+
+I measured v0.9.0 against Lua 5.5.1, LuaJIT 2.1, and Rhai 1.27.0 on a pinned AMD Ryzen 7 PRO 7840U core (`taskset -c 2`, performance governor, outputs verified against an independent Python oracle on every run).
+
+<ArticleComparison
+  id="cold-startup"
+  title="Fresh sandbox startup time (lower is faster)."
+  unit="us"
+  caption="Median (p50) wall-clock microseconds over 2,000 timed iterations after 100 warmup runs, from benchmarks/results.json in morrow-lang/morrow v0.9.0 (2026-12-10). Morrow creates a fresh VM in 0.02 us, 358x faster than Lua 5.5 and 3,617x faster than Rhai."
+  items={[
+    { label: 'Morrow 0.9.0', value: 0.02 },
+    { label: 'Lua 5.5.1', value: 7.15 },
+    { label: 'LuaJIT 2.1', value: 26.89 },
+    { label: 'Rhai 1.27.0', value: 72.34 }
+  ]}
+/>
+
+For embedding into a CLI, game, or edge worker, binary size matters just as much as startup time. Stripping a Rust host binary with `opt-level = "z"`, fat LTO, and `panic = "abort"` puts the Morrow VM delta at 280 KiB (287,144 bytes), slightly smaller than `liblua 5.5` on disk.
+
+<ArticleComparison
+  id="vm-footprint"
+  title="Runtime footprint added to a host binary (lower is smaller)."
+  unit="KiB"
+  caption="Measured from benchmarks/results.json (2026-12-10). Morrow VM-only and Rhai numbers are stripped size-profile Rust binary deltas over a minimal host; Lua and LuaJIT are stripped system shared libraries (whole runtime including parser and stdlibs)."
+  items={[
+    { label: 'Morrow 0.9 VM (no_std, 0 deps)', value: 280 },
+    { label: 'liblua 5.5 (.so)', value: 294 },
+    { label: 'libluajit 2.1 (.so)', value: 606 },
+    { label: 'Rhai 1.27 (full crate delta)', value: 1585 }
+  ]}
+/>
+
+On a cold per-request plugin call (create sandbox, run script, tear down), Morrow finished in 18.7 microseconds versus 24.2 microseconds for Lua 5.5 and 37.8 microseconds for LuaJIT. Version 0.9's guarded loop and leaf-call fast paths also cut tight recursive loops (`fib(22)`) by 36% and `sieve` by 29%, putting `warm_fib_22` (812.8 us) within 3% of Lua 5.5 (788.0 us).
+
+Before tagging v0.9.0, I also ran the deterministic simulation soak suite across the new capability contracts, checkpoints, and VM fast paths.
+
+<ArticleMetrics
+  id="soak-numbers"
+  title="v0.9.0 deterministic simulation soak results."
+  caption="Measured by the repository's soak-20y harness on Morrow v0.9.0 before release. Every slice, checkpoint round-trip, and trap was checked for bit-for-bit determinism."
+  metrics={[
+    { label: 'Simulated daily usage', value: '27.7', unit: 'years', detail: 'Continuous deterministic workload simulation.' },
+    { label: 'Total VM runs', value: '10.11M', detail: '10,112,513 completed script executions.' },
+    { label: 'Single-step slices', value: '2.21B', detail: 'Resumable execution slices and checkpoint checks.' },
+    { label: 'Failures or panics', value: 0, change: { text: '0 panics, 0 determinism diffs', tone: 'positive' } }
+  ]}
+/>
+
+## When to pick something else
+
+No embedded runtime wins every workload, and pretending otherwise wastes everyone's time.
+
+- **Pick LuaJIT** if your scripts spend most of their time inside heavy numeric loops or game physics. On `warm_fib_22`, LuaJIT runs in 92.7 us versus Morrow's 812.8 us. Morrow is a tiny deterministic bytecode interpreter, not a tracing JIT.
+- **Pick WebAssembly (Wasmtime, Wasmer)** if plugin authors expect to write plugins in Rust, C, Go, or TypeScript and ship full libraries. You pay more binary footprint and toolchain weight, and in return you get polyglot guest languages.
+- **Pick Morrow** when you want sub-microsecond sandbox startup (0.02 us), a 280 KiB zero-dependency runtime, static type and capability checks before load, zero garbage-collector pauses, pause/seal/resume checkpoints, and exact offline replay across 17 host languages.
+
+## Try to break it yourself
+
+The fastest way to see if Morrow holds up is to poke at it in your browser. The whole compiler and VM compile to a zero-import WebAssembly module, so nothing leaves your tab:
+
+- **[Try to Break the Sandbox](https://morrow-lang.org/sandbox.html):** Six real attacks (infinite loop, memory bomb, deep recursion, ungranted host call, forged checkpoint, capability escape) running live with real fuel and memory counters.
+- **[Interactive Playground](https://morrow-lang.org/playground.html):** Edit capability contracts, click through a deterministic flame graph and CI `--diff`, flip a bit in an `MRSE` sealed checkpoint, or scrub backwards through a recorded trace.
+- **[Six Production Scenarios](https://morrow-lang.org/scenarios.html):** CLI plugins, customer webhook rules, typed configs, game mods, AI agent sandboxes, and cross-language embedding.
+
+If you want the CLI locally (compiler, formatter, profiler, test runner, LSP, and DAP in one binary):
+
+```sh
+brew install niklas-heer/tap/morrow
+```
+
+Source, 136 conformance cases, and prebuilt release binaries for Linux, macOS, and Windows are on [GitHub](https://github.com/morrow-lang/morrow) under the MIT license. If you manage to break the sandbox, crash the compiler, or find an edge case in the capability checker, open an issue.
