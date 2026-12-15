@@ -1,0 +1,53 @@
+---
+import ArticleFigure from "./ArticleFigure.astro";
+import pixel from "../assets/hafenkrone/7159335.jpg";
+import paint from "../assets/hafenkrone/186a804.jpg";
+import hex from "../assets/hafenkrone/48ec27c.jpg";
+import squares from "../assets/hafenkrone/d58d0e9.jpg";
+import orbit from "../assets/hafenkrone/fddd4c6.jpg";
+
+const stages = [
+  ["21:19", "Pixel art", pixel, "The beach follows the same stair steps as the tiles.", "7159335"],
+  ["21:37", "Painted", paint, "The coastline curves around the trading post. The camera still faces one way.", "186a804"],
+  ["21:49", "Hexagons", hex, "Look at the sand either side of the jetty. A cart now has six directions to choose from.", "48ec27c"],
+  ["22:03", "Squares", squares, "Back to squares. A road takes one tile and the trading post takes nine.", "d58d0e9"],
+  ["22:14", "3D", orbit, "The trees got considerably simpler. I could finally look behind them.", "fddd4c6"],
+] as const;
+---
+<ArticleFigure id="island-history" label="14 December · Berlin time" title="Five versions of the same starting island" caption="Screenshots from local rebuilds of five Git commits, each in a fresh browser at 1180 × 820. The times are commit times.">
+  <fieldset>
+    <legend>Choose a version to see the coast change.</legend>
+    {stages.map(([time, name, image, detail, revision], i) => (
+      <label>
+        <input type="radio" name="island-version" aria-label={time + " " + name} checked={i === 0}/>
+        <span><time>{time}</time>{name}</span>
+        <span class="view">
+          <img src={image.src} width={image.width} height={image.height} alt={name + " view of a trading post and a jetty on a wooded island."}/>
+          <span class="note"><span class="revision">{revision}</span>{detail}</span>
+        </span>
+      </label>
+    ))}
+  </fieldset>
+</ArticleFigure>
+<style>
+  fieldset { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap: .35rem; padding:0; border:0; margin:0; min-width:0 }
+  legend { color: #d7cde5; padding:0 0 .75rem; font-size:.86rem }
+  label { display: contents }
+  input { position:absolute; width:1px; height:1px; clip-path:inset(50%) }
+  input + span { grid-row:1; display:grid; place-items:center; align-content:center; min-height:54px; cursor:pointer; font:600 .85rem/1.5 system-ui,sans-serif; background:#39304a; border-radius:8px; color:#efe9ff }
+  time { font:500 .72rem/1.6 ui-monospace,monospace }
+  input:checked + span { color:#182623; background:var(--figure-mint); text-decoration: underline; text-underline-offset:3px }
+  input:focus-visible + span { outline:2px solid white; outline-offset:2px }
+  .view { display:none; grid-column:1/-1; grid-row:2; margin-top:.4rem }
+  input:checked ~ .view { display:block }
+  img { display:block; width:100%; height:auto; border-radius:8px; margin:0 }
+  .note { display:flex; align-items:baseline; gap:.7rem; margin-top:.8rem; min-height:3.2em; font-size:.86rem; line-height:1.55 }
+  .revision { color:var(--figure-gold); font:.78rem ui-monospace, monospace }
+  @media(max-width:550px) {
+    fieldset { grid-template-columns:repeat(6,minmax(0,1fr)) }
+    input + span { grid-column:span 2; font-size:.78rem }
+    label:nth-of-type(n+4) input + span { grid-row:2; grid-column:span 3 }
+    .view { grid-row:3 }
+    .note { display:block; min-height:6.2em } .revision { display:block; margin-bottom:.3rem }
+  }
+</style>

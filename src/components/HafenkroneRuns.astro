@@ -1,0 +1,30 @@
+---
+import ArticleFigure from "./ArticleFigure.astro";
+
+// Peak overlap in each quarter hour from 20:30 CET. See docs/hafenkrone-evidence.md.
+const peaks = [
+  1, 1, 1, 1, 1, 1, 1, 7, 7, 4, 1, 6, 7, 7, 4, 3, 4, 3, 5, 4, 3, 0, 1, 7,
+  5, 4, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+  0, 0, 0, 0, 4, 4, 0, 0, 3, 3, 4, 3, 4, 3, 3, 2, 2, 2, 2, 1, 1, 1, 1, 1,
+  1, 10, 5, 0, 0, 0, 5, 3, 4, 1, 0, 0, 0, 5, 1, 1, 3, 3, 3, 1, 0, 0, 1, 1,
+];
+---
+<ArticleFigure id="island-runs" label="14–15 December · Berlin time" title="How many sessions were running together?" caption="Each bar shows the highest number of simultaneous runs in 15 minutes. Includes waiting for tools. The seven separate art tasks are outside these 191 runs.">
+  <div class="plot" role="img" aria-label="Up to seven sessions ran at once in the evening. No runs were open from 03:14 to 09:34. The peak was ten sessions at 14:55.">
+    {peaks.map(n => <span class:list={['bar', {peak:n === 10}]} style={{height: n * 13 + 'px'}}></span>)}
+    <span class="gap">6h 20m gap</span>
+    <span class="high">10 at 14:55</span>
+  </div>
+  <div class="ticks" aria-hidden="true">
+    {['00:00', '06:00', '12:00', '18:00'].map((time, i) => <span style={{ left: (3.5 + 6*i) / 24 * 100 + '%' }}>{time}</span>)}
+  </div>
+</ArticleFigure>
+<style>
+  .plot { position:relative; height:158px; display:flex; align-items:end; gap:1px; background:linear-gradient(to top,#58486e 1px,transparent 1px) 0 100%/100% 65px }
+  .bar { flex:1; background:var(--figure-mint); border-radius:2px 2px 0 0 }
+  .peak { background:var(--figure-gold) }
+  .gap,.high,.ticks span { position:absolute; white-space:nowrap; transform:translateX(-50%); font: .75rem/1.5 ui-monospace,monospace }
+  .gap { top:64px; left:41%; color:#ddd1f2 }
+  .high { top:2px; left:76.56%; color:var(--figure-gold) }
+  .ticks { position:relative; height:1.6rem; padding-top:.35rem; color:#d5c9e6 }
+</style>

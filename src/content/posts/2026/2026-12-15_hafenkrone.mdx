@@ -1,0 +1,115 @@
+---
+title: "A city builder for my dad, in 1.12 billion tokens"
+description: "My dad liked the old Anno games. I made him an island to play with on his iPad, then went through the AI sessions to see where all those tokens went."
+date: "2026-12-15T20:30:00+01:00"
+icon: ":anchor:"
+tags: ["games", "ai", "typescript", "web"]
+draft: false
+lang: "en"
+inky:
+  - section: "intro"
+    comment: "New achievement! Family Tech Support. The question was which game to install and you appear to have volunteered to maintain one."
+  - section: "thirteen-minutes-of-hexagons"
+    comment: "Patch 0.0.6 has retired two of the six directions. Carts already heading that way will receive a square and a written apology."
+  - section: "where-did-the-cloth-go"
+    comment: "Incident #0042. A cart arrived with the missing cloth shortly after the committee approved a second textile industry."
+  - section: "two-versions-of-the-same-island"
+    comment: "The treasury regrets to inform you that switching devices does not constitute a second source of income."
+  - section: "a-billion-tokens"
+    comment: "Surface, the cache would like credit for reading the same material a billion times. It has already submitted this request."
+  - section: "the-first-player"
+    comment: "The playtest recorder would like credit for counting every trade. Please don't ask it to name the first one."
+---
+
+import HafenkroneIsland from '../../../components/HafenkroneIsland.astro';
+import HafenkroneRuns from '../../../components/HafenkroneRuns.astro';
+import HafenkroneCart from '../../../components/HafenkroneCart.astro';
+import clothWarning from '../../../assets/hafenkrone/cloth-shortage.mp3?url';
+import HafenkroneCost from '../../../components/HafenkroneCost.astro';
+import kapland from '../../../assets/hafenkrone/kapland.jpg';
+import lighthouse from '../../../assets/hafenkrone/leuchtfeuer.jpg';
+
+My dad used to play Anno, where you turn an island trading post into a town. He couldn't remember which one he liked best. On Monday evening I asked an AI which of the older games still held up.
+
+Four minutes later I asked a slightly different question. Could I make him one?
+
+It had to run on his iPad, in German, and stay peaceful. A shortage of wool would be quite enough trouble for one island.
+
+By Tuesday evening I'd given him [Hafenkrone](https://hafenkrone.heer.family/) to try. About 21 hours had passed, including a six-hour gap overnight.
+
+<img src={kapland.src} width={kapland.width} height={kapland.height} alt="A town of red-roofed houses on a green island, with a merchant docked beside the lighthouse and the German building menu open." />
+
+## Thirteen minutes of hexagons
+
+I picked pixel art from three previews. Eight minutes later I asked for the painted version. I liked the picture better than I liked playing on it.
+
+Hexagons lasted 13 minutes and 27 seconds in Git. I went back to smaller squares so a road could be one tile wide and a house could take up four. Then I wanted to turn the camera and watch people work. By a quarter past ten the game was in 3D.
+
+<HafenkroneIsland />
+
+Gemini did most of that first hour. Then I used [T3 Code](https://t3.codes/) to run several coding agents together. GPT-6.3 Astra split up the work. Claude Opus took the economy and Gemini Neon the harbour. At the busiest point ten sessions overlapped.
+
+## Where did the cloth go?
+
+Here's the harbour master wondering whether the weaver has run out of wool. I generated his 35 German lines once and bundled them with the game, so he can complain offline.
+
+<audio controls preload="none" src={clothWarning} aria-label="German cloth shortage warning" style="width: 100%">German cloth shortage warning</audio>
+
+<small lang="de">Der Stoff ist uns ausgegangen. Fehlt es der Weberei an Wolle?</small>
+
+On day four of one test game the warehouse shows zero cloth. This time he keeps quiet. Cart 1706 is on its way back with two rolls.
+
+The cart crosses three tiles of grass before it reaches the road. Would you pave the road or extend it?
+
+<HafenkroneCart />
+
+Paving cost 32 coins and saved a quarter of a second. Extending the dirt road cost 12 and saved a whole second.
+
+I replayed that delivery three times without opening a browser. Hafenkrone's own TypeScript engine routes the carts and runs the town. It ticks four times a second at normal speed. Each tick advances the island clock by a minute. Three.js draws the island with WebGL and smooths the carts' movement between ticks. The menus are HTML and CSS.
+
+A Node.js program followed the in-game guidebook for an hour of play. It took 14,400 steps without drawing a single tree.
+
+The taverns kept serving the bread and cider the first festival needed. Now the innkeepers set some aside. With that and a few other changes, the first festival on the starting island came after six minutes instead of 22. On that island, time without cloth went **up**, from 56 seconds to 3 minutes and 15 seconds. Across nine maps the median time without cloth fell from 31 minutes to just over four.
+
+## Two versions of the same island
+
+Say you spend your last 32 coins paving the road on an offline iPad. On your laptop you spend 12 extending it. Merge the saves and you've spent 44 coins out of 32.
+
+A Cloudflare Worker checks each save against the version in the D1 database. If the laptop saves first, the iPad gives you a choice when it reconnects. Keep these islands or load the cloud save?
+
+## A billion tokens
+
+By the time I finished the README on Tuesday evening, I had 101 commits and **1,122,653,347 tokens** in the logs.
+
+Only 6.47 million were output tokens, including reported reasoning. Each new request carried much of the earlier conversation with it. **97% of the input came from cache.** At Astra's standard rate a million cached tokens cost 40 cents. Fresh ones cost $8.
+
+As far as I know, my subscriptions covered it. At standard API prices the estimate comes to **$730**. The faster priority service T3 requested for Astra brings it to **$1,146**.
+
+<HafenkroneCost />
+
+<details>
+<summary>How I counted the time and cost</summary>
+
+I counted 191 runs in 147 conversations, plus seven separate art tasks. The runs added up to almost 24 hours. Count overlapping minutes once and you get 10 hours and 53 minutes.
+
+<HafenkroneRuns />
+
+I checked T3's totals against the provider logs. I used the 15 December 2026 rates from [OpenAI](https://developers.openai.com/api/docs/pricing), [Anthropic](https://platform.claude.com/docs/en/about-claude/pricing) and [Google](https://aistudio.google.com/docs/pricing). The estimate excludes subscriptions, hosting, separate image and voice charges and this article.
+
+</details>
+
+<img src={lighthouse.src} width={lighthouse.width} height={lighthouse.height} alt="The lighthouse above the quay at dusk on a test island, with warm lights in the town behind it." />
+
+## The first player
+
+My dad was impressed that I'd made the game and thought it looked good. That was about all the feedback I had until I looked at his playtest.
+
+He'd played for 74 minutes and made 99 trades. His town had 96 residents.
+
+My recorder only kept the last 27 minutes in detail. In that time he bought cloth six times and built two more weaving workshops. His island now had three weavers and two sheep farms. The warehouse held 17 rolls of cloth and no wool.
+
+I let a copy of his island run for ten minutes without making any more trades. Four minutes and seven seconds later, the warehouse ran out of cloth. I tried adding a third sheep farm at three different sites beside stone roads. In all three runs, the cloth lasted the full ten minutes.
+
+In the last few minutes of his game, my dad planted a rose garden and two linden trees. He bought ten bundles of wool from the merchant.
+
+Then he planted a third tree.

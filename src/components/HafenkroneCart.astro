@@ -1,0 +1,101 @@
+---
+import ArticleFigure from "./ArticleFigure.astro";
+
+// Distance along cart 1706's seven-tile path at each simulation tick.
+// The last sample marks unloading. See docs/hafenkrone-evidence.md.
+const trips = [
+  { title: "Leave it alone", cost: 0, road: "0001111", distance: [0, .4, .8, 1.2, 1.6, 2, 2.4, 2.8, 3.2, 4.05, 4.9, 5.75, 6.6, 7] },
+  { title: "Pave the existing road", cost: 32, road: "0002222", distance: [0, .4, .8, 1.2, 1.6, 2, 2.4, 2.8, 3.2, 4.2, 5.2, 6.2, 7] },
+  { title: "Extend the dirt road", cost: 12, road: "1111111", distance: [0, .85, 1.7, 2.55, 3.4, 4.25, 5.1, 5.95, 6.8, 7] },
+];
+const start = 9;
+---
+<ArticleFigure id="cloth-cart" label="Kapland · Day 4 · 09:00" title="Which road gets the cloth home first?" caption="I straightened the bend in the road so you can compare all seven tiles. Each step on the slider takes a quarter of a second at normal speed.">
+  <cloth-delivery>
+    <div class="key" aria-hidden="true">
+      <span><i class="tile-0"></i>No road</span>
+      <span><i class="tile-1"></i>Dirt</span>
+      <span><i class="tile-2"></i>Stone</span>
+    </div>
+    <div class="ends"><span>Weaver</span><span>Trading post</span></div>
+    {trips.map(({ title, cost, road, distance }) => (
+      <div class="trip" data-distance={JSON.stringify(distance)}>
+        <div class="line"><strong>{title}</strong><span>{cost} coins</span></div>
+        <div class="track" aria-hidden="true">
+          {road.split("").map(type => <i class={'tile-' + type}></i>)}
+          <svg class="cart" viewBox="0 0 42 36" style={{left: distance[start]/7*100+'%'}}>
+            <g stroke="#191623" stroke-width="2.2" stroke-linejoin="round">
+              <rect x="7" y="6" width="23" height="11" rx="3" fill="#c6adff"/>
+              <path d="M5 14h28l-3 12H8z M31 22l9-3" fill="#f3bf75"/>
+              <circle cx="12" cy="27" r="5" fill="#fff3d4"/>
+              <circle cx="27" cy="27" r="5" fill="#fff3d4"/>
+            </g>
+          </svg>
+        </div>
+        <span class="arrived" hidden={distance[start] !== 7}>Delivered in {((distance.length - 1)/4).toFixed(2)} s</span>
+        <span class="moving" hidden={distance[start] === 7}>2 rolls in transit</span>
+      </div>
+    ))}
+    <label for="cart-tick">Time since pickup <output for="cart-tick">2.25 s</output></label>
+    <input id="cart-tick" type="range" min="0" max="13" step="1" value={start} disabled />
+    <div class="ends"><span>0 s</span><span>3.25 s</span></div>
+    <noscript>At 2.25 seconds only the extended road has delivered. Paving takes 3 seconds and the original trip takes 3.25 seconds.</noscript>
+  </cloth-delivery>
+</ArticleFigure>
+<script>
+  class ClothDelivery extends HTMLElement {
+    connectedCallback() {
+      if (this.dataset.ready) return;
+      this.dataset.ready = "true";
+      const slider = this.querySelector("input")!;
+      const output = this.querySelector("output")!;
+      const trips = Array.from(this.querySelectorAll<HTMLElement>(".trip"), row => ({
+        distance: JSON.parse(row.dataset.distance!) as number[],
+        cart: row.querySelector<SVGElement>(".cart")!,
+        arrived: row.querySelector<HTMLElement>(".arrived")!,
+        moving: row.querySelector<HTMLElement>(".moving")!,
+        title: row.querySelector("strong")!.textContent,
+      }));
+      function draw() {
+        const tick = slider.valueAsNumber;
+        const delivered = [];
+        for (const trip of trips) {
+          const position = trip.distance[tick] ?? 7;
+          trip.cart.style.left = position / 7 * 100 + "%";
+          trip.arrived.hidden = position < 7;
+          trip.moving.hidden = position === 7;
+          if (position === 7) delivered.push(trip.title);
+        }
+        output.value = (tick / 4).toFixed(2) + " s";
+        const status = delivered.length ? "Delivered: " + delivered.join(", ") : "All three carts in transit";
+        slider.setAttribute("aria-valuetext", output.value + ". " + status);
+      }
+      slider.addEventListener("input", draw);
+      slider.disabled = false;
+      draw();
+    }
+  }
+  if (!customElements.get("cloth-delivery")) customElements.define("cloth-delivery", ClothDelivery);
+</script>
+<style>
+  cloth-delivery { display:block; font-variant-numeric:tabular-nums }
+  .line, .ends, label, .key { display:flex; justify-content:space-between; align-items:baseline; gap:.3rem; flex-wrap:wrap }
+  .key { justify-content:center; gap:1.2rem; margin-bottom:1.25rem }
+  .key span { display:flex; gap:.4rem; align-items:center; font-size:.8rem }
+  .key i { width:1.2rem; height:.56rem; border-radius:2px }
+  .ends { font: .74rem/1.5 ui-monospace,monospace; color:#d5c9e6 }
+  .trip { padding:.75rem 0; border-bottom:1px solid #50415e; font-size:.86rem }
+  .line span { color:var(--figure-gold) }
+  .track { display:grid; grid-template-columns:repeat(7, 1fr); gap:2px; position:relative; margin:2rem 1.2rem .7rem; height:10px }
+  .tile-0 { background:repeating-linear-gradient(120deg, #464058 0 4px, #2e293b 4px 8px) }
+  .tile-1 { background:#bc8a55 }
+  .tile-2 { background:repeating-linear-gradient(90deg, #c8c0da 0 8px, #5a536a 8px 10px) }
+  .cart { position:absolute; width:38px; height:33px; bottom:4px; transform:translateX(-50%) }
+  .arrived { color:var(--figure-mint); font-weight:650 }
+  .moving { color:#d5c9e6 }
+  label { margin-top:1.05rem; font-weight:600 }
+  input { display:block; width:100%; margin:0; height:44px; cursor:pointer; accent-color:var(--figure-mint) }
+  input:focus-visible { outline:2px solid var(--figure-gold); outline-offset:3px }
+  output { color:var(--figure-mint) }
+  @media(max-width:420px) { .key { gap:.7rem } .trip { font-size:.8rem } }
+</style>

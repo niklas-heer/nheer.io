@@ -1,0 +1,65 @@
+---
+import ArticleFigure from "./ArticleFigure.astro";
+
+// Mutually exclusive buckets: ordinary input, cache reads, one-hour writes and output.
+// Rates in USD per million tokens, 15 December 2026.
+const models = [
+  { name: "GPT-6.3 Astra", tokens: [8692997, 738031828, 0, 1283063], rates: [8, 0.4, 0, 40] },
+  { name: "Claude Opus 5.5", tokens: [1612, 119699865, 7051789, 1675467], rates: [4, 0.2, 8, 20] },
+  { name: "Gemini 4 Neon", tokens: [13057516, 192639746, 0, 3052408], rates: [3, 0.15, 0, 15] },
+  { name: "Claude Fable 5.2", tokens: [562, 31423831, 3852159, 437021], rates: [8, 0.2, 16, 40] },
+  { name: "GPT-6.2 Sol", tokens: [164239, 1460815, 0, 7638], rates: [2, 0.1, 0, 10] },
+  { name: "Gemini 4 Hydrogen", tokens: [62427, 43020, 0, 15344], rates: [1.5, 0.075, 0, 7.5] },
+];
+const costs = models.map(({ tokens, rates }) => tokens.reduce((sum, n, i) => sum + n * rates[i] / 1e6, 0));
+const total = costs.reduce((a,b) => a+b, 0);
+const usd = (x: number) => x.toLocaleString("en-US", { style: "currency", currency: "USD" });
+---
+<ArticleFigure id="island-cost" label="API price estimate · USD" title="What would the same tokens cost by the meter?" caption="The bars share a scale from $0 to $850. Priority doubles Astra’s rates. The other five models stay at their standard rates. Totals use unrounded numbers.">
+  <div class="bill">
+    <label><input type="checkbox" checked /> Use the priority rate requested for Astra</label>
+    <div class="amount"><span>Estimated total</span><strong aria-live="polite"><span class="fast">{usd(total+costs[0])}</span><span class="base">{usd(total)}</span></strong></div>
+    <dl>
+      {models.map(({name}, i) => (
+        <div>
+          <dt>{name}</dt>
+          <dd>{i === 0 ? <><span class="fast">{usd(2*costs[i])}</span><span class="base">{usd(costs[i])}</span></> : usd(costs[i])}</dd>
+          <dd class="track" aria-hidden="true"><span style={{width: costs[i]/850*100+'%'}}></span></dd>
+        </div>
+      ))}
+    </dl>
+    <details>
+      <summary>Token counts and rates per million</summary>
+      <p>Each row gives the token count and the price per million. Output includes reasoning where reported.</p>
+      {models.map(({name, tokens, rates}) => (
+        <div class="model">
+          <strong>{name}</strong>
+          {tokens.map((n,j) => n > 0 && <div><span>{['Input','Cache read','Cache write','Output'][j]}</span><span>{n.toLocaleString('en-US')} · ${rates[j]}/M</span></div>)}
+        </div>
+      ))}
+      <p>These are standard rates. With priority selected, Astra costs $16 for input, $0.80 for cache reads and $80 for output per million tokens.</p>
+    </details>
+  </div>
+</ArticleFigure>
+<style>
+  .bill { font-variant-numeric:tabular-nums }
+  label, summary { cursor:pointer; padding:.7rem 0; color:var(--figure-purple); font-weight:600 }
+  label { display:flex; gap:.7rem; align-items:center }
+  input { width:20px; height:20px; flex:none; margin:0; accent-color:var(--figure-mint) }
+  input:focus-visible,summary:focus-visible { outline:2px solid white; outline-offset:3px }
+  .amount, .model div { display:flex; justify-content:space-between; align-items:baseline; gap:.4rem; flex-wrap:wrap }
+  .amount { padding:.9rem 0; border-block:1px solid #554965; margin:.6rem 0 1.4rem }
+  .amount strong { font-size:1.55rem; color:var(--figure-mint) }
+  .fast { display:none }
+  .bill:has(input:checked) .fast { display:inline }
+  .bill:has(input:checked) .base { display:none }
+  dl { display:grid; gap:.85rem; margin:0 0 .75rem }
+  dl div { display:grid; grid-template-columns:1fr auto; gap:.3rem; font-size:.87rem }
+  dd { margin:0; color:var(--figure-gold) }
+  .track { grid-column:1/-1; height:.5rem; border-radius:4px; background:#39304a; overflow:hidden }
+  .track span { display:block; height:100%; background:var(--figure-mint); border-radius:4px; transform-origin:left }
+  .bill:has(input:checked) dl div:first-child .track span { transform:scaleX(2) }
+  .model { margin:1em 0; font-size:.84rem }
+  .model div { color:#ded6ef; font-size:.79rem }
+  details p { font: .83rem/1.6 system-ui,sans-serif; color:#cec3df }
+</style>
