@@ -1,10 +1,10 @@
 ---
 title: "Morrow"
-tagline: "A tiny sandboxed language you can check before you run."
+tagline: "Let people script your app and decide what their code can do."
 summary: >-
-  A statically typed, deterministic, sandboxed language you can embed in 17
-  host languages or run as safe scripts. Proves tool permissions at compile
-  time, measures exact fuel, and seals paused runs to bytes.
+  A small, statically typed language you can embed in 17 host languages.
+  Restrict the functions a script can call, limit its memory and record a run
+  to replay offline.
 category: tools
 status: active
 visibility: public
@@ -15,31 +15,29 @@ started: 2026-01-27
 stack: ["Rust", "Bytecode VM", "C ABI", "WebAssembly"]
 install: "brew install niklas-heer/tap/morrow"
 cover: "./morrow/cover.webp"
-coverAlt: "Morrow 0.9 title slide showing Ok('replied to #4821') in 78 fuel and 561 bytes peak memory, with capability contracts, static methods and generics, and offline MCP interface generation."
+coverAlt: "Morrow's sunrise over a valley, with the line See what your code will do tomorrow"
 video:
   kind: film
-  youtube: "S-WNTMtfy60"
+  youtube: "xMgkaCNFiqE"
   poster: "./morrow/video-poster.jpg"
-  posterAlt: "Morrow 0.9 launch film poster: Prove permissions before a single instruction runs."
-  duration: 87
-  published: 2026-12-10
-  caption: "87 seconds: stopping a rogue tool call at compile time, zero-jitter fuel profiling, HMAC-sealed checkpoints, and 27.7 simulated years of soak testing."
+  posterAlt: "Morrow 1.0 film showing its three examples, a game, an editor and an AI tool"
+  duration: 55
+  published: 2026-12-12
+  caption: "One language in three apps. Change the rules of a game, extend an editor and control an AI tool."
   loop: false
 gallery: []
 posts:
   - "/posts/2026/12/2026-12-10_stopping-rogue-scripts-before-they-run/"
 highlights:
   - "Compile-time capability contracts (pure and uses)"
-  - "280 KiB zero-dep VM, 0.02 us fresh sandbox startup"
-  - "Exact fuel profiler and HMAC-sealed checkpoints"
+  - "Typed configuration with a source for each setting"
+  - "Offline replay with field-by-field comparisons"
 ---
 
-Morrow is a small, statically typed, deterministic scripting and configuration language built for code you do not fully trust: AI agent scripts, user plugins, customer webhook rules, and typed configs.
+How do you debug a script that sends messages without sending the same message twice? In Morrow you can record the calls the script makes and the answers it gets. Change the code, replay the run offline and see exactly which fields changed.
 
-Scripts cannot touch the filesystem, network, clocks, environment variables, or OS randomness unless your host explicitly exposes a typed `extern fn`. Every function can declare its own capability ceiling with `pure fn` or `uses [...]`. If any transitive call path reaches an unlisted host tool, the compiler rejects the script with `E0342` and the full call chain before a single instruction runs.
+The host app chooses the functions a script can call. If you say a plugin can read an issue and it tries to post a reply, the compiler points out the chain of calls that led there. The app can also put a limit on memory and the number of instructions each run gets.
 
-The compiler and 32-bit bytecode VM are written in `#![no_std]` Rust with zero third-party crate dependencies. Adding the VM to a stripped binary costs 280 KiB (smaller than `liblua 5.5`), and starting a fresh sandbox takes 0.02 microseconds. Every run enforces hard instruction (fuel) and memory caps, can pause mid-flight into an HMAC-SHA256 sealed checkpoint (`MRSE` v1) to resume on another worker, and replays bit-for-bit offline from a JSON trace.
+I use Morrow for the file switcher in [Zeile](/projects/zeile/), the booking rules in [Yearwood](/projects/yearwood/) and the Linux recipes in [Lithra](/projects/lithra/). For configuration, you can trace a setting back to the file that supplied it and compare the result with and without an override.
 
-Version 0.9.0 adds compile-time capability contracts, static `impl` methods and monomorphized generic functions, `morrow profile` with self-contained flame graphs and CI `--diff` budgets, offline `morrow interface from-mcp` generation from MCP tool schemas, and regression replay. The runtime ships with a shared conformance suite across 17 host languages (Rust, C, C++, Zig, Go, Python, Swift, C#, Java, JS/TS, Odin, Crystal, Ruby, Julia, Ada, D, and Nim) and passed 27.7 simulated years of deterministic soak testing with zero failures.
-
-You can install the single binary with Homebrew, Nix, or my `[nheer]` Arch Linux repository, or try the real compiler and VM in your browser at [morrow-lang.org](https://morrow-lang.org).
+The [browser playground](https://morrow-lang.org/#game) runs the compiler and virtual machine locally. Try changing what the creatures do when they crowd together and see how many make it to turn 100.

@@ -7,7 +7,7 @@ summary: >-
 category: web
 status: active
 visibility: public
-featured: 5
+featured: 7
 repo: "niklas-heer/speed-comparison"
 homepage: "https://speed-comparison.vercel.app/"
 docs: "https://speed-comparison.vercel.app/methodology/"

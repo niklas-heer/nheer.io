@@ -1,16 +1,17 @@
 ---
 title: "zdeck"
-tagline: "Fish-style completions and history recall for your real Zsh."
+tagline: "Find a project task, run it and jump straight to the failing line."
 summary: >-
-  Runs your real Zsh inside a persistent PTY and adds live completions, Up-key
-  history recall, a fuzzy file picker and Omarchy theme sync right under your
-  prompt.
+  Completions, searchable history and project tasks for Bash and Zsh.
+  Keep your aliases and startup files, open errors in your editor and compare
+  the output of two runs.
 category: tools
 status: active
 visibility: public
 repo: "niklas-heer/zdeck"
+homepage: "https://zdeck.nheer.com/"
 started: 2026-12-06
-stack: ["Rust", "Ratatui", "Zsh", "PTY"]
+stack: ["Rust", "Ratatui", "Zsh", "Bash", "PTY"]
 install: "pacman -S nheer/zdeck"
 cover: "./zdeck/cover.png"
 coverAlt: "zdeck's grouped completion menu for git checkout beside a contextual info panel showing flags and descriptions"
@@ -34,17 +35,13 @@ gallery:
     alt: "The zdeck settings terminal UI with Appearance controls on the left and a live theme preview on the right"
     caption: "Interactive settings UI with live theme preview"
 highlights:
-  - "Keeps your real .zshrc, aliases and full-screen apps"
-  - "6.5 ms cold boot to prompt in a 2.8 MiB binary"
-  - "Live Omarchy theme sync and 17 built-in presets"
+  - "Keep your Bash or Zsh startup files"
+  - "Discover project tasks with Alt-T"
+  - "Compare command output across runs"
 ---
 
-Most shell upgrades ask you to leave Zsh behind and rewrite your dotfiles. Plain Zsh plugins stay inside Zsh, but end up fighting its line editor over cursor rows and slow down startup.
+In an unfamiliar repository, the first question is usually how to run the tests. Press **Alt-T** to see the project's tasks and what each one runs. If a test fails, **Alt-O** lets you pick a source location from its output and open it in your editor. **Alt-R** prepares another run. Search for **Compare** in the F4 menu to see what changed.
 
-zdeck takes a different route. It runs your real Zsh inside a persistent pseudo-terminal (PTY) and draws a compact interactive editor at the bottom of the screen. Your `.zshrc`, aliases, functions, hooks and job control stay untouched. While you compose a command, zdeck owns the prompt. Press Enter and it steps aside, handing the raw terminal straight to Zsh so `vim`, `btop`, `less` and `ssh` behave normally.
+zdeck runs Bash or Zsh inside a persistent pseudo-terminal. You keep your startup files, aliases, functions and job control. As you type, zdeck shows completions and explains flags. Press Up to see recent commands with their exit codes, durations and working directories. Ctrl-T opens a file picker.
 
-While you type, command names highlight live against your real Zsh aliases, functions, builtins and `$PATH`, turning red as soon as a typo stops matching. Grouped completions pull from Carapace, Zsh `compadd`, Zoxide, the filesystem and safe binary-inspected Cobra `__complete` probing, paired with a side-by-side info panel for flags and examples. Pressing Up opens a History Recall drawer right under the prompt with exit codes, durations and working directories, while Ctrl-T opens a streaming fuzzy file picker powered by `nucleo-matcher` and Ctrl-R searches history across sessions with Atuin.
-
-On an Omarchy Linux desktop, zdeck defaults to reading the current Omarchy `colors.toml` and reloads live whenever you switch system themes. Everywhere else it follows your terminal colors or 17 built-in dark and light presets, switchable live with F2 or configured through `zdeck settings`. Fish-style abbreviations expand on Space and never on Enter, so Enter always runs the exact command you see.
-
-The whole core state machine is pure sans-I/O Rust paired with a custom Ratatui backend, tested by a deterministic simulation harness across thousands of seeded fault schedules and an end-to-end suite driving real Zsh inside an outer PTY. On Linux `x86_64`, the stripped binary is 2.8 MiB and boots to a prompt in about 6.5 ms. It installs from my `[nheer]` Arch repository, a Nix flake, or prebuilt releases for Linux and macOS.
+When you start Vim, less or ssh, zdeck hands over the terminal. On Omarchy it follows the desktop theme as you change it. You can [try the controls in a browser](https://zdeck.nheer.com/).

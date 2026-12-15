@@ -8,7 +8,7 @@ summary: >-
 category: tools
 status: active
 visibility: public
-featured: 6
+featured: 8
 repo: "niklas-heer/slateyard"
 started: 2026-12-05
 stack: ["Rust", "Dioxus", "SQLite", "Lua"]

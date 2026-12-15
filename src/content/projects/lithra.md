@@ -1,28 +1,26 @@
 ---
 title: "Lithra"
-tagline: "Reproducible systems and images, described in a language you can read."
+tagline: "Build a Linux machine that can rebuild itself."
 summary: >-
-  An early experiment in keeping what makes Nix great, a content-addressed store
-  and rollbacks, while describing packages in typed Starlark and systems and
-  images in plain TOML.
+  Describe a development shell and a bootable Linux system with one Morrow
+  recipe. Pack a machine into a single executable and change it from the inside.
 category: tools
 status: experimental
 visibility: public
 repo: "niklas-heer/lithra"
 started: 2026-09-24
-stack: ["Rust", "Starlark", "TOML"]
+docs: "https://github.com/niklas-heer/lithra/blob/main/docs/systems.md"
+stack: ["Rust", "Morrow", "Linux", "QEMU"]
 cover: "./lithra/cover.webp"
-coverAlt: "Diagram of Lithra's plan: a TOML description feeds typed Starlark package definitions and a Rust CLI, which produce a content-addressed store with rollbacks and minimal OCI images with an SBOM, marked as an experiment"
+coverAlt: "Ember builds Nova in QEMU. Nova recreates Ember and the two copies of Ember match byte for byte."
 highlights:
-  - "Typed Starlark for package definitions"
-  - "TOML for describing machines and images"
-  - "OCI images with an SBOM and provenance"
+  - "One lockfile for the shell and the guest"
+  - "Boot a Linux system from a single executable"
+  - "Rebuild offline and compare every byte"
 ---
 
-Nix gets a lot right: a content-addressed store, generations you can roll back atomically, and one description that produces the same machine or container image every time. It is also hard to use, mostly because of the language you describe everything in.
+Run `lithra pack -o ember` on x86-64 Linux. The file you get contains a Linux system, a C compiler and the tools to build another machine.
 
-Lithra is an experiment in keeping the first part and changing the second. Package definitions would be written in typed Starlark, the Python-like configuration language Bazel uses. It is deterministic, can be evaluated in parallel, and only loads the packages you actually ask for, so an override is just a function argument. People who only want a system or an image would describe it in TOML: a list of what they want, without learning a build language. The tooling is Rust, with errors that point at your code. Container images should come out minimal, with an SBOM and provenance attached.
+The interesting part is what happens when you run `./ember demo -o nova`. Ember boots in QEMU, rebuilds its compiler and runtime library, then assembles a second machine called Nova. Nova boots in a fresh virtual machine and uses Ember's recipe to reconstruct the file you started with. Lithra compares the two copies of Ember byte for byte before it saves Nova. Each guest gets 384 MiB of memory, no disk and no network.
 
-To be clear about where it stands: nothing works yet. The repository has a Rust crate, the CI pipeline and the plan. The first milestone is small and measurable: evaluate a Starlark package definition into a build plan and compare its speed with `nix eval`.
-
-The picture above is a diagram of the plan, since there is nothing to take a screenshot of yet. The TOML in it only sketches the intended shape.
+For everyday development, the Studio example uses one [Morrow](/projects/morrow/) recipe and one lockfile for a local shell and a bootable guest. You can try the same tools locally, then boot the service and check its response before switching over. Lithra is still experimental.

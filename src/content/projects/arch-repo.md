@@ -19,9 +19,9 @@ highlights:
   - "Hourly GitHub Actions checks for upstream releases"
 ---
 
-On macOS, my command-line tools live in a Homebrew tap so a single command installs and upgrades them. When I started using Arch Linux and Omarchy daily, compiling nine Rust and Go tools from source on every release got old fast. I wanted the same low-friction updates through `pacman` and `omarchy update`.
+On macOS, my command-line tools live in a Homebrew tap so a single command installs and upgrades them. When I started using Arch Linux and Omarchy daily, compiling the same tools from source on every release got old fast. I wanted the same low-friction updates through `pacman` and `omarchy update`.
 
-`[nheer]` is a custom `pacman` repository served straight from GitHub Releases. Once you add the repository and import its signing key, installing any of my tools is `sudo pacman -S nheer/<package>` or `omarchy pkg add <package>`. It ships prebuilt `x86_64` packages for nine of my own tools (`kipferl`, `latchrun`, `quirl`, `repot`, `sceno`, `sideporch`, `tdx`, `vrdx` and `zdeck`) plus a repacked `ardia-bin` package for the Ardia browser.
+`[nheer]` is a custom `pacman` repository served straight from GitHub Releases. Once you add the repository and import its signing key, installing any of my tools is `sudo pacman -S nheer/<package>` or `omarchy pkg add <package>`. The packages include [Zeile](/projects/zeile/), [Morrow](/projects/morrow/), [Yearwood](/projects/yearwood/) and a repackaged build of the Ardia browser.
 
 Because `pacman` installs packages as root, verification is strict. One dedicated Ed25519 GPG key signs every package archive as well as the `nheer.db` and `nheer.files` databases, and the repository config enforces `SigLevel = Required DatabaseRequired`. The setup script checks the key fingerprint before importing it, backs up `/etc/pacman.conf`, and sets read permissions on the public keyring so non-root queries like `pacman -Si` work cleanly.
 

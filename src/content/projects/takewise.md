@@ -8,7 +8,7 @@ summary: >-
 category: apps
 status: active
 visibility: public
-featured: 4
+featured: 6
 repo: "niklas-heer/takewise"
 started: 2026-11-23
 stack: ["Rust", "GPUI", "whisper.cpp", "ffmpeg"]

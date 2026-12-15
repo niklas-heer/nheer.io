@@ -1,17 +1,17 @@
 ---
 title: "Focal"
-tagline: "Review Markdown and agent edits in a calm, native Mac editor."
+tagline: "Review Markdown and agent edits on macOS and Linux."
 summary: >-
-  A native macOS Markdown editor written in Rust on GPUI. Open files from the
-  terminal, review word-by-word diffs and notes on agent edits, and save your
-  bytes untouched.
+  A native Markdown editor written in Rust. Open a file from the terminal,
+  compare edits word by word and leave review notes for your agent. Your
+  formatting and line endings stay intact.
 category: apps
 status: active
 visibility: public
-featured: 1
+featured: 3
 repo: "niklas-heer/focal"
 started: 2026-03-25
-stack: ["Rust", "GPUI", "pulldown-cmark", "MathJax", "Sparkle"]
+stack: ["Rust", "GPUI", "pulldown-cmark", "MathJax", "Wayland", "X11"]
 install: "brew install --cask niklas-heer/tap/focal"
 cover: "./focal/cover.webp"
 coverAlt: "Focal in dark mode showing a Markdown document with a heading, a tip callout, a task list, a table and a typeset integral"
@@ -48,4 +48,4 @@ The rule I care about most is that the file stays mine. Focal saves the bytes yo
 
 Around that sit the comforts I wanted: tables you edit as a grid, focus mode, an outline, a word goal, wiki links and tags across a folder, macOS spelling, grammar and Apple Writing Tools, export to HTML and PDF, and Vim or Helix keys for when my fingers insist. Code blocks in Mermaid, Graphviz, Vega and a handful of other diagram languages draw in place.
 
-The first attempt in March was an Electron, React and CodeMirror app. It stalled on rendering that broke while scrolling. At the end of September I started again as a native app. After a spike with Apple's TextKit I settled on Rust and GPUI, the GPU-accelerated UI framework from the Zed editor, and that version is now at v0.6.1. It runs on Apple Silicon Macs with macOS 14 or later, is still growing, and has rough edges I keep smoothing out.
+The first attempt in March was an Electron, React and CodeMirror app. It stalled on rendering that broke while scrolling. At the end of September I started again as a native app. After a spike with Apple's TextKit I settled on Rust and GPUI, the GPU-accelerated UI framework from the Zed editor. Focal runs on Apple Silicon Macs and on Linux under Wayland or X11. On Linux it follows your desktop's light or dark theme through the XDG portal.

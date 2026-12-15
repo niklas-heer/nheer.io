@@ -27,7 +27,7 @@ Where I could, I picked providers based in the EU: Hetzner for servers and stora
 
 Everything is described in Git. Pulumi, written in Python, provisions the infrastructure. Argo CD keeps the cluster in line with the repository, a NixOS flake describes the utility host, and even the DNS records live in a KDL file that tasks compare with the live zone before changing anything.
 
-The cluster also works for my other projects. It refreshes this website's data, builds it, runs the browser checks and publishes the result, and it runs my benchmark workflows. Backups get restore drills. The most useful one so far failed, which showed me a gap while the original data was still there.
+The cluster also works for my other projects. It runs my benchmark workflows and used to build and publish [this website](/projects/nheer-io/) before I moved that job to GitHub Actions. Backups get restore drills. The most useful one so far failed, which showed me a gap while the original data was still there.
 
 Seven nodes for three people is more than the chat page needs. Learning this kind of platform is part of why it exists.
 
