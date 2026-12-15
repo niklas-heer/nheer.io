@@ -317,7 +317,8 @@ test.skipIf(!hasTokei)("private and shallow checkouts: keyed by slug, located by
     const source = join(dir, "elsewhere", "secret-name");
     mkdirSync(source, { recursive: true });
     git(source, "init", "-q", "-b", "main");
-    for (const [index, date] of ["2025-01-06T10:00:00Z", "2026-11-03T10:00:00Z", "2026-11-09T10:00:00Z"].entries()) {
+    const dates = weekWindows().slice(-3).map(({ since }) => since.toISOString());
+    for (const [index, date] of dates.entries()) {
       writeFileSync(join(source, "main.go"), `package main\n\nvar n = ${index}\n`);
       git(source, "add", ".");
       spawnSync("git", ["-C", source, "commit", "-q", "-m", `c${index}`, "--date", date], {
@@ -356,7 +357,7 @@ test.skipIf(!hasTokei)("private and shallow checkouts: keyed by slug, located by
     expect(thin.firstCommit).toBeUndefined();
     expect(thin.contributors).toBeUndefined();
     expect(thin.linesOfCode).toBe(2);
-    // The clone holds the commits of 3 and 9 November; the week of the older one may be incomplete.
+    // Only the current week is fully covered by the two most recent commits.
     expect(thin.weekly.slice(0, 51).every((week: number | null) => week === null)).toBe(true);
     expect(thin.weekly.at(-1)).toBe(1);
   } finally {
