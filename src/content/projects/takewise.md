@@ -10,6 +10,7 @@ status: active
 visibility: public
 featured: 6
 repo: "niklas-heer/takewise"
+homepage: "https://takewise.nheer.io/"
 started: 2026-11-23
 stack: ["Rust", "GPUI", "whisper.cpp", "ffmpeg"]
 install: "brew install --cask niklas-heer/tap/takewise"

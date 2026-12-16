@@ -9,6 +9,7 @@ category: tools
 status: active
 visibility: public
 repo: "niklas-heer/vrdx"
+homepage: "https://vrdx.nheer.io/"
 started: 2025-09-30
 stack: ["Rust", "TOML", "Markdown", "JavaScript"]
 install: "brew install niklas-heer/tap/vrdx"

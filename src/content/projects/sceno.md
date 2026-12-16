@@ -9,6 +9,7 @@ category: tools
 status: active
 visibility: public
 repo: "niklas-heer/sceno"
+homepage: "https://sceno.nheer.io/"
 started: 2026-06-05
 stack: ["Go", "KDL", "SVG"]
 install: "brew install niklas-heer/tap/sceno"
