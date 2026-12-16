@@ -10,8 +10,8 @@ status: active
 visibility: public
 featured: 1
 repo: "niklas-heer/zeile"
-homepage: "https://zeile.nheer.com/"
-docs: "https://zeile.nheer.com/docs/"
+homepage: "https://zeile.nheer.io/"
+docs: "https://zeile.nheer.io/docs/"
 started: 2026-12-09
 stack: ["Rust", "Morrow", "Linux", "macOS"]
 install: "brew install --cask niklas-heer/tap/zeile"
@@ -40,7 +40,7 @@ highlights:
 
 Say you have twenty files open and want to see just the two you haven't saved. In Zeile, type `:plugin-source buffers`. That opens the code behind the file switcher in the editor you're already using.
 
-Change `ONLY_UNSAVED` to `true`, preview the shorter list and install your copy. You can keep the original switcher around. Both are small programs written in [Morrow](/projects/morrow/). You can [try writing a plugin in your browser](https://zeile.nheer.com/#studio).
+Change `ONLY_UNSAVED` to `true`, preview the shorter list and install your copy. You can keep the original switcher around. Both are small programs written in [Morrow](/projects/morrow/). You can [try writing a plugin in your browser](https://zeile.nheer.io/#studio).
 
 The same tools let you go further. The triage desk in the gallery gives each ticket a pane for notes. In the film I drag a point on a chart and you can watch the number change in the Markdown source.
 
