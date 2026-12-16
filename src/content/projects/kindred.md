@@ -9,7 +9,7 @@ status: active
 visibility: public
 featured: 4
 repo: "niklas-heer/kindred"
-homepage: "https://kindred-demo.niklas-heer.workers.dev"
+homepage: "https://kindred.nheer.io/"
 docs: "https://github.com/niklas-heer/kindred/tree/main/docs"
 started: 2026-09-19
 stack: ["TypeScript", "React", "TanStack Start", "SQLite", "Cloudflare Workers", "Durable Objects"]

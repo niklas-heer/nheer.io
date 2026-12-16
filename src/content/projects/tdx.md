@@ -9,7 +9,7 @@ status: active
 visibility: public
 featured: 5
 repo: "niklas-heer/tdx"
-homepage: "https://niklas-heer.github.io/tdx/"
+homepage: "https://tdx.nheer.io/"
 started: 2025-11-21
 stack: ["Go", "Bubble Tea", "Lip Gloss", "Goldmark"]
 install: "brew install niklas-heer/tap/tdx"

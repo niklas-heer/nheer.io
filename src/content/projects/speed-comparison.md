@@ -9,8 +9,8 @@ status: active
 visibility: public
 featured: 7
 repo: "niklas-heer/speed-comparison"
-homepage: "https://speed-comparison.vercel.app/"
-docs: "https://speed-comparison.vercel.app/methodology/"
+homepage: "https://speed-comparison.nheer.io/"
+docs: "https://speed-comparison.nheer.io/methodology/"
 started: 2018-02-17
 stack: ["Python", "Dagger", "Nix", "Devbox", "Hyperfine", "Astro"]
 cover: "./speed-comparison/cover.webp"
