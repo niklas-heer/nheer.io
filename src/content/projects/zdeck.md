@@ -9,7 +9,7 @@ category: tools
 status: active
 visibility: public
 repo: "niklas-heer/zdeck"
-homepage: "https://zdeck.nheer.com/"
+homepage: "https://zdeck.nheer.io/"
 started: 2026-12-06
 stack: ["Rust", "Ratatui", "Zsh", "Bash", "PTY"]
 install: "pacman -S nheer/zdeck"
@@ -44,4 +44,4 @@ In an unfamiliar repository, the first question is usually how to run the tests.
 
 zdeck runs Bash or Zsh inside a persistent pseudo-terminal. You keep your startup files, aliases, functions and job control. As you type, zdeck shows completions and explains flags. Press Up to see recent commands with their exit codes, durations and working directories. Ctrl-T opens a file picker.
 
-When you start Vim, less or ssh, zdeck hands over the terminal. On Omarchy it follows the desktop theme as you change it. You can [try the controls in a browser](https://zdeck.nheer.com/).
+When you start Vim, less or ssh, zdeck hands over the terminal. On Omarchy it follows the desktop theme as you change it. You can [try the controls in a browser](https://zdeck.nheer.io/#demo).
