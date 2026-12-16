@@ -8,7 +8,7 @@ category: games
 status: paused
 visibility: public
 repo: "niklas-heer/overhead-overdrive"
-homepage: "https://overhead-overdrive.niklas-heer.workers.dev"
+homepage: "https://overhead-overdrive.nheer.io/"
 started: 2026-09-04
 stack: ["TypeScript", "Three.js", "Vite", "Cloudflare Workers", "SQLite"]
 cover: "./overhead-overdrive/cover.webp"

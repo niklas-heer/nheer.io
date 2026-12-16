@@ -10,6 +10,7 @@ status: active
 visibility: public
 featured: 3
 repo: "niklas-heer/focal"
+homepage: "https://focal.nheer.io/"
 started: 2026-03-25
 stack: ["Rust", "GPUI", "pulldown-cmark", "MathJax", "Wayland", "X11"]
 install: "brew install --cask niklas-heer/tap/focal"

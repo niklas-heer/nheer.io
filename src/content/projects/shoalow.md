@@ -8,7 +8,7 @@ category: games
 status: active
 visibility: public
 repo: "niklas-heer/shoalow"
-homepage: "https://shoalow.niklas-heer.workers.dev"
+homepage: "https://shoalow.nheer.io/"
 started: 2026-09-29
 stack: ["TypeScript", "Bun", "Svelte", "SQLite", "Cloudflare Workers"]
 cover: "./shoalow/cover.webp"
