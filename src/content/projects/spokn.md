@@ -9,6 +9,7 @@ status: active
 visibility: public
 repo: "niklas-heer/spokn-tts"
 started: 2025-12-04
+homepage: "https://spokn.nheer.io/"
 stack: ["Swift", "AppKit", "AVFoundation", "Core ML", "Sparkle"]
 install: "brew install --cask niklas-heer/tap/spokn"
 cover: "./spokn/cover.webp"
@@ -26,6 +27,8 @@ highlights:
 Some texts are easier to take in when you hear them, and easier to follow when you can see where the voice is. Spokn is my small Mac app for that.
 
 Select text in any app, press ⌘⇧S, and a floating panel appears beside your work and reads it. The current sentence glows softly and the spoken word gets a stronger highlight, like karaoke without the singing. Space pauses, the arrow keys jump between sentences, and clicking a word continues from there. The speed slider goes from half to double, and the highlights stay in step after a change.
+
+[Listen to Alba read a short passage](https://spokn.nheer.io/#demo). Click a word to hear it again, or change the speed as you listen. The recording comes from Spokn on a Mac.
 
 It keeps the formatting of what you copied. Markdown, HTML and RTF arrive as headings, lists, emphasis and tables before Spokn splits them into words for speech, and your clipboard is restored afterwards. It detects the language of the passage and picks a matching voice. Besides Apple's voices it can use open source Pocket TTS voices, which download once and then run on the Mac through Core ML. Nothing is sent anywhere.
 

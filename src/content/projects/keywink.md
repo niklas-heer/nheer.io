@@ -9,6 +9,7 @@ status: active
 visibility: public
 repo: "niklas-heer/Keywink"
 started: 2026-09-19
+homepage: "https://keywink.nheer.io/"
 stack: ["Swift", "SwiftUI", "AppKit", "Sparkle"]
 install: "brew install --cask niklas-heer/tap/keywink"
 cover: "./keywink/cover.webp"
@@ -26,6 +27,8 @@ highlights:
 I don't remember keyboard shortcuts with three modifiers in them. I do remember that `o` then `m` opens Messages.
 
 Keywink is a small macOS menu bar app built on that idea. You press one global shortcut, then type a short sequence of letters, and it opens an app, a URL or a folder, runs a command, types a snippet into the app you came from, or presses a key combination there. Groups can nest as deep as you like. While you type, a compact guide in the middle of the screen lists the keys available at that level, so there is no shortcut table to learn first. Backspace takes you up a level, Escape closes it.
+
+[Try the Key Guide](https://keywink.nheer.io/#demo). Press `O` then `T` to open a terminal on the sample desktop. Switch to [Omarchy](/projects/omarchy-keywink/) and try the same keys.
 
 It started as a fork of [Leader Key](https://github.com/mikker/LeaderKey) by Mikkel Malmberg, which I liked a lot. Its issues and pull requests had been open without an answer for months, so I made an independent fork with its own identity, kept the history and the MIT license, and worked through a good part of that backlog: a repeat-last-action shortcut, toggling an app that is already in front, image icons, tests that never touch your real configuration, and text and shortcut actions. It can run next to Leader Key and imports its configuration.
 

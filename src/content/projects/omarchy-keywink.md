@@ -10,6 +10,7 @@ status: active
 visibility: public
 repo: "niklas-heer/omarchy-keywink"
 started: 2026-12-05
+homepage: "https://keywink.nheer.io/"
 stack: ["QML", "JavaScript", "Quickshell", "Hyprland"]
 install: "omarchy plugin add https://github.com/niklas-heer/omarchy-keywink --enable"
 cover: "./omarchy-keywink/cover.png"
@@ -23,6 +24,8 @@ highlights:
 When I added an Omarchy Linux desktop next to my Mac, the first habit my fingers missed was [Keywink](/projects/keywink/). I already knew that Hyper+S then `c` takes a region screenshot and Hyper+G opens my app group, and I did not want to memorize a second set of multi-modifier Hyprland chords.
 
 Keywink for Omarchy brings that same key-sequence launcher to Hyprland as a native plugin for the Omarchy shell (`omarchy-shell`). Press one shortcut to open the centered Key Guide, or bind a Hyprland shortcut directly to a group like Capture or Windows. Each row shows its single key, icon, label and optional shortcut hint, and groups can nest up to 12 levels deep. Backspace walks back up a level, Escape closes the guide, and one repeat shortcut reruns your last action without opening the overlay.
+
+[Try both desktops](https://keywink.nheer.io/#demo) with the same set of shortcuts. Press `O` then `T` to open a terminal, or tap the keys in the guide.
 
 It reads `~/.config/keywink/config.json` in the same format as the macOS app, so the structure stays familiar across machines. Actions launch desktop entries through `uwsm-app`, run built-in `omarchy` commands without invoking a shell, open folders or URLs with `xdg-open`, copy text snippets with `wl-copy`, or run explicit shell commands. Saving the file reloads the guide automatically; if a JSON edit breaks, Keywink flags the error on the bar icon and keeps the last working configuration active.
 

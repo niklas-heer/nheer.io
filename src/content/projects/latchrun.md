@@ -10,6 +10,7 @@ status: active
 visibility: public
 repo: "niklas-heer/latchrun"
 started: 2026-09-19
+homepage: "https://latchrun.nheer.io/"
 stack: ["Rust", "SQLite", "1Password CLI"]
 install: "brew install niklas-heer/tap/latchrun"
 cover: "./latchrun/cover.webp"
@@ -25,6 +26,8 @@ highlights:
 ---
 
 When a coding agent runs a deploy script, the script needs a token. With a password manager that means a prompt for every command, or a long-lived secret lying around in an environment variable. I didn't want either.
+
+[Try a session with a fictional token](https://latchrun.nheer.io/#demo). Run the approved command, change one argument and check the dashboard to see which request went through. The browser simulates both requests.
 
 Latchrun sits in between. A profile, a small JSON file, names the credentials a piece of work needs and the exact commands allowed to receive them: the absolute executable and every argument, with no prefix matching and no shell guessing. You start a session from that profile, Latchrun resolves the credentials once from 1Password, `pass` or a private file, and caches them in memory for as long as you allow. For overnight runs, `--unattended` resolves every credential up front while you are still at the keyboard and holds the session open for up to 24 hours. Each `latchrun run` then gets a minimal environment with only what the profile declares. Anything that isn't on the list is refused.
 
