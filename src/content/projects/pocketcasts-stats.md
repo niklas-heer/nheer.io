@@ -8,6 +8,7 @@ category: tools
 status: paused
 visibility: public
 repo: "niklas-heer/pocketcasts-stats"
+homepage: "https://pocketcasts-stats.nheer.io/"
 started: 2018-08-17
 stack: ["Python", "pyairtable", "uv", "GitHub Actions"]
 cover: "./pocketcasts-stats/cover.webp"
@@ -17,6 +18,8 @@ highlights:
   - "Runs on a GitHub Actions schedule"
   - "Stores deltas, so you see listening per day"
 ---
+
+[Explore a fictional listening diary](https://pocketcasts-stats.nheer.io/#demo). Pick a day, change the playback speed and compare two readings to see where the daily totals come from. You can try it without a Pocket Casts or Airtable account.
 
 Pocket Casts tells you how much time you have spent listening in total, and how much it saved you by skipping silence, intros and playing faster. In 2018 I wanted to know how much I listened on a given day, or last Tuesday, so I wrote a script.
 

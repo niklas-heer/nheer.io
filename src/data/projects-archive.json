@@ -1,11 +1,5 @@
 [
   {
-    "repo": "niklas-heer/project-name-generator",
-    "name": "project-name-generator",
-    "year": 2025,
-    "note": "A Bun CLI that asks a model for project names and checks registries and domains."
-  },
-  {
     "repo": "niklas-heer/php7-compatibility-checker",
     "name": "PHP 7 compatibility checker",
     "year": 2018,
@@ -17,13 +11,6 @@
     "year": 2018,
     "note": "An Arch Linux Docker image with AUR support through yay.",
     "url": "https://hub.docker.com/r/niklasheer/arch-yay/"
-  },
-  {
-    "repo": "niklas-heer/the-lost-son",
-    "name": "The Lost Son",
-    "year": 2018,
-    "note": "A browser game made by a team of five at Global Game Jam 2018 in Ansbach.",
-    "url": "https://son-game.nheer.io"
   },
   {
     "repo": "niklas-heer/dotbot-eopkg",
