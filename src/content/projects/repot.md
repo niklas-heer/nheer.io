@@ -9,6 +9,7 @@ category: tools
 status: active
 visibility: public
 repo: "niklas-heer/repot"
+homepage: "https://repot.nheer.io/"
 started: 2026-09-26
 stack: ["Rust", "Ratatui", "Git", "KDL"]
 install: "brew install niklas-heer/tap/repot"

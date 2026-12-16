@@ -3,7 +3,7 @@ title: "Hafenkrone"
 tagline: "A peaceful island city builder I made for my dad's iPad."
 summary: >-
   Turn a trading post into a harbour town. Lay roads, keep the weavers supplied
-  with wool and throw a festival. Play in German on an iPad or in a desktop browser.
+  with wool and throw a festival. Play in German or English on an iPad or in a desktop browser.
 category: games
 status: active
 visibility: public
@@ -25,7 +25,7 @@ gallery:
 posts:
   - "/posts/2026/12/2026-12-15_hafenkrone/"
 highlights:
-  - "Play in German on iPad and desktop"
+  - "Play in German or English on iPad and desktop"
   - "Follow a cart from the farm to the weaver"
   - "Play offline and sync saves with a passkey"
 ---

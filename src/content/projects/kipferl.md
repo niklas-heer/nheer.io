@@ -9,7 +9,7 @@ category: tools
 status: active
 visibility: public
 repo: "niklas-heer/kipferl"
-homepage: "https://kipferl.dev"
+homepage: "https://www.kipferl.dev/"
 docs: "https://kipferl.dev/docs"
 started: 2025-12-16
 stack: ["Rust", "PocketPy", "Python"]
