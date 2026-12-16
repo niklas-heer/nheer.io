@@ -176,6 +176,50 @@
       "latestTag": null,
       "weekly": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 18, 11, 14]
     },
+    "niklas-heer/awesome-presentation": {
+      "syncedAt": "2026-12-16T17:37:47.301Z",
+      "head": "89795f5cb6",
+      "commits": 47,
+      "firstCommit": "2016-06-09T11:50:36.000Z",
+      "lastCommit": "2016-09-27T12:52:36.000Z",
+      "contributors": 1,
+      "linesOfCode": 14201,
+      "files": 73,
+      "languages": [
+        {
+          "name": "CSS",
+          "code": 6674,
+          "files": 27
+        },
+        {
+          "name": "JavaScript",
+          "code": 4210,
+          "files": 20
+        },
+        {
+          "name": "Sass",
+          "code": 1597,
+          "files": 15
+        },
+        {
+          "name": "HTML",
+          "code": 1386,
+          "files": 8
+        },
+        {
+          "name": "Stylus",
+          "code": 322,
+          "files": 2
+        },
+        {
+          "name": "CoffeeScript",
+          "code": 12,
+          "files": 1
+        }
+      ],
+      "latestTag": null,
+      "weekly": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    },
     "niklas-heer/dotfiles": {
       "syncedAt": "2026-12-15T23:05:16.503Z",
       "head": "29fa027e6d",
@@ -493,6 +537,25 @@
         "date": "2026-12-06T04:03:55.000Z"
       },
       "weekly": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 11, 29, 0, 1, 0, 0, 0, 0, 4, 0, 0, 12, 0, 0]
+    },
+    "niklas-heer/learning-r": {
+      "syncedAt": "2026-12-16T17:37:46.963Z",
+      "head": "718a6044ca",
+      "commits": 15,
+      "firstCommit": "2018-03-05T15:23:47.000Z",
+      "lastCommit": "2018-03-07T08:26:17.000Z",
+      "contributors": 1,
+      "linesOfCode": 6,
+      "files": 1,
+      "languages": [
+        {
+          "name": "R",
+          "code": 6,
+          "files": 1
+        }
+      ],
+      "latestTag": null,
+      "weekly": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
     },
     "niklas-heer/lithra": {
       "syncedAt": "2026-12-15T23:05:18.940Z",
@@ -944,6 +1007,43 @@
         "date": "2026-12-06T04:05:01.000Z"
       },
       "weekly": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 12, 102, 0, 0, 0, 0, 54, 0, 0, 12, 13, 0, 0]
+    },
+    "niklas-heer/simpleShot": {
+      "syncedAt": "2026-12-16T17:37:47.127Z",
+      "head": "fe19558396",
+      "commits": 40,
+      "firstCommit": "2015-01-23T18:24:53.000Z",
+      "lastCommit": "2015-05-15T13:08:25.000Z",
+      "contributors": 1,
+      "linesOfCode": 8282,
+      "files": 63,
+      "languages": [
+        {
+          "name": "Go",
+          "code": 8063,
+          "files": 59
+        },
+        {
+          "name": "C",
+          "code": 189,
+          "files": 2
+        },
+        {
+          "name": "Shell",
+          "code": 22,
+          "files": 1
+        },
+        {
+          "name": "Makefile",
+          "code": 8,
+          "files": 1
+        }
+      ],
+      "latestTag": {
+        "name": "0.2.0",
+        "date": "2015-01-24T15:42:12.000Z"
+      },
+      "weekly": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
     },
     "niklas-heer/slateyard": {
       "syncedAt": "2026-12-15T23:05:22.929Z",

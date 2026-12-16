@@ -32,20 +32,6 @@
     "url": "https://pin.nheer.io"
   },
   {
-    "repo": "niklas-heer/awesome-presentation",
-    "name": "Awesome Presentation",
-    "year": 2016,
-    "note": "A reveal.js setup for showing talks in a Material Design style.",
-    "url": "https://talks.nheer.io"
-  },
-  {
-    "repo": "niklas-heer/simpleShot",
-    "name": "simpleShot",
-    "year": 2015,
-    "note": "A small Go tool that takes a screenshot and uploads it.",
-    "url": "https://niklas-heer.github.io/simpleShot/"
-  },
-  {
     "repo": "niklas-heer/Forge-AdvancedWhitelist",
     "name": "AdvancedWhitelist",
     "year": 2013,
