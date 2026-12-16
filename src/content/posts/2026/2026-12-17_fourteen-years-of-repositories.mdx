@@ -1,0 +1,99 @@
+---
+title: "Fourteen years on GitHub, and forty-six repositories archived in one night"
+description: "I joined GitHub in July 2012. After an AI-powered burst left me with more than forty active repositories, I built a private dashboard to sort them and looked at what fourteen years of history actually show."
+date: "2026-12-17T00:30:00+01:00"
+icon: ":card_file_box:"
+tags: ["github", "ai", "open-source", "workflow", "rust"]
+draft: false
+lang: "en"
+inky:
+  - section: "intro"
+    comment: "New achievement! Repository Time Capsule. You pushed awesome-password-change 37 minutes after creating it, then left it untouched for fourteen years. Reward: one perfectly preserved PHP cobweb."
+  - section: "fourteen-years-in-four-stretches"
+    comment: "Patch 99.0.34: Exclude 34 forks, count 99 originals, and turn 32 repositories from 2026 into a historical era. Temporal whiplash is now a reporting feature."
+  - section: "what-ai-actually-changed"
+    comment: "Incident #2026-032: AI-assisted development produced 32 repositories, 6,655 contributions, and 17 Rust projects. Severity: manageable proliferation. The syntax bottleneck has been replaced by deciding what to finish."
+  - section: "forty-active-repositories-need-a-system"
+    comment: "Surface, your private Cloudflare dashboard now swipes 97 repositories toward active, fine, stale, or archive, then retires 46 after one 2015 screenshot request receives its final bureaucratic no."
+  - section: "where-fourteen-years-sit-on-github"
+    comment: "New achievement! Star Concentration. One 2018 benchmark supplies most of 915 stars while 41 projects remain active. Reward: a quieter workbench containing forty-one fresh ways to make trouble."
+---
+
+import ArticleMetrics from '../../../components/ArticleMetrics.astro';
+import GithubTimeline from '../../../components/GithubTimeline.astro';
+import GithubLanguageShift from '../../../components/GithubLanguageShift.astro';
+import GithubStanding from '../../../components/GithubStanding.astro';
+
+I joined GitHub on July 2, 2012. My first repository landed six weeks later: a small PHP script called `awesome-password-change`. I pushed the last commit thirty-seven minutes after creating it, then left it untouched for fourteen years.
+
+Tonight I swiped through every repository I own and archived forty-six of them in one sitting. AI-assisted development changed how much I ship in a year, and forty-plus active repositories stopped fitting in my head.
+
+## Fourteen years in four stretches
+
+Excluding thirty-four forks, my account holds ninety-nine original repositories. Switch between all ninety-nine and the fifty-nine public ones to see how the middle gap looks from the outside:
+
+<GithubTimeline id="github-timeline" />
+
+- **2012 to 2014 (6 repos):** Small PHP, Python, Java, CoffeeScript, and JavaScript utilities, including a Minecraft plugin and a Google Tasks extension. All six are archived now.
+- **2015 to 2019 (45 repos):** Arch Linux scripts, Dotbot plugins, talk slides, a 2018 game jam entry, and two survivors: `dotfiles` (ten years old and still active) and [speed-comparison](https://github.com/niklas-heer/speed-comparison), a multi-language pi benchmark with 754 stars.
+- **2020 to 2024 (5 repos):** Five quiet years off GitHub, with zero new repositories in 2022 and zero new public ones from 2021 through 2024.
+- **2025 to 2026 (43 repos):** Eleven in late 2025 and thirty-two in 2026. Almost half of my fourteen-year account was created in fifteen months.
+
+## What AI actually changed
+
+Comparing my earlier years with this year feels like night and day: thirty-two repositories in twelve months and 6,655 contributions over the past year.
+
+Volume isn't the real shift, though. Before, an evening project had to stay small enough to fit in my head between sessions, so most ideas stopped at a shell script. With coding agents typing, the job moved to choosing what to build, reading the design, and verifying the result. That made projects realistic that I wouldn't have started alone:
+
+- [Yearwood](https://github.com/niklas-heer/yearwood), a replayable embedded database in Rust, and [Zeile](https://github.com/niklas-heer/zeile), a native editor with live plugins.
+- [Lithra](https://github.com/niklas-heer/lithra), which packs a bootable Linux image and its recipe into one binary.
+- [Sideporch](https://github.com/niklas-heer/sideporch) (self-hosted team chat) and [Kindred](https://github.com/niklas-heer/kindred) (self-hosted family tree).
+- [Hafenkrone](https://hafenkrone.heer.family/), a 3D city builder for my dad ([A city builder for my dad, in 1.12 billion tokens](/posts/2026/12/2026-12-15_hafenkrone/)).
+- Daily tools like [tdx](https://github.com/niklas-heer/tdx), [Kipferl](https://github.com/niklas-heer/kipferl), [vrdx](https://github.com/niklas-heer/vrdx), [Quirl](https://github.com/niklas-heer/quirl), [Focal](https://github.com/niklas-heer/focal), plus [Morrow](https://github.com/morrow-lang/morrow), a scripting language in its own organization outside these personal counts.
+
+The primary languages moved just as sharply:
+
+<GithubLanguageShift id="language-shift" />
+
+Between 2012 and 2019, Shell, config, Python, web markup, JavaScript, and PHP covered almost everything. In 2025 and 2026, Rust went from zero to seventeen repositories (fifteen in 2026). I wrote up why in [Rust's compiler can yell at the agent now](/posts/2026/09/2026-09-20_the-compiler-can-yell-at-somebody-else/): strict compiler checks stop being an interruption and turn into a free reviewer.
+
+## Forty active repositories need a system
+
+Shipping at that pace creates a maintenance problem. With five repositories you remember failing checks and open pull requests; with forty-plus, you don't.
+
+My private cross-project workspace ([The repository between my repositories](/posts/2026/09/2026-09-19_the-repository-between-my-repositories/)) helped once I knew what to ask, but I still needed a steady overview. So I built a private dashboard on Cloudflare that syncs read-only GitHub state every hour and stores my private maintenance policies and tasks separately.
+
+To classify ninety-seven unarchived originals quickly, I added a card-swipe triage tab with keyboard shortcuts: right for active, up for fine as it is, left for stale, down for archive. One sitting sorted all ninety-seven:
+
+<ArticleMetrics
+  id="triage-outcome"
+  label="One night of triage"
+  title="Ninety-seven unarchived original repositories, sorted into four buckets."
+  caption="Decisions recorded in my private portfolio dashboard on 17 December 2026 across all 97 non-archived original repositories owned by niklas-heer (2 older originals were already archived on GitHub, and 34 forks stay muted separately). All 46 archive candidates were then archived on GitHub with gh repo archive."
+  metrics={[
+    { label: 'Active (Maintained)', value: 41, detail: 'Ongoing development and automatic attention checks.' },
+    { label: 'Fine as it is (Stable)', value: 2, detail: 'Complete and healthy; quiet without commit deadlines.' },
+    { label: 'Stale (Dormant)', value: 8, detail: '3 public and 5 private; muted while I decide what stays.' },
+    { label: 'Archived on GitHub', value: 46, change: { text: '24 public, 22 private', tone: 'neutral' }, detail: 'Zero open tasks; 1 open issue closed first.' }
+  ]}
+/>
+
+Forty-five of the forty-six archive candidates had no open issues, pull requests, or tasks. The one exception was [simpleShot](https://github.com/niklas-heer/simpleShot), a 2015 Linux screenshot tool with an eleven-year-old feature request. I left a closing note pointing to the FTP folder workaround, closed the issue as not planned, and archived all forty-six with `gh repo archive`. Seven of those public repos still have live demos on my [project catalogue](https://nheer.io/), which keep working untouched.
+
+## Where fourteen years sit on GitHub
+
+Looking at fourteen years of history made me wonder how the account actually compares across GitHub today.
+
+Raw percentiles are flattering and misleading. Octoverse 2026 counts over 225 million developers, and GitHub's search index holds roughly 172.6 million users and 367.7 million public repos. Most are dormant: only 20.2 million users have a single follower, 2.25 million have ten or more, and 3 million public repos have reached ten stars.
+
+Switch between active peers and all of GitHub to see how much that denominator changes the story:
+
+<GithubStanding id="github-standing" />
+
+Against active peers, the numbers are much clearer. Account ID `#1,914,063` is genuinely early, and my repository count and shipping pace sit near the top of active users. Having `speed-comparison` (754 stars, top 3% of ten-star-plus repos) and `tdx` (72 stars) land years apart shows the work travels beyond my own machine.
+
+At the same time, 111 followers puts me in the top 6% of developers with ten or more followers, and one 2018 benchmark still supplies most of my 915 total stars.
+
+With AI, building software is no longer the scarce part. Deciding which of those forty-one active projects deserve real focus, and sharing them well enough to be found, is.
+
+My first PHP script from August 2012 is finally archived. The workbench is quieter now, even if forty-one active projects is still plenty of trouble for one person.

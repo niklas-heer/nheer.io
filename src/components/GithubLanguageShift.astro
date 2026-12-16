@@ -1,0 +1,95 @@
+---
+import ArticleFigure from './ArticleFigure.astro';
+
+interface Props {
+  id: string;
+}
+const { id } = Astro.props;
+
+// Primary languages of original repositories owned by niklas-heer, grouped by creation era.
+// Queried via GitHub GraphQL API on 17 December 2026.
+const early = [
+  { label: 'Shell & config', count: 13, note: '6 Shell, 7 config / no primary language' },
+  { label: 'Python', count: 9, note: 'speed-comparison, dotbot plugins, scripts' },
+  { label: 'CSS & HTML', count: 9, note: '5 CSS, 4 HTML' },
+  { label: 'JavaScript', count: 6, note: 'pocketcasts-stats, the-lost-son, extensions' },
+  { label: 'PHP', count: 4, note: 'early web utilities' },
+];
+
+const recent = [
+  { label: 'Rust', count: 17, note: '15 in 2026 alone (zeile, yearwood, focal, quirl, lithra...)' },
+  { label: 'TypeScript', count: 9, note: 'hafenkrone, kindred, shoalow, web apps' },
+  { label: 'JavaScript', count: 5, note: 'package sites, catalogue tooling' },
+  { label: 'Python', count: 4, note: 'automation and experiments' },
+  { label: 'Go & Swift', count: 4, note: '3 Go (tdx, sceno), 1 Swift (spokn-tts)' },
+];
+
+const max = 17;
+---
+
+<ArticleFigure
+  id={id}
+  label="Primary languages / two eras"
+  title="From shell scripts and glue code to compiled binaries."
+  caption="Primary repository language as detected by GitHub for original repositories owned by niklas-heer (51 created in 2012–2019, 43 created in 2025–2026; the 5 repositories from 2020–2024 are omitted). Both columns share the same zero-based scale up to 17 repositories."
+>
+  <div class="gls-grid">
+    <div class="gls-col">
+      <h4>2012–2019 <span class="gls-sub">51 original repos</span></h4>
+      <dl class="gls-list">
+        {early.map((item) => (
+          <div class="gls-row">
+            <dt>
+              <span>{item.label}</span>
+              <span class="gls-num">{item.count}</span>
+            </dt>
+            <dd>
+              <span class="gls-track" aria-hidden="true">
+                <span class="gls-fill early" style={`width: ${((item.count / max) * 100).toFixed(1)}%`}></span>
+              </span>
+              <span class="gls-note">{item.note}</span>
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+
+    <div class="gls-col">
+      <h4>2025–2026 <span class="gls-sub">43 original repos</span></h4>
+      <dl class="gls-list">
+        {recent.map((item) => (
+          <div class="gls-row">
+            <dt>
+              <span>{item.label}</span>
+              <span class="gls-num">{item.count}</span>
+            </dt>
+            <dd>
+              <span class="gls-track" aria-hidden="true">
+                <span class="gls-fill recent" style={`width: ${((item.count / max) * 100).toFixed(1)}%`}></span>
+              </span>
+              <span class="gls-note">{item.note}</span>
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </div>
+</ArticleFigure>
+
+<style>
+  .gls-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; }
+  .gls-col h4 { display: flex; align-items: baseline; justify-content: space-between; gap: .5rem; margin: 0 0 .85rem; padding-bottom: .45rem; border-bottom: 1px solid #47394f; color: #f0eafa; font-size: .92rem; font-weight: 650; }
+  .gls-sub { font: .72rem/1 ui-monospace, monospace; color: #a79ec0; font-weight: 400; }
+  .gls-list { display: flex; flex-direction: column; gap: .8rem; margin: 0; }
+  .gls-row dt { display: flex; justify-content: space-between; align-items: baseline; gap: .5rem; font-size: .82rem; font-weight: 600; color: #f0eafa; }
+  .gls-num { font: 600 .8rem/1 ui-monospace, monospace; color: #d0c0df; }
+  .gls-row dd { display: flex; flex-direction: column; gap: .25rem; margin: .25rem 0 0; }
+  .gls-track { display: block; height: 8px; border-radius: 999px; background: #2b223b; overflow: hidden; }
+  .gls-fill { display: block; height: 100%; border-radius: 999px; }
+  .gls-fill.early { background: #c6adff; }
+  .gls-fill.recent { background: #8ae0c6; }
+  .gls-note { font-size: .74rem; line-height: 1.45; color: #c4b8d3; }
+  @media (max-width: 640px) {
+    .gls-grid { grid-template-columns: 1fr; }
+  }
+</style>

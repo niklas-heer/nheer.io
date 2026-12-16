@@ -1,0 +1,200 @@
+---
+import ArticleFigure from './ArticleFigure.astro';
+
+interface Props {
+  id: string;
+}
+const { id } = Astro.props;
+
+// Exact counts of original repositories owned by niklas-heer (excluding 34 forks),
+// queried via GitHub GraphQL API on 17 December 2026 after archiving 46 repos.
+const years = [
+  { y: '2012', allAct: 0, allArch: 3, pubAct: 0, pubArch: 3 },
+  { y: '2013', allAct: 0, allArch: 2, pubAct: 0, pubArch: 2 },
+  { y: '2014', allAct: 0, allArch: 1, pubAct: 0, pubArch: 1 },
+  { y: '2015', allAct: 3, allArch: 6, pubAct: 0, pubArch: 5 },
+  { y: '2016', allAct: 3, allArch: 8, pubAct: 3, pubArch: 5 },
+  { y: '2017', allAct: 0, allArch: 8, pubAct: 0, pubArch: 4 },
+  { y: '2018', allAct: 2, allArch: 8, pubAct: 2, pubArch: 5 },
+  { y: '2019', allAct: 3, allArch: 4, pubAct: 2, pubArch: 0 },
+  { y: '2020', allAct: 1, allArch: 0, pubAct: 1, pubArch: 0 },
+  { y: '2021', allAct: 0, allArch: 1, pubAct: 0, pubArch: 0 },
+  { y: '2022', allAct: 0, allArch: 0, pubAct: 0, pubArch: 0 },
+  { y: '2023', allAct: 0, allArch: 1, pubAct: 0, pubArch: 0 },
+  { y: '2024', allAct: 1, allArch: 1, pubAct: 0, pubArch: 0 },
+  { y: '2025', allAct: 9, allArch: 2, pubAct: 6, pubArch: 0 },
+  { y: '2026', allAct: 29, allArch: 3, pubAct: 20, pubArch: 0 },
+];
+
+const maxAll = 32;
+const summary = years
+  .map((d) => `${d.y}: ${d.allAct + d.allArch} original (${d.allAct} active, ${d.allArch} archived; ${d.pubAct + d.pubArch} public)`)
+  .join('. ');
+---
+
+<ArticleFigure
+  id={id}
+  label="GitHub history / 2012–2026"
+  title="Ninety-nine original repositories, split across four stretches."
+  caption="Original repositories owned by niklas-heer (excluding 34 forks), counted from the GitHub GraphQL API on 17 December 2026 after archiving 46 repositories. Two older originals were already archived before that pass. Switch to Public only to see the 59 repositories visible on my GitHub profile, including the four-year public gap from 2021 to 2024."
+>
+  <p class="sr-only">{summary}</p>
+  <github-timeline class="gt" data-mode="all">
+    <div class="gt-top">
+      <div class="gt-controls" role="group" aria-label="Repository visibility filter">
+        <button type="button" class="gt-btn" data-set="all" aria-pressed="true">All originals (99)</button>
+        <button type="button" class="gt-btn" data-set="pub" aria-pressed="false">Public only (59)</button>
+      </div>
+      <div class="gt-legend" aria-hidden="true">
+        <span><i class="swatch act"></i>Active (<strong data-count="act">51</strong>)</span>
+        <span><i class="swatch arch"></i>Archived (<strong data-count="arch">48</strong>)</span>
+      </div>
+    </div>
+    <p class="sr-only" aria-live="polite" data-status>Showing all 99 original repositories: 51 active, 48 archived.</p>
+
+    <div class="gt-scroll">
+      <ol class="gt-bars" aria-hidden="true">
+        {years.map((d) => {
+          const allTotal = d.allAct + d.allArch;
+          const pubTotal = d.pubAct + d.pubArch;
+          const actPct = (d.allAct / maxAll) * 100;
+          const archPct = (d.allArch / maxAll) * 100;
+          return (
+            <li
+              class="gt-col"
+              data-all-act={d.allAct}
+              data-all-arch={d.allArch}
+              data-pub-act={d.pubAct}
+              data-pub-arch={d.pubArch}
+            >
+              <span class="gt-total" data-total>{allTotal > 0 ? allTotal : ''}</span>
+              <span class="gt-stack">
+                <span class="gt-seg act" data-bar="act" style={`height: ${actPct.toFixed(2)}%`}></span>
+                <span class="gt-seg arch" data-bar="arch" style={`height: ${archPct.toFixed(2)}%`}></span>
+              </span>
+              <span class="gt-year">{d.y === '2012' || d.y === '2016' || d.y === '2020' || d.y === '2024' || d.y === '2026' ? d.y : "'" + d.y.slice(2)}</span>
+              <span class="sr-only">{d.y}: {allTotal} total, {pubTotal} public</span>
+            </li>
+          );
+        })}
+      </ol>
+    </div>
+
+    <div class="gt-eras">
+      <div class="gt-era e1">
+        <span class="gt-era-years">2012–2014</span>
+        <strong>First utilities</strong>
+        <span>6 repos, all archived now</span>
+      </div>
+      <div class="gt-era e2">
+        <span class="gt-era-years">2015–2019</span>
+        <strong>Linux, talks, web</strong>
+        <span>45 repos; dotfiles &amp; speed-comparison</span>
+      </div>
+      <div class="gt-era e3">
+        <span class="gt-era-years">2020–2024</span>
+        <strong>Quiet stretch</strong>
+        <span>5 repos in 5 years; 0 public in 2021–2024</span>
+      </div>
+      <div class="gt-era e4">
+        <span class="gt-era-years">2025–2026</span>
+        <strong>AI &amp; systems burst</strong>
+        <span>43 repos; 32 created in 2026 alone</span>
+      </div>
+    </div>
+  </github-timeline>
+</ArticleFigure>
+
+<script>
+  class GithubTimeline extends HTMLElement {
+    connectedCallback() {
+      const buttons = [...this.querySelectorAll<HTMLButtonElement>('.gt-btn')];
+      const cols = [...this.querySelectorAll<HTMLLIElement>('.gt-col')];
+      const actCount = this.querySelector<HTMLElement>('[data-count="act"]');
+      const archCount = this.querySelector<HTMLElement>('[data-count="arch"]');
+      const status = this.querySelector<HTMLElement>('[data-status]');
+
+      const apply = (mode: 'all' | 'pub') => {
+        const maxVal = mode === 'all' ? 32 : 20;
+        let sumAct = 0;
+        let sumArch = 0;
+        for (const col of cols) {
+          const act = Number(col.dataset[mode === 'all' ? 'allAct' : 'pubAct'] ?? 0);
+          const arch = Number(col.dataset[mode === 'all' ? 'allArch' : 'pubArch'] ?? 0);
+          sumAct += act;
+          sumArch += arch;
+          const total = act + arch;
+          const label = col.querySelector<HTMLElement>('[data-total]');
+          const actBar = col.querySelector<HTMLElement>('[data-bar="act"]');
+          const archBar = col.querySelector<HTMLElement>('[data-bar="arch"]');
+          if (label) label.textContent = total > 0 ? String(total) : '';
+          if (actBar) actBar.style.height = `${((act / maxVal) * 100).toFixed(2)}%`;
+          if (archBar) archBar.style.height = `${((arch / maxVal) * 100).toFixed(2)}%`;
+        }
+        if (actCount) actCount.textContent = String(sumAct);
+        if (archCount) archCount.textContent = String(sumArch);
+        if (status) {
+          status.textContent =
+            mode === 'all'
+              ? `Showing all ${sumAct + sumArch} original repositories: ${sumAct} active, ${sumArch} archived.`
+              : `Showing ${sumAct + sumArch} public original repositories: ${sumAct} active, ${sumArch} archived.`;
+        }
+        for (const btn of buttons) {
+          btn.setAttribute('aria-pressed', String(btn.dataset.set === mode));
+        }
+      };
+
+      for (const btn of buttons) {
+        btn.addEventListener('click', () => {
+          apply(btn.dataset.set === 'pub' ? 'pub' : 'all');
+        });
+      }
+    }
+  }
+  if (!customElements.get('github-timeline')) {
+    customElements.define('github-timeline', GithubTimeline);
+  }
+</script>
+
+<style>
+  .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+  .gt { display: block; min-width: 0; max-width: 100%; }
+  .gt-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; margin-bottom: 1rem; }
+  .gt-controls { display: inline-flex; border: 1px solid #58486e; border-radius: 8px; overflow: hidden; background: #14111d; }
+  .gt-btn { padding: .4rem .75rem; border: 0; background: transparent; color: #c4b8d3; font: 600 .75rem/1.3 system-ui, sans-serif; cursor: pointer; }
+  .gt-btn + .gt-btn { border-left: 1px solid #58486e; }
+  .gt-btn[aria-pressed="true"] { background: #33274a; color: #f0eafa; }
+  .gt-btn:focus-visible { outline: 2px solid #8ae0c6; outline-offset: -2px; }
+  .gt-legend { display: flex; flex-wrap: wrap; gap: 1rem; font: .76rem/1.3 system-ui, sans-serif; color: #d0c0df; }
+  .gt-legend span { display: inline-flex; align-items: center; gap: .4rem; }
+  .swatch { display: inline-block; width: 10px; height: 10px; border-radius: 2px; }
+  .swatch.act { background: #8ae0c6; }
+  .swatch.arch { background: #6b5d82; }
+  .gt-scroll { overflow-x: auto; max-width: 100%; min-width: 0; -webkit-overflow-scrolling: touch; }
+  .gt-bars { display: grid; grid-template-columns: repeat(15, minmax(0, 1fr)); gap: .3rem; align-items: end; margin: 0; padding: .25rem 0 0; list-style: none; }
+  .gt-col { display: flex; flex-direction: column; align-items: center; gap: .3rem; min-width: 0; }
+  .gt-total { min-height: 1rem; font: 600 .68rem/1 ui-monospace, monospace; color: #f0eafa; }
+  .gt-stack { display: flex; flex-direction: column; justify-content: flex-end; width: 100%; max-width: 28px; height: 165px; border-bottom: 1px solid #47394f; gap: 1px; }
+  .gt-seg { width: 100%; border-radius: 3px 3px 1px 1px; transition: height .22s ease; }
+  .gt-seg.act { background: #8ae0c6; }
+  .gt-seg.arch { background: #6b5d82; }
+  .gt-year { font: .65rem/1 ui-monospace, monospace; color: #c4b8d3; white-space: nowrap; }
+  .gt-eras { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .75rem; margin-top: 1.15rem; }
+  .gt-era { display: flex; flex-direction: column; gap: .15rem; padding-top: .55rem; border-top: 2px solid #47394f; font-size: .76rem; color: #c4b8d3; }
+  .gt-era strong { color: #f0eafa; font-size: .82rem; font-weight: 600; }
+  .gt-era-years { font: .68rem/1.2 ui-monospace, monospace; color: #a79ec0; }
+  .gt-era.e2 { border-top-color: #c6adff; }
+  .gt-era.e4 { border-top-color: #8ae0c6; }
+  @media (max-width: 640px) {
+    .gt-bars { gap: 2px; }
+    .gt-total { font-size: .58rem; }
+    .gt-year { font-size: .52rem; }
+    .gt-col:nth-child(even) .gt-year { visibility: hidden; }
+    .gt-col:last-child .gt-year { visibility: visible; }
+    .gt-eras { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .gt-stack { height: 135px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .gt-seg { transition: none; }
+  }
+</style>
