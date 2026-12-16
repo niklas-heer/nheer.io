@@ -6,7 +6,7 @@ summary: >-
   digit-by-digit modulo-10 arithmetic. Try encrypting, decrypting and previewing
   a printable wallet card in the browser.
 category: tools
-status: archived
+status: maintained
 visibility: public
 repo: "niklas-heer/pin-generator"
 homepage: "https://pin.nheer.io/"
