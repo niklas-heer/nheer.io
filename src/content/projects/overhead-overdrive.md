@@ -8,9 +8,9 @@ category: games
 status: paused
 visibility: public
 repo: "niklas-heer/overhead-overdrive"
-homepage: "https://overhead-overdrive.vercel.app"
+homepage: "https://overhead-overdrive.niklas-heer.workers.dev"
 started: 2026-09-04
-stack: ["TypeScript", "Three.js", "Vite", "Upstash Redis"]
+stack: ["TypeScript", "Three.js", "Vite", "Cloudflare Workers", "SQLite"]
 cover: "./overhead-overdrive/cover.webp"
 coverAlt: "A race in the school atrium: four overhead projectors with stick-figure riders bunched together on a curving track, with the lap timer, standings and minimap"
 gallery:
@@ -34,6 +34,6 @@ Overhead Overdrive is the result. You pick a classroom projector, a handling set
 
 The driving is arcade with some physics behind it. The simulation runs at a fixed 120 Hz, with drag, limited grip and a flexing mast. Hold Space while steering to charge a caster drift, release it for a speed kick, or overdrive the lamp until it overheats. Supply boxes hand out laser pointers, shields and capacitor boosts, and the riders occasionally comment. Mostly on walls.
 
-Over the following week it grew past a single race: personal bests per course, an online club with weekly school records and replayable ghosts, private rooms for up to four friends, and touch and tilt steering on iPhone and iPad. Online play runs on a small free database tier with a monthly request budget, so it is meant for friends and family. Offline racing needs no backend at all.
+Over the following week it grew past a single race: personal bests per course, an online club with weekly school records and replayable ghosts, private rooms for up to four friends, and touch and tilt steering on iPhone and iPad. The online club runs on Cloudflare. I capped it at four rooms and 30,000 uncached requests a month for friends and family. Offline racing needs no backend at all.
 
-It's playable at the link above. I haven't worked on it since the middle of September.
+I moved the game to Cloudflare in December 2026. If you played on Vercel, you can still [see your offline best times there](https://overhead-overdrive.vercel.app/?legacy=1) in the same browser.

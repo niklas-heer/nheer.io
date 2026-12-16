@@ -8,9 +8,9 @@ category: games
 status: active
 visibility: public
 repo: "niklas-heer/shoalow"
-homepage: "https://shoalow.fly.dev"
+homepage: "https://shoalow.niklas-heer.workers.dev"
 started: 2026-09-29
-stack: ["TypeScript", "Bun", "Svelte", "SQLite", "Fly.io"]
+stack: ["TypeScript", "Bun", "Svelte", "SQLite", "Cloudflare Workers"]
 cover: "./shoalow/cover.webp"
 coverAlt: "A game of Shoalow in progress: four bots' card grids across the top, the draw and discard piles, your own sea-creature cards and the scores"
 gallery:
@@ -31,4 +31,4 @@ You open the site, type a name, create a table and send the link. Easy and norma
 
 Fairness was the part I spent the most care on. The server keeps each deck secret and sends every player only what they are allowed to see, so there is nothing to peek at in the browser. Shuffles use ChaCha20 seeded from the system's secure random source. Simulations play thousands of games and throw malformed messages at whole tables to check every rule after every step.
 
-It runs on one small Fly.io machine that sleeps when nobody plays, and saves every move to SQLite. I built it over four days around the turn of September and October. It has no ads and stores nothing personal.
+Cloudflare hosts the game. A Durable Object keeps the tables in sync and saves every move to SQLite. I built it over four days around the turn of September and October. It has no ads and stores nothing personal.
