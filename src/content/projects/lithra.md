@@ -8,6 +8,7 @@ category: tools
 status: experimental
 visibility: public
 repo: "niklas-heer/lithra"
+homepage: "https://lithra.nheer.io/"
 started: 2026-09-24
 docs: "https://github.com/niklas-heer/lithra/blob/main/docs/systems.md"
 stack: ["Rust", "Morrow", "Linux", "QEMU"]
@@ -18,6 +19,8 @@ highlights:
   - "Boot a Linux system from a single executable"
   - "Rebuild offline and compare every byte"
 ---
+
+[Step through the rebuild](https://lithra.nheer.io/#demo) and compare the bytes of two miniature Ember images from Lithra’s tests. The browser uses those samples so you can follow the build without running QEMU.
 
 Run `lithra pack -o ember` on x86-64 Linux. The file you get contains a Linux system, a C compiler and the tools to build another machine.
 

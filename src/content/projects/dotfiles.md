@@ -9,6 +9,7 @@ category: infrastructure
 status: active
 visibility: public
 repo: "niklas-heer/dotfiles"
+homepage: "https://dotfiles.nheer.io/"
 started: 2025-01-13
 stack: ["chezmoi", "Zsh", "Homebrew", "Ghostty", "vrdx"]
 cover: "./dotfiles/cover.webp"
@@ -27,6 +28,8 @@ highlights:
   - "Zsh with zdeck, Ghostty and declarative packages"
   - "A decision log for every larger change"
 ---
+
+[Switch between my two desktops](https://dotfiles.nheer.io/#demo). Open the terminal or package list to see a snippet of the configuration and the decision behind it.
 
 The repository has existed since 2016, but the history only goes back to January 2025, when I threw the old setup away. I had noticed that it took me minutes to find my own `repo` shell function, and that I hadn't used most of my scripts in years. So I started again, small, with chezmoi.
 

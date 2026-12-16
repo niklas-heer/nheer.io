@@ -9,6 +9,7 @@ category: infrastructure
 status: active
 visibility: public
 repo: "niklas-heer/arch-repo"
+homepage: "https://packages.nheer.io/"
 started: 2026-12-05
 stack: ["Arch Linux", "PKGBUILD", "GPG", "GitHub Actions"]
 cover: "./arch-repo/cover.png"
@@ -18,6 +19,8 @@ highlights:
   - "Ed25519 GPG signatures required on packages and DB"
   - "Hourly GitHub Actions checks for upstream releases"
 ---
+
+[Find a package](https://packages.nheer.io/#demo) to check its version and copy the install command for Arch or Omarchy. The explorer also covers my [Homebrew tap](https://github.com/niklas-heer/homebrew-tap).
 
 On macOS, my command-line tools live in a Homebrew tap so a single command installs and upgrades them. When I started using Arch Linux and Omarchy daily, compiling the same tools from source on every release got old fast. I wanted the same low-friction updates through `pacman` and `omarchy update`.
 
