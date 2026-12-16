@@ -9,6 +9,7 @@ category: tools
 status: experimental
 visibility: public
 repo: "niklas-heer/yearwood"
+homepage: "https://yearwood.nheer.io/"
 docs: "https://github.com/niklas-heer/yearwood/blob/main/docs/relational.md"
 started: 2026-12-14
 stack: ["Rust", "redb", "Morrow"]
@@ -25,6 +26,8 @@ A concert has three seats left and a limit of two tickets per person. The bookin
 
 Fixing the rule is easy. Who else would have got a ticket? If all you kept was a table of successful sales, the other buyers have disappeared.
 
-Yearwood records the requests it declined, too. Run `yearwood demo show.yw 915` in an empty directory to try the example. The demo branches from version 1 and replays the next five requests with a corrected [Morrow](/projects/morrow/) rule. Compare versions 6 and 12 with `yearwood inspect`. Three decisions change. You can still read the original sales.
+Yearwood records the requests it declined, too. [Replay the sale in your browser](https://yearwood.nheer.io/#demo) and switch between the two booking rules.
+
+Run `yearwood demo show.yw 915` in an empty directory to try the example. The demo branches from version 1 and replays the next five requests with a corrected [Morrow](/projects/morrow/) rule. Compare versions 6 and 12 with `yearwood inspect`. Three decisions change. You can still read the original sales.
 
 Both storage formats are experimental. Use disposable data only.
