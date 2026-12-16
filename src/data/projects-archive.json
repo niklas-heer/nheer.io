@@ -1,11 +1,5 @@
 [
   {
-    "repo": "niklas-heer/php7-compatibility-checker",
-    "name": "PHP 7 compatibility checker",
-    "year": 2018,
-    "note": "Checks whether a PHP project is ready for PHP 7, inside Docker."
-  },
-  {
     "repo": "niklas-heer/arch-yay",
     "name": "arch-yay",
     "year": 2018,
@@ -23,13 +17,6 @@
     "name": "dotbot-yaourt",
     "year": 2016,
     "note": "A dotbot plugin that installs Arch and AUR packages with yaourt."
-  },
-  {
-    "repo": "niklas-heer/pin-generator",
-    "name": "PIN Generator",
-    "year": 2016,
-    "note": "A page that hides PINs behind one secret PIN, digit by digit, so they can go on paper.",
-    "url": "https://pin.nheer.io"
   },
   {
     "repo": "niklas-heer/Forge-AdvancedWhitelist",

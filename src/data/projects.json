@@ -1,14 +1,14 @@
 {
   "repos": {
     "morrow-lang/morrow": {
-      "syncedAt": "2026-12-15T23:05:19.079Z",
-      "head": "a49bc905a2",
-      "commits": 229,
+      "syncedAt": "2026-12-16T23:07:12.169Z",
+      "head": "532fcbca5d",
+      "commits": 230,
       "firstCommit": "2026-12-06T22:58:13.000Z",
-      "lastCommit": "2026-12-14T11:42:58.000Z",
+      "lastCommit": "2026-12-16T02:04:29.000Z",
       "contributors": 1,
-      "linesOfCode": 230100,
-      "files": 488,
+      "linesOfCode": 230318,
+      "files": 492,
       "languages": [
         {
           "name": "Rust",
@@ -17,8 +17,8 @@
         },
         {
           "name": "JavaScript",
-          "code": 14137,
-          "files": 50
+          "code": 14351,
+          "files": 54
         },
         {
           "name": "CSS",
@@ -27,7 +27,7 @@
         },
         {
           "name": "HTML",
-          "code": 5631,
+          "code": 5635,
           "files": 7
         },
         {
@@ -145,18 +145,23 @@
         "name": "v1.4.1",
         "date": "2026-12-14T12:03:30.000Z"
       },
-      "weekly": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 189, 33]
+      "weekly": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 189, 34]
     },
     "niklas-heer/arch-repo": {
-      "syncedAt": "2026-12-15T23:05:16.338Z",
-      "head": "bedc9d99fe",
-      "commits": 43,
+      "syncedAt": "2026-12-16T23:07:08.139Z",
+      "head": "43c0406994",
+      "commits": 47,
       "firstCommit": "2026-12-05T14:36:03.000Z",
-      "lastCommit": "2026-12-14T19:44:27.000Z",
+      "lastCommit": "2026-12-16T14:22:18.000Z",
       "contributors": 1,
-      "linesOfCode": 823,
-      "files": 17,
+      "linesOfCode": 1787,
+      "files": 29,
       "languages": [
+        {
+          "name": "JavaScript",
+          "code": 766,
+          "files": 9
+        },
         {
           "name": "Pacman's makepkg",
           "code": 404,
@@ -171,30 +176,40 @@
           "name": "Shell",
           "code": 144,
           "files": 3
+        },
+        {
+          "name": "CSS",
+          "code": 112,
+          "files": 1
+        },
+        {
+          "name": "HTML",
+          "code": 86,
+          "files": 2
         }
       ],
       "latestTag": null,
-      "weekly": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 18, 11, 14]
+      "weekly": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 18, 11, 18]
     },
     "niklas-heer/awesome-presentation": {
-      "syncedAt": "2026-12-16T17:37:47.301Z",
-      "head": "89795f5cb6",
-      "commits": 47,
+      "syncedAt": "2026-12-16T23:07:17.552Z",
+      "head": "9a5e90608d",
+      "commits": 48,
       "firstCommit": "2016-06-09T11:50:36.000Z",
-      "lastCommit": "2016-09-27T12:52:36.000Z",
+      "lastCommit": "2026-12-16T17:42:08.000Z",
       "contributors": 1,
-      "linesOfCode": 14201,
-      "files": 73,
+      "linesOfCode": 15073,
+      "files": 84,
       "languages": [
         {
           "name": "CSS",
-          "code": 6674,
-          "files": 27
+          "code": 6841,
+          "files": 28
         },
         {
           "name": "JavaScript",
-          "code": 4210,
-          "files": 20
+          "code": 4838,
+          "files": 28
         },
         {
           "name": "Sass",
@@ -203,8 +218,8 @@
         },
         {
           "name": "HTML",
-          "code": 1386,
-          "files": 8
+          "code": 1463,
+          "files": 10
         },
         {
           "name": "Stylus",
@@ -218,14 +233,14 @@
         }
       ],
       "latestTag": null,
-      "weekly": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+      "weekly": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1]
     },
     "niklas-heer/dotfiles": {
-      "syncedAt": "2026-12-15T23:05:16.503Z",
-      "head": "29fa027e6d",
-      "commits": 336,
+      "syncedAt": "2026-12-16T23:07:08.291Z",
+      "head": "cc9ef0b475",
+      "commits": 340,
       "firstCommit": "2025-01-13T18:14:35.000Z",
-      "lastCommit": "2026-12-10T12:44:25.000Z",
+      "lastCommit": "2026-12-16T14:19:37.000Z",
       "contributors": 1,
       "linesOfCode": 8841,
       "files": 81,
@@ -262,17 +277,17 @@
         }
       ],
       "latestTag": null,
-      "weekly": [0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 11, 8, 2, 22, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 15, 0, 0, 1, 0, 35, 12, 5, 2, 0, 0, 3, 3, 21, 21, 4, 29, 1, 0]
+      "weekly": [0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 11, 8, 2, 22, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 15, 0, 0, 1, 0, 35, 12, 5, 2, 0, 0, 3, 3, 21, 21, 4, 29, 1, 4]
     },
     "niklas-heer/focal": {
-      "syncedAt": "2026-12-15T23:05:16.823Z",
-      "head": "861bdea0f0",
-      "commits": 213,
+      "syncedAt": "2026-12-16T23:07:08.867Z",
+      "head": "558c65e5c7",
+      "commits": 216,
       "firstCommit": "2026-03-25T16:37:10.000Z",
-      "lastCommit": "2026-12-07T01:30:09.000Z",
+      "lastCommit": "2026-12-16T02:29:32.000Z",
       "contributors": 1,
-      "linesOfCode": 39301,
-      "files": 100,
+      "linesOfCode": 41636,
+      "files": 109,
       "languages": [
         {
           "name": "Rust",
@@ -280,14 +295,24 @@
           "files": 87
         },
         {
+          "name": "JavaScript",
+          "code": 1130,
+          "files": 9
+        },
+        {
+          "name": "CSS",
+          "code": 989,
+          "files": 1
+        },
+        {
+          "name": "HTML",
+          "code": 289,
+          "files": 2
+        },
+        {
           "name": "Shell",
           "code": 232,
           "files": 7
-        },
-        {
-          "name": "JavaScript",
-          "code": 92,
-          "files": 4
         },
         {
           "name": "Swift",
@@ -298,43 +323,92 @@
           "name": "Ruby",
           "code": 24,
           "files": 1
+        },
+        {
+          "name": "Python",
+          "code": 19,
+          "files": 1
         }
       ],
       "latestTag": {
         "name": "v0.7.0",
         "date": "2026-12-07T01:33:47.000Z"
       },
-      "weekly": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 9, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 167, 0, 0, 0, 0, 0, 7, 21, 6, 0, 3, 0]
+      "weekly": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 9, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 167, 0, 0, 0, 0, 0, 7, 21, 6, 0, 3, 3]
     },
-    "niklas-heer/hafenkrone": {
-      "syncedAt": "2026-12-15T23:05:17.081Z",
-      "head": "d33db80c3a",
-      "commits": 108,
-      "firstCommit": "2026-12-14T20:09:49.000Z",
-      "lastCommit": "2026-12-15T23:00:16.000Z",
+    "niklas-heer/Google-Tasks-Evolved": {
+      "syncedAt": "2026-12-16T23:07:09.140Z",
+      "head": "9a0a258883",
+      "commits": 4,
+      "firstCommit": "2014-04-06T18:48:26.000Z",
+      "lastCommit": "2026-12-16T23:05:49.000Z",
       "contributors": 1,
-      "linesOfCode": 111951,
-      "files": 397,
+      "linesOfCode": 10607,
+      "files": 36,
       "languages": [
         {
-          "name": "TypeScript",
-          "code": 93029,
-          "files": 323
-        },
-        {
           "name": "CSS",
-          "code": 12087,
-          "files": 26
+          "code": 6746,
+          "files": 5
         },
         {
           "name": "JavaScript",
-          "code": 4859,
-          "files": 33
+          "code": 2953,
+          "files": 16
+        },
+        {
+          "name": "HTML",
+          "code": 394,
+          "files": 6
+        },
+        {
+          "name": "CoffeeScript",
+          "code": 355,
+          "files": 6
+        },
+        {
+          "name": "Sass",
+          "code": 112,
+          "files": 2
+        },
+        {
+          "name": "Python",
+          "code": 47,
+          "files": 1
+        }
+      ],
+      "latestTag": null,
+      "weekly": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1]
+    },
+    "niklas-heer/hafenkrone": {
+      "syncedAt": "2026-12-16T23:07:09.276Z",
+      "head": "f5964cb4f7",
+      "commits": 136,
+      "firstCommit": "2026-12-14T20:09:49.000Z",
+      "lastCommit": "2026-12-16T10:46:02.000Z",
+      "contributors": 1,
+      "linesOfCode": 124611,
+      "files": 536,
+      "languages": [
+        {
+          "name": "TypeScript",
+          "code": 103249,
+          "files": 438
+        },
+        {
+          "name": "CSS",
+          "code": 12523,
+          "files": 30
+        },
+        {
+          "name": "JavaScript",
+          "code": 6655,
+          "files": 52
         },
         {
           "name": "Rust",
-          "code": 1221,
-          "files": 6
+          "code": 1409,
+          "files": 7
         },
         {
           "name": "Python",
@@ -348,7 +422,7 @@
         },
         {
           "name": "WebGPU Shader Language",
-          "code": 79,
+          "code": 99,
           "files": 1
         },
         {
@@ -357,18 +431,21 @@
           "files": 1
         }
       ],
-      "latestTag": null,
-      "weekly": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 108]
+      "latestTag": {
+        "name": "v1.0.0",
+        "date": "2026-12-16T03:11:36.000Z"
+      },
+      "weekly": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 136]
     },
     "niklas-heer/Keywink": {
-      "syncedAt": "2026-12-15T23:05:17.417Z",
-      "head": "85bdb9fc31",
-      "commits": 200,
+      "syncedAt": "2026-12-16T23:07:10.146Z",
+      "head": "167047c7d4",
+      "commits": 201,
       "firstCommit": "2024-04-19T20:55:18.000Z",
-      "lastCommit": "2026-11-09T23:05:06.000Z",
+      "lastCommit": "2026-12-16T12:52:53.000Z",
       "contributors": 15,
-      "linesOfCode": 8945,
-      "files": 59,
+      "linesOfCode": 9915,
+      "files": 70,
       "languages": [
         {
           "name": "Swift",
@@ -376,26 +453,41 @@
           "files": 55
         },
         {
+          "name": "JavaScript",
+          "code": 617,
+          "files": 8
+        },
+        {
           "name": "Shell",
           "code": 225,
           "files": 4
+        },
+        {
+          "name": "CSS",
+          "code": 214,
+          "files": 1
+        },
+        {
+          "name": "HTML",
+          "code": 139,
+          "files": 2
         }
       ],
       "latestTag": {
         "name": "v0.2.1",
         "date": "2026-09-23T09:01:28.000Z"
       },
-      "weekly": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 24, 16, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0]
+      "weekly": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 24, 16, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]
     },
     "niklas-heer/kindred": {
-      "syncedAt": "2026-12-15T23:05:17.577Z",
-      "head": "f49e1cef40",
-      "commits": 910,
+      "syncedAt": "2026-12-16T23:07:10.319Z",
+      "head": "4760a9fa49",
+      "commits": 911,
       "firstCommit": "2026-09-19T15:24:59.000Z",
-      "lastCommit": "2026-12-13T17:15:49.000Z",
+      "lastCommit": "2026-12-16T02:52:51.000Z",
       "contributors": 1,
-      "linesOfCode": 280895,
-      "files": 2057,
+      "linesOfCode": 284501,
+      "files": 2066,
       "languages": [
         {
           "name": "TypeScript",
@@ -404,8 +496,8 @@
         },
         {
           "name": "CSS",
-          "code": 10100,
-          "files": 75
+          "code": 11359,
+          "files": 76
         },
         {
           "name": "SQL",
@@ -413,13 +505,18 @@
           "files": 99
         },
         {
-          "name": "Dockerfile",
-          "code": 39,
-          "files": 1
+          "name": "JavaScript",
+          "code": 1900,
+          "files": 7
         },
         {
-          "name": "JavaScript",
-          "code": 28,
+          "name": "HTML",
+          "code": 475,
+          "files": 2
+        },
+        {
+          "name": "Dockerfile",
+          "code": 39,
           "files": 1
         }
       ],
@@ -427,17 +524,17 @@
         "name": "v2.8.0",
         "date": "2026-12-13T17:15:49.000Z"
       },
-      "weekly": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 9, 1, 0, 1, 0, 0, 39, 132, 693, 25, 0, 0, 10, 0]
+      "weekly": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 9, 1, 0, 1, 0, 0, 39, 132, 693, 25, 0, 0, 10, 1]
     },
     "niklas-heer/kipferl": {
-      "syncedAt": "2026-12-15T23:05:18.289Z",
-      "head": "654301bccd",
-      "commits": 272,
+      "syncedAt": "2026-12-16T23:07:11.037Z",
+      "head": "ce208b6acf",
+      "commits": 276,
       "firstCommit": "2025-12-16T03:46:16.000Z",
-      "lastCommit": "2026-12-06T07:15:13.000Z",
+      "lastCommit": "2026-12-16T10:54:27.000Z",
       "contributors": 3,
-      "linesOfCode": 106497,
-      "files": 435,
+      "linesOfCode": 107587,
+      "files": 444,
       "languages": [
         {
           "name": "Python",
@@ -451,18 +548,23 @@
         },
         {
           "name": "TypeScript",
-          "code": 4281,
-          "files": 33
+          "code": 4664,
+          "files": 38
         },
         {
           "name": "CSS",
-          "code": 1167,
-          "files": 2
+          "code": 1466,
+          "files": 3
         },
         {
           "name": "Shell",
           "code": 474,
           "files": 7
+        },
+        {
+          "name": "JavaScript",
+          "code": 428,
+          "files": 5
         },
         {
           "name": "Nix",
@@ -475,36 +577,46 @@
           "files": 4
         },
         {
-          "name": "JavaScript",
-          "code": 20,
-          "files": 2
-        },
-        {
           "name": "HEX",
           "code": 3,
           "files": 3
         }
       ],
       "latestTag": {
-        "name": "v0.9.3",
-        "date": "2026-12-06T07:15:21.000Z"
+        "name": "v0.9.4",
+        "date": "2026-12-16T03:24:27.000Z"
       },
-      "weekly": [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 60, 0, 0, 0, 32, 0, 0, 1, 0, 0, 0, 0, 0, 0, 15, 0, 0, 11, 0, 0]
+      "weekly": [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 60, 0, 0, 0, 32, 0, 0, 1, 0, 0, 0, 0, 0, 0, 15, 0, 0, 11, 0, 4]
     },
     "niklas-heer/latchrun": {
-      "syncedAt": "2026-12-15T23:05:18.814Z",
-      "head": "68c5c7a48c",
-      "commits": 57,
+      "syncedAt": "2026-12-16T23:07:11.756Z",
+      "head": "bde947dab9",
+      "commits": 63,
       "firstCommit": "2026-09-19T15:05:05.000Z",
-      "lastCommit": "2026-12-06T04:03:50.000Z",
+      "lastCommit": "2026-12-16T12:52:36.000Z",
       "contributors": 1,
-      "linesOfCode": 12250,
-      "files": 36,
+      "linesOfCode": 13126,
+      "files": 47,
       "languages": [
         {
           "name": "Rust",
           "code": 11941,
           "files": 29
+        },
+        {
+          "name": "JavaScript",
+          "code": 536,
+          "files": 8
+        },
+        {
+          "name": "CSS",
+          "code": 216,
+          "files": 1
+        },
+        {
+          "name": "HTML",
+          "code": 171,
+          "files": 3
         },
         {
           "name": "Shell",
@@ -517,13 +629,8 @@
           "files": 1
         },
         {
-          "name": "HTML",
-          "code": 48,
-          "files": 1
-        },
-        {
           "name": "Nix",
-          "code": 44,
+          "code": 45,
           "files": 2
         },
         {
@@ -536,18 +643,33 @@
         "name": "v0.4.1",
         "date": "2026-12-06T04:03:55.000Z"
       },
-      "weekly": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 11, 29, 0, 1, 0, 0, 0, 0, 4, 0, 0, 12, 0, 0]
+      "weekly": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 11, 29, 0, 1, 0, 0, 0, 0, 4, 0, 0, 12, 0, 6]
     },
     "niklas-heer/learning-r": {
-      "syncedAt": "2026-12-16T17:37:46.963Z",
-      "head": "718a6044ca",
-      "commits": 15,
+      "syncedAt": "2026-12-16T23:07:11.894Z",
+      "head": "2cba59e126",
+      "commits": 16,
       "firstCommit": "2018-03-05T15:23:47.000Z",
-      "lastCommit": "2018-03-07T08:26:17.000Z",
+      "lastCommit": "2026-12-16T17:39:06.000Z",
       "contributors": 1,
-      "linesOfCode": 6,
-      "files": 1,
+      "linesOfCode": 933,
+      "files": 13,
       "languages": [
+        {
+          "name": "JavaScript",
+          "code": 572,
+          "files": 9
+        },
+        {
+          "name": "CSS",
+          "code": 232,
+          "files": 1
+        },
+        {
+          "name": "HTML",
+          "code": 123,
+          "files": 2
+        },
         {
           "name": "R",
           "code": 6,
@@ -555,27 +677,42 @@
         }
       ],
       "latestTag": null,
-      "weekly": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+      "weekly": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1]
     },
     "niklas-heer/lithra": {
-      "syncedAt": "2026-12-15T23:05:18.940Z",
-      "head": "444dc1b083",
-      "commits": 18,
+      "syncedAt": "2026-12-16T23:07:12.031Z",
+      "head": "0a86cf01b5",
+      "commits": 27,
       "firstCommit": "2026-09-23T23:58:41.000Z",
-      "lastCommit": "2026-12-15T01:39:06.000Z",
+      "lastCommit": "2026-12-16T14:19:43.000Z",
       "contributors": 1,
-      "linesOfCode": 7590,
-      "files": 43,
+      "linesOfCode": 9886,
+      "files": 81,
       "languages": [
         {
           "name": "Rust",
-          "code": 6919,
+          "code": 7265,
           "files": 34
         },
         {
           "name": "Shell",
-          "code": 519,
-          "files": 6
+          "code": 1571,
+          "files": 32
+        },
+        {
+          "name": "JavaScript",
+          "code": 548,
+          "files": 8
+        },
+        {
+          "name": "CSS",
+          "code": 200,
+          "files": 1
+        },
+        {
+          "name": "HTML",
+          "code": 137,
+          "files": 2
         },
         {
           "name": "C",
@@ -586,29 +723,34 @@
           "name": "Nix",
           "code": 23,
           "files": 1
+        },
+        {
+          "name": "Python",
+          "code": 13,
+          "files": 1
         }
       ],
       "latestTag": null,
-      "weekly": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 14]
+      "weekly": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 23]
     },
     "niklas-heer/nheer.io": {
-      "syncedAt": "2026-12-15T23:05:19.526Z",
-      "head": "a8b1f5c1ee",
-      "commits": 290,
+      "syncedAt": "2026-12-16T23:07:12.715Z",
+      "head": "3b1cee0183",
+      "commits": 307,
       "firstCommit": "2019-08-10T22:47:02.000Z",
-      "lastCommit": "2026-12-15T22:56:42.000Z",
+      "lastCommit": "2026-12-16T17:41:45.000Z",
       "contributors": 1,
-      "linesOfCode": 19971,
+      "linesOfCode": 19973,
       "files": 142,
       "languages": [
         {
           "name": "Astro",
-          "code": 12273,
+          "code": 12274,
           "files": 70
         },
         {
           "name": "TypeScript",
-          "code": 5838,
+          "code": 5839,
           "files": 50
         },
         {
@@ -638,14 +780,14 @@
         }
       ],
       "latestTag": null,
-      "weekly": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 5, 47, 2, 2, 1, 0, 0, 1, 0, 14, 2, 2, 9, 3, 3]
+      "weekly": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 5, 47, 2, 2, 1, 0, 0, 1, 0, 14, 2, 2, 9, 3, 20]
     },
     "niklas-heer/omarchy-keywink": {
-      "syncedAt": "2026-12-15T23:05:20.249Z",
-      "head": "186d13703a",
-      "commits": 4,
+      "syncedAt": "2026-12-16T23:07:13.662Z",
+      "head": "cdecd3e252",
+      "commits": 5,
       "firstCommit": "2026-12-05T19:13:31.000Z",
-      "lastCommit": "2026-12-06T01:41:55.000Z",
+      "lastCommit": "2026-12-16T12:52:53.000Z",
       "contributors": 1,
       "linesOfCode": 3058,
       "files": 6,
@@ -667,22 +809,22 @@
         }
       ],
       "latestTag": null,
-      "weekly": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 0, 0]
+      "weekly": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 0, 1]
     },
     "niklas-heer/overhead-overdrive": {
-      "syncedAt": "2026-12-15T23:05:20.352Z",
-      "head": "289124cd2c",
-      "commits": 12,
+      "syncedAt": "2026-12-16T23:07:13.757Z",
+      "head": "f2c2a208ef",
+      "commits": 16,
       "firstCommit": "2026-09-04T19:53:40.000Z",
-      "lastCommit": "2026-11-10T09:40:07.000Z",
+      "lastCommit": "2026-12-16T02:21:50.000Z",
       "contributors": 1,
-      "linesOfCode": 15047,
-      "files": 55,
+      "linesOfCode": 15796,
+      "files": 65,
       "languages": [
         {
           "name": "TypeScript",
-          "code": 10646,
-          "files": 38
+          "code": 11222,
+          "files": 45
         },
         {
           "name": "CSS",
@@ -691,31 +833,124 @@
         },
         {
           "name": "JavaScript",
-          "code": 1589,
-          "files": 15
+          "code": 1758,
+          "files": 17
         },
         {
           "name": "HTML",
-          "code": 21,
+          "code": 25,
+          "files": 2
+        }
+      ],
+      "latestTag": null,
+      "weekly": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 8, 3, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 4]
+    },
+    "niklas-heer/php7-compatibility-checker": {
+      "syncedAt": "2026-12-16T23:07:13.990Z",
+      "head": "28f22ddf7e",
+      "commits": 3,
+      "firstCommit": "2018-08-07T14:31:18.000Z",
+      "lastCommit": "2026-12-16T23:05:46.000Z",
+      "contributors": 1,
+      "linesOfCode": 1791,
+      "files": 16,
+      "languages": [
+        {
+          "name": "JavaScript",
+          "code": 1208,
+          "files": 9
+        },
+        {
+          "name": "CSS",
+          "code": 351,
+          "files": 1
+        },
+        {
+          "name": "HTML",
+          "code": 157,
+          "files": 2
+        },
+        {
+          "name": "Dockerfile",
+          "code": 33,
+          "files": 1
+        },
+        {
+          "name": "Makefile",
+          "code": 26,
+          "files": 1
+        },
+        {
+          "name": "Shell",
+          "code": 16,
+          "files": 2
+        }
+      ],
+      "latestTag": null,
+      "weekly": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1]
+    },
+    "niklas-heer/pin-generator": {
+      "syncedAt": "2026-12-16T23:07:14.091Z",
+      "head": "c8549c53ca",
+      "commits": 12,
+      "firstCommit": "2016-06-11T20:43:15.000Z",
+      "lastCommit": "2026-12-16T23:05:43.000Z",
+      "contributors": 1,
+      "linesOfCode": 1752,
+      "files": 16,
+      "languages": [
+        {
+          "name": "JavaScript",
+          "code": 940,
+          "files": 10
+        },
+        {
+          "name": "CSS",
+          "code": 512,
+          "files": 2
+        },
+        {
+          "name": "HTML",
+          "code": 277,
+          "files": 3
+        },
+        {
+          "name": "CoffeeScript",
+          "code": 23,
           "files": 1
         }
       ],
       "latestTag": null,
-      "weekly": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 8, 3, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0]
+      "weekly": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1]
     },
     "niklas-heer/pocketcasts-stats": {
-      "syncedAt": "2026-12-15T23:05:20.565Z",
-      "head": "edc8c6cd11",
-      "commits": 242,
+      "syncedAt": "2026-12-16T23:07:14.220Z",
+      "head": "00e075ca81",
+      "commits": 243,
       "firstCommit": "2018-08-17T14:32:46.000Z",
-      "lastCommit": "2026-11-10T09:40:10.000Z",
+      "lastCommit": "2026-12-16T16:07:08.000Z",
       "contributors": 2,
-      "linesOfCode": 179,
-      "files": 4,
+      "linesOfCode": 1040,
+      "files": 16,
       "languages": [
+        {
+          "name": "JavaScript",
+          "code": 566,
+          "files": 9
+        },
+        {
+          "name": "CSS",
+          "code": 173,
+          "files": 1
+        },
         {
           "name": "Python",
           "code": 146,
+          "files": 2
+        },
+        {
+          "name": "HTML",
+          "code": 122,
           "files": 2
         },
         {
@@ -730,22 +965,37 @@
         }
       ],
       "latestTag": null,
-      "weekly": [0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 9, 0, 0, 0, 0, 0]
+      "weekly": [0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 9, 0, 0, 0, 0, 1]
     },
     "niklas-heer/project-name-generator": {
-      "syncedAt": "2026-12-16T16:04:44.396Z",
-      "head": "53fa7f7b5b",
-      "commits": 20,
+      "syncedAt": "2026-12-16T23:07:14.462Z",
+      "head": "1ef6ff9b15",
+      "commits": 21,
       "firstCommit": "2025-12-30T01:22:59.000Z",
-      "lastCommit": "2025-12-30T06:29:09.000Z",
+      "lastCommit": "2026-12-16T16:07:08.000Z",
       "contributors": 1,
-      "linesOfCode": 3345,
-      "files": 24,
+      "linesOfCode": 4229,
+      "files": 35,
       "languages": [
         {
           "name": "TypeScript",
           "code": 3301,
           "files": 23
+        },
+        {
+          "name": "JavaScript",
+          "code": 589,
+          "files": 8
+        },
+        {
+          "name": "CSS",
+          "code": 182,
+          "files": 1
+        },
+        {
+          "name": "HTML",
+          "code": 113,
+          "files": 2
         },
         {
           "name": "Just",
@@ -754,17 +1004,17 @@
         }
       ],
       "latestTag": null,
-      "weekly": [0, 20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+      "weekly": [0, 20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1]
     },
     "niklas-heer/quirl": {
-      "syncedAt": "2026-12-15T23:05:20.916Z",
-      "head": "19eb1c75c8",
-      "commits": 480,
+      "syncedAt": "2026-12-16T23:07:14.573Z",
+      "head": "35ebf7b0aa",
+      "commits": 482,
       "firstCommit": "2026-08-15T12:44:31.000Z",
-      "lastCommit": "2026-12-07T12:22:22.000Z",
+      "lastCommit": "2026-12-16T11:32:39.000Z",
       "contributors": 2,
-      "linesOfCode": 173751,
-      "files": 190,
+      "linesOfCode": 174694,
+      "files": 200,
       "languages": [
         {
           "name": "Rust",
@@ -778,13 +1028,13 @@
         },
         {
           "name": "JavaScript",
-          "code": 1451,
-          "files": 9
+          "code": 1860,
+          "files": 13
         },
         {
           "name": "TypeScript",
-          "code": 993,
-          "files": 24
+          "code": 1338,
+          "files": 29
         },
         {
           "name": "Shell",
@@ -793,8 +1043,8 @@
         },
         {
           "name": "CSS",
-          "code": 307,
-          "files": 1
+          "code": 496,
+          "files": 2
         },
         {
           "name": "Lua",
@@ -826,17 +1076,17 @@
         "name": "v0.8.0",
         "date": "2026-12-05T17:59:01.000Z"
       },
-      "weekly": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 88, 213, 8, 37, 0, 3, 1, 45, 1, 0, 0, 0, 33, 36, 0, 0, 14, 1, 0]
+      "weekly": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 88, 213, 8, 37, 0, 3, 1, 45, 1, 0, 0, 0, 33, 36, 0, 0, 14, 1, 2]
     },
     "niklas-heer/repot": {
-      "syncedAt": "2026-12-15T23:05:22.061Z",
-      "head": "b01a62f73c",
-      "commits": 78,
+      "syncedAt": "2026-12-16T23:07:15.551Z",
+      "head": "15b8c92103",
+      "commits": 79,
       "firstCommit": "2026-09-26T12:57:21.000Z",
-      "lastCommit": "2026-12-07T12:53:52.000Z",
+      "lastCommit": "2026-12-16T10:46:19.000Z",
       "contributors": 1,
-      "linesOfCode": 23257,
-      "files": 71,
+      "linesOfCode": 24166,
+      "files": 83,
       "languages": [
         {
           "name": "Rust",
@@ -844,14 +1094,29 @@
           "files": 65
         },
         {
+          "name": "JavaScript",
+          "code": 579,
+          "files": 9
+        },
+        {
           "name": "Shell",
           "code": 229,
           "files": 4
         },
         {
+          "name": "CSS",
+          "code": 199,
+          "files": 1
+        },
+        {
           "name": "Python",
           "code": 147,
           "files": 1
+        },
+        {
+          "name": "HTML",
+          "code": 131,
+          "files": 2
         },
         {
           "name": "Nix",
@@ -863,22 +1128,27 @@
         "name": "v0.4.4",
         "date": "2026-12-07T12:53:56.000Z"
       },
-      "weekly": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 29, 1, 1, 0, 0, 0, 31, 0, 0, 0, 14, 2, 0]
+      "weekly": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 29, 1, 1, 0, 0, 0, 31, 0, 0, 0, 14, 2, 1]
     },
     "niklas-heer/sceno": {
-      "syncedAt": "2026-12-15T23:05:22.217Z",
-      "head": "18c6f6a37c",
-      "commits": 89,
+      "syncedAt": "2026-12-16T23:07:15.717Z",
+      "head": "7707b950be",
+      "commits": 91,
       "firstCommit": "2026-06-04T23:41:02.000Z",
-      "lastCommit": "2026-12-06T05:05:02.000Z",
+      "lastCommit": "2026-12-16T03:52:50.000Z",
       "contributors": 1,
-      "linesOfCode": 23614,
-      "files": 201,
+      "linesOfCode": 25147,
+      "files": 212,
       "languages": [
         {
           "name": "Go",
-          "code": 22110,
-          "files": 187
+          "code": 22374,
+          "files": 188
+        },
+        {
+          "name": "JavaScript",
+          "code": 1573,
+          "files": 10
         },
         {
           "name": "Shell",
@@ -886,50 +1156,45 @@
           "files": 7
         },
         {
-          "name": "JavaScript",
-          "code": 639,
+          "name": "HTML",
+          "code": 266,
           "files": 3
         },
         {
-          "name": "HTML",
-          "code": 73,
-          "files": 1
+          "name": "CSS",
+          "code": 151,
+          "files": 2
         },
         {
           "name": "Nix",
           "code": 47,
           "files": 2
-        },
-        {
-          "name": "CSS",
-          "code": 9,
-          "files": 1
         }
       ],
       "latestTag": {
         "name": "v0.5.2",
         "date": "2026-12-06T05:05:06.000Z"
       },
-      "weekly": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 41, 0, 0, 0, 0, 0, 28, 0, 0, 0, 0, 0, 0, 8, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 10, 0, 0]
+      "weekly": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 41, 0, 0, 0, 0, 0, 28, 0, 0, 0, 0, 0, 0, 8, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 10, 0, 2]
     },
     "niklas-heer/shoalow": {
-      "syncedAt": "2026-12-15T23:05:22.412Z",
-      "head": "f2546f3a47",
-      "commits": 54,
+      "syncedAt": "2026-12-16T23:07:15.913Z",
+      "head": "56087184a9",
+      "commits": 59,
       "firstCommit": "2026-09-29T14:02:16.000Z",
-      "lastCommit": "2026-12-06T02:23:43.000Z",
+      "lastCommit": "2026-12-16T02:25:58.000Z",
       "contributors": 1,
-      "linesOfCode": 7593,
-      "files": 86,
+      "linesOfCode": 9490,
+      "files": 103,
       "languages": [
         {
           "name": "TypeScript",
-          "code": 5853,
-          "files": 53
+          "code": 7736,
+          "files": 69
         },
         {
           "name": "Svelte",
-          "code": 1548,
+          "code": 1547,
           "files": 29
         },
         {
@@ -939,7 +1204,7 @@
         },
         {
           "name": "Dockerfile",
-          "code": 22,
+          "code": 23,
           "files": 1
         },
         {
@@ -949,22 +1214,22 @@
         },
         {
           "name": "JavaScript",
-          "code": 2,
-          "files": 1
+          "code": 16,
+          "files": 2
         }
       ],
       "latestTag": null,
-      "weekly": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 50, 0, 0, 0, 0, 0, 1, 0, 0, 3, 0, 0]
+      "weekly": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 50, 0, 0, 0, 0, 0, 1, 0, 0, 3, 0, 5]
     },
     "niklas-heer/sideporch": {
-      "syncedAt": "2026-12-15T23:05:22.648Z",
-      "head": "14137935da",
-      "commits": 193,
+      "syncedAt": "2026-12-16T23:07:16.062Z",
+      "head": "4b2b3ee165",
+      "commits": 201,
       "firstCommit": "2026-09-27T01:13:07.000Z",
-      "lastCommit": "2026-12-06T04:04:57.000Z",
+      "lastCommit": "2026-12-16T11:23:48.000Z",
       "contributors": 1,
-      "linesOfCode": 69353,
-      "files": 179,
+      "linesOfCode": 69934,
+      "files": 186,
       "languages": [
         {
           "name": "Rust",
@@ -973,18 +1238,18 @@
         },
         {
           "name": "JavaScript",
-          "code": 3775,
-          "files": 7
+          "code": 4264,
+          "files": 13
         },
         {
           "name": "CSS",
-          "code": 757,
+          "code": 814,
           "files": 2
         },
         {
           "name": "HTML",
-          "code": 598,
-          "files": 9
+          "code": 632,
+          "files": 10
         },
         {
           "name": "Shell",
@@ -993,7 +1258,7 @@
         },
         {
           "name": "Nix",
-          "code": 107,
+          "code": 108,
           "files": 1
         },
         {
@@ -1006,17 +1271,17 @@
         "name": "v0.7.3",
         "date": "2026-12-06T04:05:01.000Z"
       },
-      "weekly": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 12, 102, 0, 0, 0, 0, 54, 0, 0, 12, 13, 0, 0]
+      "weekly": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 12, 102, 0, 0, 0, 0, 54, 0, 0, 12, 13, 0, 8]
     },
     "niklas-heer/simpleShot": {
-      "syncedAt": "2026-12-16T17:37:47.127Z",
-      "head": "fe19558396",
-      "commits": 40,
+      "syncedAt": "2026-12-16T23:07:16.329Z",
+      "head": "dcc8c033f1",
+      "commits": 41,
       "firstCommit": "2015-01-23T18:24:53.000Z",
-      "lastCommit": "2015-05-15T13:08:25.000Z",
+      "lastCommit": "2026-12-16T17:39:06.000Z",
       "contributors": 1,
-      "linesOfCode": 8282,
-      "files": 63,
+      "linesOfCode": 9256,
+      "files": 75,
       "languages": [
         {
           "name": "Go",
@@ -1024,8 +1289,23 @@
           "files": 59
         },
         {
+          "name": "JavaScript",
+          "code": 633,
+          "files": 9
+        },
+        {
+          "name": "CSS",
+          "code": 223,
+          "files": 1
+        },
+        {
           "name": "C",
           "code": 189,
+          "files": 2
+        },
+        {
+          "name": "HTML",
+          "code": 118,
           "files": 2
         },
         {
@@ -1043,41 +1323,56 @@
         "name": "0.2.0",
         "date": "2015-01-24T15:42:12.000Z"
       },
-      "weekly": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+      "weekly": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1]
     },
     "niklas-heer/slateyard": {
-      "syncedAt": "2026-12-15T23:05:22.929Z",
-      "head": "e8d461fc5f",
-      "commits": 23,
+      "syncedAt": "2026-12-16T23:07:16.496Z",
+      "head": "ed2c0e1410",
+      "commits": 26,
       "firstCommit": "2026-12-05T16:50:36.000Z",
-      "lastCommit": "2026-12-14T14:14:33.000Z",
+      "lastCommit": "2026-12-16T11:22:18.000Z",
       "contributors": 1,
-      "linesOfCode": 51534,
-      "files": 115,
+      "linesOfCode": 52546,
+      "files": 127,
       "languages": [
         {
           "name": "Rust",
-          "code": 51186,
+          "code": 51193,
           "files": 108
+        },
+        {
+          "name": "JavaScript",
+          "code": 612,
+          "files": 9
         },
         {
           "name": "Lua",
           "code": 348,
           "files": 7
+        },
+        {
+          "name": "CSS",
+          "code": 223,
+          "files": 1
+        },
+        {
+          "name": "HTML",
+          "code": 170,
+          "files": 2
         }
       ],
       "latestTag": null,
-      "weekly": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 22, 0, 1]
+      "weekly": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 22, 0, 4]
     },
     "niklas-heer/speed-comparison": {
-      "syncedAt": "2026-12-15T23:05:23.092Z",
-      "head": "eafa78c489",
-      "commits": 767,
+      "syncedAt": "2026-12-16T23:07:16.656Z",
+      "head": "43b00b5726",
+      "commits": 768,
       "firstCommit": "2018-02-17T15:32:48.000Z",
-      "lastCommit": "2026-11-24T00:13:17.000Z",
+      "lastCommit": "2026-12-16T02:48:19.000Z",
       "contributors": 57,
-      "linesOfCode": 13512,
-      "files": 153,
+      "linesOfCode": 14119,
+      "files": 158,
       "languages": [
         {
           "name": "Python",
@@ -1086,18 +1381,18 @@
         },
         {
           "name": "CSS",
-          "code": 2440,
+          "code": 2448,
           "files": 2
         },
         {
           "name": "Astro",
-          "code": 1627,
+          "code": 1655,
           "files": 19
         },
         {
           "name": "JavaScript",
-          "code": 757,
-          "files": 10
+          "code": 1328,
+          "files": 15
         },
         {
           "name": "Rust",
@@ -1351,17 +1646,17 @@
         }
       ],
       "latestTag": null,
-      "weekly": [2, 0, 0, 0, 0, 0, 1, 42, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 36, 3, 6, 0, 0, 0, 0, 0, 0, 0, 7, 0, 2, 0, 0, 0]
+      "weekly": [2, 0, 0, 0, 0, 0, 1, 42, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 36, 3, 6, 0, 0, 0, 0, 0, 0, 0, 7, 0, 2, 0, 0, 1]
     },
     "niklas-heer/spokn-tts": {
-      "syncedAt": "2026-12-15T23:05:23.665Z",
-      "head": "529cafe6b6",
-      "commits": 17,
+      "syncedAt": "2026-12-16T23:07:17.213Z",
+      "head": "4085a45b91",
+      "commits": 18,
       "firstCommit": "2025-12-04T11:07:25.000Z",
-      "lastCommit": "2026-09-23T08:59:53.000Z",
+      "lastCommit": "2026-12-16T12:54:37.000Z",
       "contributors": 1,
-      "linesOfCode": 2630,
-      "files": 22,
+      "linesOfCode": 3504,
+      "files": 32,
       "languages": [
         {
           "name": "Swift",
@@ -1369,31 +1664,61 @@
           "files": 17
         },
         {
+          "name": "JavaScript",
+          "code": 596,
+          "files": 7
+        },
+        {
+          "name": "CSS",
+          "code": 150,
+          "files": 1
+        },
+        {
           "name": "Shell",
           "code": 149,
           "files": 5
+        },
+        {
+          "name": "HTML",
+          "code": 128,
+          "files": 2
         }
       ],
       "latestTag": {
         "name": "v0.4.0",
         "date": "2026-09-23T09:02:08.000Z"
       },
-      "weekly": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+      "weekly": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1]
     },
     "niklas-heer/takewise": {
-      "syncedAt": "2026-12-15T23:05:23.814Z",
-      "head": "3471ebfc42",
-      "commits": 310,
+      "syncedAt": "2026-12-16T23:07:17.350Z",
+      "head": "37346f8597",
+      "commits": 312,
       "firstCommit": "2026-11-22T21:35:02.000Z",
-      "lastCommit": "2026-11-26T09:52:15.000Z",
+      "lastCommit": "2026-12-16T03:37:06.000Z",
       "contributors": 1,
-      "linesOfCode": 47152,
-      "files": 85,
+      "linesOfCode": 49947,
+      "files": 95,
       "languages": [
         {
           "name": "Rust",
           "code": 46917,
           "files": 80
+        },
+        {
+          "name": "JavaScript",
+          "code": 1298,
+          "files": 7
+        },
+        {
+          "name": "CSS",
+          "code": 1074,
+          "files": 1
+        },
+        {
+          "name": "HTML",
+          "code": 423,
+          "files": 2
         },
         {
           "name": "Shell",
@@ -1415,10 +1740,10 @@
         "name": "v0.3.0",
         "date": "2026-11-26T12:51:08.000Z"
       },
-      "weekly": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 60, 250, 0, 0, 0]
+      "weekly": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 60, 250, 0, 0, 2]
     },
     "niklas-heer/tdx": {
-      "syncedAt": "2026-12-15T23:05:23.997Z",
+      "syncedAt": "2026-12-16T23:07:17.783Z",
       "head": "0218cfa12d",
       "commits": 418,
       "firstCommit": "2025-11-21T15:16:09.000Z",
@@ -1465,38 +1790,43 @@
       "weekly": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 1, 1, 0, 0, 30, 0, 1, 0, 0, 0, 0, 27, 42, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 33, 15, 2, 0]
     },
     "niklas-heer/the-lost-son": {
-      "syncedAt": "2026-12-16T16:04:44.793Z",
-      "head": "a7d4832950",
-      "commits": 151,
+      "syncedAt": "2026-12-16T23:07:18.268Z",
+      "head": "9113b01b64",
+      "commits": 152,
       "firstCommit": "2018-01-27T09:19:08.000Z",
-      "lastCommit": "2018-02-04T15:26:33.000Z",
+      "lastCommit": "2026-12-16T16:09:19.000Z",
       "contributors": 4,
-      "linesOfCode": 1377,
-      "files": 23,
+      "linesOfCode": 2166,
+      "files": 36,
       "languages": [
         {
           "name": "JavaScript",
-          "code": 1359,
-          "files": 22
+          "code": 1838,
+          "files": 29
+        },
+        {
+          "name": "CSS",
+          "code": 185,
+          "files": 3
         },
         {
           "name": "HTML",
-          "code": 18,
-          "files": 1
+          "code": 143,
+          "files": 4
         }
       ],
       "latestTag": {
         "name": "v1.0",
         "date": "2018-01-28T22:06:13.000Z"
       },
-      "weekly": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+      "weekly": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1]
     },
     "niklas-heer/vrdx": {
-      "syncedAt": "2026-12-15T23:05:24.365Z",
-      "head": "e492f14f81",
-      "commits": 178,
+      "syncedAt": "2026-12-16T23:07:19.383Z",
+      "head": "d9c9592703",
+      "commits": 179,
       "firstCommit": "2025-09-30T20:53:04.000Z",
-      "lastCommit": "2026-12-06T02:10:30.000Z",
+      "lastCommit": "2026-12-16T03:16:13.000Z",
       "contributors": 1,
       "linesOfCode": 7370,
       "files": 38,
@@ -1541,21 +1871,21 @@
         "name": "v0.4.2",
         "date": "2026-12-06T02:10:36.000Z"
       },
-      "weekly": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5, 21, 11, 0, 1, 0, 0, 0, 0, 4, 0, 0, 7, 0, 0]
+      "weekly": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5, 21, 11, 0, 1, 0, 0, 0, 0, 4, 0, 0, 7, 0, 1]
     },
     "niklas-heer/yearwood": {
-      "syncedAt": "2026-12-15T23:05:24.574Z",
-      "head": "392fb2052f",
-      "commits": 65,
+      "syncedAt": "2026-12-16T23:07:19.575Z",
+      "head": "e251587a44",
+      "commits": 69,
       "firstCommit": "2026-12-13T23:02:17.000Z",
-      "lastCommit": "2026-12-14T03:32:29.000Z",
+      "lastCommit": "2026-12-16T00:45:46.000Z",
       "contributors": 1,
-      "linesOfCode": 13638,
-      "files": 63,
+      "linesOfCode": 14230,
+      "files": 70,
       "languages": [
         {
           "name": "Rust",
-          "code": 10011,
+          "code": 10053,
           "files": 41
         },
         {
@@ -1564,26 +1894,36 @@
           "files": 20
         },
         {
+          "name": "JavaScript",
+          "code": 290,
+          "files": 4
+        },
+        {
+          "name": "CSS",
+          "code": 159,
+          "files": 1
+        },
+        {
           "name": "HTML",
-          "code": 33,
-          "files": 2
+          "code": 134,
+          "files": 4
         }
       ],
       "latestTag": {
         "name": "v0.2.0",
         "date": "2026-12-14T03:21:42.000Z"
       },
-      "weekly": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 19, 46]
+      "weekly": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 19, 50]
     },
     "niklas-heer/zdeck": {
-      "syncedAt": "2026-12-15T23:05:24.703Z",
-      "head": "9c383c3923",
-      "commits": 195,
+      "syncedAt": "2026-12-16T23:07:19.711Z",
+      "head": "5a4464ca7b",
+      "commits": 196,
       "firstCommit": "2026-12-06T02:19:25.000Z",
-      "lastCommit": "2026-12-14T02:24:51.000Z",
+      "lastCommit": "2026-12-16T01:43:19.000Z",
       "contributors": 1,
-      "linesOfCode": 150102,
-      "files": 331,
+      "linesOfCode": 150380,
+      "files": 334,
       "languages": [
         {
           "name": "Rust",
@@ -1597,17 +1937,17 @@
         },
         {
           "name": "CSS",
-          "code": 1088,
+          "code": 1093,
           "files": 1
         },
         {
-          "name": "HTML",
-          "code": 435,
-          "files": 2
+          "name": "JavaScript",
+          "code": 617,
+          "files": 5
         },
         {
-          "name": "JavaScript",
-          "code": 350,
+          "name": "HTML",
+          "code": 441,
           "files": 2
         },
         {
@@ -1625,17 +1965,17 @@
         "name": "v1.1.1",
         "date": "2026-12-14T02:17:33.000Z"
       },
-      "weekly": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 101, 65, 29]
+      "weekly": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 101, 65, 30]
     },
     "niklas-heer/zeile": {
-      "syncedAt": "2026-12-15T23:05:25.254Z",
-      "head": "17220595c8",
-      "commits": 126,
+      "syncedAt": "2026-12-16T23:07:19.992Z",
+      "head": "c33f292573",
+      "commits": 127,
       "firstCommit": "2026-12-09T12:34:48.000Z",
-      "lastCommit": "2026-12-14T19:03:47.000Z",
+      "lastCommit": "2026-12-16T01:33:18.000Z",
       "contributors": 1,
-      "linesOfCode": 170189,
-      "files": 235,
+      "linesOfCode": 170349,
+      "files": 239,
       "languages": [
         {
           "name": "Rust",
@@ -1644,7 +1984,7 @@
         },
         {
           "name": "HTML",
-          "code": 3409,
+          "code": 3410,
           "files": 7
         },
         {
@@ -1654,8 +1994,8 @@
         },
         {
           "name": "JavaScript",
-          "code": 1832,
-          "files": 8
+          "code": 1991,
+          "files": 12
         },
         {
           "name": "Shell",
@@ -1682,7 +2022,7 @@
         "name": "v1.6.0",
         "date": "2026-12-14T19:43:53.000Z"
       },
-      "weekly": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 75, 51]
+      "weekly": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 75, 52]
     },
     "private:bloom": {
       "syncedAt": "2026-12-06T20:47:04.997Z",
@@ -1719,7 +2059,7 @@
       "weekly": [0, 0, 0, 24, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 15]
     },
     "private:earlog": {
-      "syncedAt": "2026-12-06T20:47:05.294Z",
+      "syncedAt": "2026-12-16T23:07:08.648Z",
       "head": "5836ac2d83",
       "commits": 40,
       "firstCommit": "2026-09-26T16:34:53.000Z",
@@ -1760,22 +2100,20 @@
         }
       ],
       "latestTag": null,
-      "weekly": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 38, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0]
+      "weekly": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 38, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0]
     },
     "private:homelab": {
-      "syncedAt": "2026-12-06T20:47:05.680Z",
-      "head": "d2cf4c3e9e",
-      "commits": 439,
-      "firstCommit": "2026-04-06T00:25:46.000Z",
-      "lastCommit": "2026-11-15T16:03:29.000Z",
-      "contributors": 1,
-      "linesOfCode": 20869,
-      "files": 149,
+      "syncedAt": "2026-12-16T23:07:09.645Z",
+      "head": "32e124dc3b",
+      "shallow": true,
+      "lastCommit": "2026-12-14T20:57:06.000Z",
+      "linesOfCode": 20320,
+      "files": 144,
       "languages": [
         {
           "name": "Python",
-          "code": 20140,
-          "files": 141
+          "code": 19591,
+          "files": 136
         },
         {
           "name": "HTML",
@@ -1794,22 +2132,22 @@
         }
       ],
       "latestTag": null,
-      "weekly": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 14, 0, 45, 67, 57, 124, 6, 31, 0, 0, 10, 0, 0, 11, 0, 0, 0, 1, 0, 2, 1, 35, 5, 13, 0, 4, 0, 0, 0, 1, 0, 12, 0, 0, 0]
+      "weekly": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, 0, 0, 10, 0, 0, 11, 0, 0, 0, 1, 0, 2, 1, 35, 5, 13, 0, 4, 0, 0, 0, 1, 0, 12, 0, 0, 1, 1, 1]
     },
     "private:hub": {
-      "syncedAt": "2026-12-06T20:47:05.851Z",
-      "head": "dc39ee4951",
-      "commits": 243,
+      "syncedAt": "2026-12-16T23:07:09.900Z",
+      "head": "54a06487c6",
+      "commits": 303,
       "firstCommit": "2026-09-19T13:00:19.000Z",
-      "lastCommit": "2026-12-06T06:54:32.000Z",
+      "lastCommit": "2026-12-16T17:43:25.000Z",
       "contributors": 1,
-      "linesOfCode": 17084,
-      "files": 39,
+      "linesOfCode": 20253,
+      "files": 53,
       "languages": [
         {
           "name": "Rust",
-          "code": 17059,
-          "files": 35
+          "code": 20228,
+          "files": 49
         },
         {
           "name": "HTML",
@@ -1823,7 +2161,7 @@
         }
       ],
       "latestTag": null,
-      "weekly": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 56, 27, 34, 1, 0, 0, 18, 4, 57, 16, 11, 19]
+      "weekly": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 56, 27, 34, 1, 0, 0, 18, 4, 57, 16, 11, 19, 31, 29]
     },
     "private:mailboard": {
       "syncedAt": "2026-12-06T20:47:07.852Z",
@@ -1850,7 +2188,7 @@
       "weekly": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 35, 0, 0, 0, 0, 0, 0, 0, 0, 0]
     },
     "private:postcard": {
-      "syncedAt": "2026-12-06T20:47:09.544Z",
+      "syncedAt": "2026-12-16T23:07:14.342Z",
       "head": "996469e2e1",
       "commits": 9,
       "firstCommit": "2026-10-11T15:35:47.000Z",
@@ -1866,20 +2204,25 @@
         }
       ],
       "latestTag": null,
-      "weekly": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 8, 0, 0, 0, 0, 1, 0, 0, 0]
+      "weekly": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 8, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0]
     },
     "private:travel-blog": {
-      "syncedAt": "2026-12-06T20:47:14.151Z",
+      "syncedAt": "2026-12-16T23:07:18.447Z",
       "head": "1961863a87",
       "commits": 207,
       "contributors": 2,
-      "linesOfCode": 20729,
-      "files": 256,
+      "linesOfCode": 25410,
+      "files": 284,
       "languages": [
         {
           "name": "TypeScript",
-          "code": 14897,
+          "code": 14896,
           "files": 183
+        },
+        {
+          "name": "Astro",
+          "code": 4682,
+          "files": 28
         },
         {
           "name": "CSS",
