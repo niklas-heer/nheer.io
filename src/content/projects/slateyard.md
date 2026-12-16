@@ -10,6 +10,7 @@ status: active
 visibility: public
 featured: 8
 repo: "niklas-heer/slateyard"
+homepage: "https://slateyard.nheer.io/"
 started: 2026-12-05
 stack: ["Rust", "Dioxus", "SQLite", "Lua"]
 cover: "./slateyard/cover.png"
@@ -33,6 +34,8 @@ highlights:
 Running one coding agent in a terminal is straightforward. Running four or five across several repositories gets tangled quickly. Two agents pick up the same bug and fight over files, one stalls overnight with no clean handoff, and status hides across half a dozen panes.
 
 Slateyard is the local coordination board I built for that workflow. One background Rust daemon backed by SQLite watches every repository you register with `slateyard init`. There is no cloud service and no remote account. When an agent claims a thread, Slateyard grants an expiring lease with a monotonic epoch and creates a fresh Git worktree and branch for that attempt. If the agent crashes or loses its lease, another agent can claim the thread in a clean worktree without stepping on half-finished edits.
+
+[Try the board](https://slateyard.nheer.io/#demo) with two simulated agents working on a station departures app. You can assign tasks, answer a question and compare the changes without connecting a repository.
 
 Inside a thread, agents post typed cards validated against JSON Schemas: `status`, `result`, `handoff`, `note` and `question`. Questions aimed at me carry clickable choices, trigger desktop notifications and open a quick-reply popup. Everything works from the CLI with `--json` output and blocking `slateyard wait` events, so Claude Code, Codex, tmux sessions and T3 Code threads can all speak to the same board.
 

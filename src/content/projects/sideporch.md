@@ -9,7 +9,7 @@ category: apps
 status: active
 visibility: public
 repo: "niklas-heer/sideporch"
-homepage: "https://sideporch.app"
+homepage: "https://sideporch.app/"
 docs: "https://sideporch.app/docs/"
 started: 2026-09-27
 stack: ["Rust", "axum", "SQLite", "maud", "Lua"]
@@ -37,4 +37,6 @@ Inside, it tries to feel familiar: public and private channels, threads, direct 
 
 Beyond chatting, there is plumbing. Monitoring and CI tools post through Slack-compatible webhooks, so something like Gatus works unchanged. Automations are small Lua scripts that you write and test in the browser, or let an AI write through MCP. Separate Sideporch servers can share channels with signed requests, and a Slack export can be imported, history included.
 
-The web interface is rendered on the server, and the styles are compiled in Rust at build time, so there is no Node toolchain anywhere. It installs from Homebrew, my signed `[nheer]` Arch Linux repository (`pacman -S nheer/sideporch`), or prebuilt binaries. It is early: it works end to end, and there will be rough edges and breaking changes before a stable release. A [live demo](https://sideporch-demo.fly.dev) starts over every night.
+Sideporch renders the chat on the server. Rust compiles the styles at build time, so you can run the app without Node. It installs from Homebrew, my signed `[nheer]` Arch Linux repository (`pacman -S nheer/sideporch`), or prebuilt binaries. It is early: it works end to end, and there will be rough edges and breaking changes before a stable release.
+
+[Try a thread and a ranked poll](https://sideporch.app/#try) without signing up. The [live demo server](https://sideporch-demo.fly.dev/) starts over every night.
