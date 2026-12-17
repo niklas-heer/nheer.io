@@ -5,6 +5,7 @@ Astro.response.headers.set("Cache-Control", "public, max-age=300, stale-while-re
 import BaseLayout from "../layouts/BaseLayout.astro";
 import SocialIcon from "../components/SocialIcon.astro";
 import ProjectCard from "../components/projects/ProjectCard.astro";
+import CatalogueBanner from "../components/projects/CatalogueBanner.astro";
 import { getCollection } from "astro:content";
 import { parseEmoji } from "../utils/emoji";
 import { siteConfig } from "../config";
@@ -348,6 +349,7 @@ const terminalJson = JSON.stringify(terminalData).replace(/</g, "\\u003c");
                             />
                         ))}
                     </ul>
+                    <CatalogueBanner compact />
                 </section>
             )
         }

@@ -7,6 +7,7 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 import ActivityChart from "../../components/projects/ActivityChart.astro";
 import LanguageBar from "../../components/projects/LanguageBar.astro";
 import ProjectCard from "../../components/projects/ProjectCard.astro";
+import CatalogueBanner from "../../components/projects/CatalogueBanner.astro";
 import ProjectIcon from "../../components/projects/ProjectIcon.astro";
 import { CATEGORIES, getProjectsData } from "../../utils/project-data";
 import { formatCount, formatRelative, type Activity } from "../../utils/projects";
@@ -70,8 +71,8 @@ const LEAD = 2;
         <p class="page-subtitle">
             Things I build and keep running, mostly in the evenings: command-line tools, apps for macOS, Linux and the phone,
             websites, games and the infrastructure underneath.
-            <a href="https://nheer.io/?v=1" class="underline underline-offset-4">Try the interactive demos in my project catalogue</a>.
         </p>
+        <CatalogueBanner />
         {figures.length > 0 && (
             <dl class="figures">
                 {figures.map((figure) => (

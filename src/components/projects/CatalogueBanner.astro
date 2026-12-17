@@ -1,0 +1,135 @@
+---
+interface Props {
+    compact?: boolean;
+}
+
+const { compact = false } = Astro.props;
+---
+
+<a
+    href="https://nheer.io/"
+    target="_blank"
+    rel="noopener"
+    class:list={["catalogue-banner", { "is-compact": compact }]}
+>
+    <span class="catalogue-banner-copy">
+        <span class="catalogue-banner-label">
+            <span class="catalogue-banner-prompt" aria-hidden="true">❯</span>
+            Interactive demos · nheer.io
+        </span>
+        <strong class="catalogue-banner-title">Try 34 projects in your browser</strong>
+        <span class="catalogue-banner-text">
+            Preview live demos in a floating window, collect Explorer Passport stamps, or switch to Deck mode and draw projects like a card game.
+        </span>
+    </span>
+    <span class="catalogue-banner-cta" aria-hidden="true">
+        Open nheer.io
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 19 19 5M6 5h13v13" />
+        </svg>
+    </span>
+</a>
+
+<style>
+    .catalogue-banner {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem 1.75rem;
+        margin-top: 1.5rem;
+        padding: 1.125rem 1.25rem;
+        background: var(--color-surface);
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-card);
+        color: var(--color-foreground);
+        text-decoration: none;
+        transition:
+            border-color 0.15s ease,
+            background-color 0.15s ease,
+            transform 0.15s ease;
+    }
+
+    .catalogue-banner.is-compact {
+        margin-top: 1.25rem;
+    }
+
+    .catalogue-banner:hover,
+    .catalogue-banner:focus-visible {
+        border-color: color-mix(in srgb, var(--color-accent) 60%, var(--color-border));
+        background: var(--color-surface-raised);
+        color: var(--color-foreground);
+    }
+
+    .catalogue-banner-copy {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+        min-width: 0;
+        flex: 1 1 22rem;
+    }
+
+    .catalogue-banner-label {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45em;
+        font-family: var(--font-mono);
+        font-size: var(--text-label);
+        font-weight: 500;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: var(--color-muted);
+    }
+
+    .catalogue-banner-prompt {
+        color: var(--color-accent);
+    }
+
+    .catalogue-banner-title {
+        font-size: var(--text-lead);
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        line-height: 1.25;
+        color: var(--color-foreground);
+        transition: color 0.15s ease;
+    }
+
+    .catalogue-banner:hover .catalogue-banner-title {
+        color: var(--color-accent);
+    }
+
+    .catalogue-banner-text {
+        max-width: 44rem;
+        font-size: var(--text-small);
+        line-height: 1.5;
+        color: var(--color-muted);
+        text-wrap: pretty;
+    }
+
+    .catalogue-banner-cta {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        flex-shrink: 0;
+        padding: 0.55rem 0.95rem;
+        border-radius: 999px;
+        border: 1px solid color-mix(in srgb, var(--color-accent) 45%, var(--color-border));
+        background: color-mix(in srgb, var(--color-accent) 10%, transparent);
+        font-family: var(--font-mono);
+        font-size: var(--text-small);
+        font-weight: 600;
+        color: var(--color-accent);
+        white-space: nowrap;
+        transition:
+            background-color 0.15s ease,
+            border-color 0.15s ease,
+            color 0.15s ease;
+    }
+
+    .catalogue-banner:hover .catalogue-banner-cta,
+    .catalogue-banner:focus-visible .catalogue-banner-cta {
+        background: var(--color-accent);
+        border-color: var(--color-accent);
+        color: var(--color-background);
+    }
+</style>
