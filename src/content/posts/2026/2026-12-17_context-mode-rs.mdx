@@ -1,0 +1,188 @@
+---
+title: "Rebuilding context-mode in Rust, and why I stopped"
+description: "I built a clean-room Rust version of context-mode for 11 coding agents, beat the Node.js hooks by an order of magnitude, then tested it with real models. Neither tool saved money on most tasks."
+date: "2026-12-17T23:00:00+01:00"
+icon: ":scissors:"
+tags: ["rust", "ai", "benchmarks", "developer-tools", "experiments"]
+draft: false
+lang: "en"
+inky:
+  - section: "intro"
+    comment: "New achievement! Faster Than Necessary. You rebuilt a context tool in Rust across eleven agents before checking whether the agents still wanted one. Reward: one archived experiment and a clean conscience."
+  - section: "what-the-rewrite-built"
+    comment: "Patch 0.1.0: Eleven agent adapters, nine MCP tools, an OS sandbox, and a scripting language for policies now ship inside one Linux binary. Complexity has been consolidated into a single convenient file."
+  - section: "fast-hooks-and-a-quiet-server"
+    comment: "Surface announcement: Your hooks finished in milliseconds on a laptop with a load average of ten, while the idle server fit in 10 MiB. The microbenchmark trophy has been engraved and placed in storage."
+  - section: "testing-with-claude-code"
+    comment: "Incident #0470: Given 170 indexed Markdown notes and a polite request to call ctx_search, the model reached for Grep eight times out of eight. Severity: bruised pride. Habit remains undefeated."
+  - section: "codex-and-one-sentence-in-agentsmd"
+    comment: "New achievement! Outperformed by a Post-it Note. Ten thousand uncached tool tokens entered the ring against one sentence in AGENTS.md, and the sentence went the distance. Reward: lighter config files."
+  - section: "the-warning-a-256-byte-excerpt-hid"
+    comment: "Incident #0256: A 256-byte summary ranked by command words hid the one warning in a 300-line deploy log. Severity: quietly educational. The log now keeps its bad news instead of its favorite nouns."
+  - section: "limits-of-these-runs"
+    comment: "Patch 0.2.0: Two runs per cell and an assumed Codex price ratio are now labeled in plain sight instead of buried in a footnote. Statistical modesty remains enabled by default."
+  - section: "stopping-the-project-and-what-stays-useful"
+    comment: "Surface, the prototype officially sank on 17 December, though the sandbox, shell parser, redaction, and policy replay floated back up. Next time, please test the one-sentence fix before drafting seven hundred tests."
+---
+
+import ArticleFlow from '../../../components/ArticleFlow.astro';
+import ArticleComparison from '../../../components/ArticleComparison.astro';
+import ArticleMetrics from '../../../components/ArticleMetrics.astro';
+import ContextModeClaude from '../../../components/ContextModeClaude.astro';
+import ContextModeCodex from '../../../components/ContextModeCodex.astro';
+import ContextModeExcerpt from '../../../components/ContextModeExcerpt.astro';
+
+Coding agents work by running shell commands and reading files, and every line those tools print lands in the model's context window (the text the model can see at once). Dump a 470 KB test log or a stack of crate outputs into a session, and the model carries that noise along on follow-up turns.
+
+[context-mode](https://github.com/mksglu/context-mode) is a Node.js tool built for that problem. It sits around an agent's tool calls through hooks (small commands an agent runs before and after each tool call), stores long output locally, and hands the model a short excerpt plus MCP (Model Context Protocol) tools to search the rest.
+
+What drew me to it was the efficiency. If an agent spends fewer tokens on a task, you can do more with it, and if it also remembers the session more reliably, what's not to love? Then I saw that it runs on Node.js and executes code the model writes, without a sandbox. I've been building [Morrow](https://morrow-lang.org/), a small, statically typed and sandboxed language that proves at compile time which tools a script may call. That looked like a nice fit for deciding what may run. Writing the rest in Rust might give a speedup on top.
+
+Its license is the Elastic License 2.0, which is not an open-source license and restricts how its code may be reused. To publish a Rust version under MIT, I rebuilt it clean-room from its public documentation.
+
+So I built [`context-mode-rs`](https://github.com/niklas-heer/context-mode-rs): a clean-room Rust version covering 11 coding agents, 9 MCP tools, an OS sandbox, policy scripts with replay, session memory, and over 700 tests.
+
+On hook and search speed, it beat the Node.js original by an order of magnitude. Then I tested both tools with real models in Claude Code and Codex. Neither tool saved money on most tasks. In Codex, a single sentence in `AGENTS.md` telling the agent to filter long output got most of the gain without any tool. On 17 December 2026, I stopped the project.
+
+## What the rewrite built
+
+Because `mksglu/context-mode` uses the Elastic License 2.0, the rebuild followed strict clean-room rules. I never opened its source code, prompts, fixtures, or tests. I worked from its public design documents and install guides, wrote our own specification and test suite from scratch, and ran its published npm package (`context-mode@2.2.21`) only as a black box during benchmarks.
+
+The result was one Linux Rust binary with bundled SQLite FTS5 (full-text search supporting both word stemming and trigram matching, including Chinese, Japanese, and Korean) and no Node.js runtime or background daemon.
+
+<ArticleFlow
+  id="hook-pipeline"
+  label="Mechanism / Around one tool call"
+  title="How context-mode-rs intercepts and stores long output."
+  caption="The hook path in context-mode-rs. Mandatory deny rules, sandbox caps, and base secret redaction run in Rust first; customizable rules run in Morrow above that floor."
+  steps={[
+    { label: '1. Before tool', title: 'Parse shell and check policy', detail: 'A Rust shell parser extracts structured facts. Fixed safety checks run first, then a Morrow policy script decides whether to allow or deny.' },
+    { label: '2. Store', title: 'Redact and write to SQLite', detail: 'After the tool runs, base secret redaction cleans the text before storing it. Results over 16 KiB wait to be indexed until the first read.' },
+    { label: '3. Excerpt', title: 'Return a short summary', detail: 'On agents that allow replacing tool output, the hook returns an excerpt of at most 1 KiB plus exact ctx_search calls for the stored text.' },
+    { label: '4. Recall', title: 'Search or run in a sandbox', detail: 'The agent queries SQLite through ctx_search or processes data inside ctx_execute with no network and a temporary worktree overlay.' }
+  ]}
+/>
+
+A few design choices went further than a straight port:
+
+- **OS sandbox.** `ctx_execute` and `ctx_batch` run model-written code using `bubblewrap`, Landlock, and seccomp with no network access, no access to the user's files outside the workspace, and a private overlay of the project whose changes are dropped when the run ends.
+- **Morrow policies with replay.** Routing, replacement, and extra redaction rules live in [Morrow](/posts/2026/12/2026-12-10_stopping-rogue-scripts-before-they-run/) scripts above a fixed Rust floor that a policy edit cannot disable. Every decision is recorded so `policy impact` can replay a draft change against past events and list what would flip before activating it.
+- **Session memory.** When an agent compacts its context window, the hook hands back the session goal, decisions, open errors, and changed files.
+- **Broad agent support.** Adapters covered 11 coding agents (Claude Code, Codex, Gemini CLI, Qwen Code, Copilot CLI, VS Code, Kiro, Z Code, Pi, OMP, and OpenCode) and 9 MCP tools, backed by over 700 tests against the built binary in isolated temporary homes.
+
+## Fast hooks and a quiet server
+
+Before running live models, I benchmarked the release binary against `context-mode` 2.2.21 on the same Linux laptop (AMD Ryzen 7 PRO 7840U, 16 threads, Linux 7.3.6, btrfs on LUKS, Node.js 26.13.1). Both programs received the same Claude Code hook events and MCP calls in random order, starting from identical copies of a SQLite store populated with 20,000 Markdown sections.
+
+The laptop was not idle during that run: a virtual machine and desktop programs kept two to three cores busy, with a load average between 5 and 10. For scale, `/bin/true` took 0.7 ms at p50 (0.8 ms at p95), and an empty `node -e ''` took 22.8 ms at p50 (25.5 ms at p95). Both tools ran under the same conditions, so the side-by-side comparison holds, though exact p95 numbers would be lower on a quiet machine.
+
+<ArticleComparison
+  id="hook-latency"
+  label="Speed · Populated store (20,000 sections) · p50 ms"
+  title="Rust hooks ran much faster, except where the sandbox did extra work."
+  unit="ms"
+  caption="Medians (p50) from docs/benchmarks.md on 2026-12-17, lower is faster. 100 runs per row after 10 warm-up rounds; 25 runs for the 1 MiB search-after-hook row; 500 runs for ctx_search. Because context-mode-rs indexes results over 16 KiB lazily on first read, the 1 MiB hook time is paired directly with the time until ctx_search finds the stored line."
+  items={[
+    { label: 'Before tool, allow (Original)', value: 32.6, detail: 'p95: 36.4 ms. Most of the small-event cost is starting Node.js.' },
+    { label: 'Before tool, allow (Ours)', value: 3.6, detail: 'p95: 4.0 ms.' },
+    { label: 'After tool, 64 KiB (Original)', value: 105, detail: 'p95: 131 ms.' },
+    { label: 'After tool, 64 KiB (Ours)', value: 5.3, detail: 'p95: 5.9 ms.' },
+    { label: 'After tool, 1 MiB hook return (Original)', value: 639, detail: 'p95: 673 ms. Original indexes nearly all of the text before returning.' },
+    { label: 'After tool, 1 MiB hook return (Ours)', value: 16.9, detail: 'p95: 17.8 ms. Stores the blob now and defers indexing until read.' },
+    { label: '1 MiB until ctx_search finds it (Original)', value: 559, detail: 'p95: 585 ms (measured while an idle MCP server runs).' },
+    { label: '1 MiB until ctx_search finds it (Ours)', value: 225, detail: 'p95: 233 ms, including hook, lazy indexing, and search.' },
+    { label: 'ctx_search, one query (Original)', value: 51.0, detail: 'p95: 85.2 ms over 500 queries.' },
+    { label: 'ctx_search, one query (Ours)', value: 2.4, detail: 'p95: 4.7 ms over 500 queries.' },
+    { label: 'ctx_execute of true (Original)', value: 9.9, detail: 'p95: 10.9 ms. Runs a plain local subprocess in the project folder.' },
+    { label: 'ctx_execute of true (Ours)', value: 21.1, detail: 'p95: 26.0 ms. Slower because ours isolates the process and drops project writes.' }
+  ]}
+/>
+
+Two caveats belong right next to that chart. First, we store results over 16 KiB immediately and index them when something reads them, so the 16.9 ms hook time is not the whole cost; the honest end-to-end figure is the 225 ms until `ctx_search` finds the stored line (still under half the original's 559 ms). Second, `ctx_execute` is slower in our version because it pays for OS isolation and a throwaway overlay, which the original does not do.
+
+<ArticleMetrics
+  id="runtime-footprint"
+  label="Footprint and search · Populated store"
+  title="Server memory, startup, and our regression search suite."
+  caption="From docs/benchmarks.md on 2026-12-17. The 154 held-out search queries ran on 80 short documents and 60 logs written by us: useful for catching regressions, not proof of search quality on a large codebase."
+  metrics={[
+    { label: 'Idle MCP server RAM', value: '10.1', unit: 'MiB', change: { text: 'Original: 141.4 MiB', tone: 'positive' }, detail: 'Neither server used measurable CPU in ten seconds.' },
+    { label: 'MCP start to tools/list', value: '2.4', unit: 'ms', change: { text: 'Original: 170 ms', tone: 'positive' }, detail: 'p50 over 100 runs (p95: 2.7 ms vs 195 ms).' },
+    { label: 'Output sent to agent', value: '675–698', unit: 'B', detail: 'Instead of 8 KiB to 1 MiB, with the 256 B excerpt used at the time. Original returned 469 to 476 B.' },
+    { label: 'Held-out search recall@5', value: '1.000', change: { text: 'Original: 0.955 (7 CJK misses)', tone: 'neutral' }, detail: '154 synthetic queries; original scored 0.632 on the 19 CJK queries.' }
+  ]}
+/>
+
+On paper, the prototype looked great. Every latency budget passed. Then I hooked it up to real models to see what happened to actual tasks and bills.
+
+## Testing with Claude Code
+
+On 17 December 2026, I ran Claude Code 2.1.351 with Claude Sonnet 5.5 on four tasks, with and without `context-mode-rs`: finding three failures in a 470 KB log, explaining a mechanism from the code, reviewing the diffs of eight commits, and answering a question from 170 Markdown notes.
+
+Then I added a fifth task (reading eleven outputs of up to 15 KB in one session, one per crate) and ran both `context-mode-rs` and the original `context-mode` 2.2.21 side by side against plain Claude Code. Every run produced the right answer, and every review covered all eight commits.
+
+<ContextModeClaude />
+
+Neither tool saved much in Claude Code, and on several tasks they cost more. Watching what Sonnet 5.5 actually did explains why:
+
+- **The agent already handles large output.** Claude Code writes tool output over 30 KB to a session file on disk, and Sonnet 5.5 filtered big logs itself using `grep` and `tail`. There was rarely much fat left for a hook to trim.
+- **Reviews need the whole text.** When we shortened the diffs of eight commits, the model fetched the hidden parts back in pieces. In the first round, that turned 5.0 steps into 12.3 steps, pushed largest context from 41,700 up to 47,700, and raised cost from $0.137 to $0.174 (and from $0.168 to $0.273 in the side-by-side comparison).
+- **Models stick to built-in tools.** With 170 Markdown notes already indexed and an explicit instruction to call `ctx_search` first, Sonnet 5.5 still used its own Grep in all eight runs.
+- **Compaction already worked.** After a context compaction, plain Claude Code still remembered the decisions and recovered a line from a one-time command, because it had kept the long output in its own session file.
+
+## Codex and one sentence in AGENTS.md
+
+Claude Code already offloads big outputs to files, so I ran the same five tasks in Codex 0.178.0 with its default model to see if a different agent changed the picture.
+
+Codex does not report a dollar cost, so the table uses price units with an assumed ratio: fresh input counts 1, cached input 0.1, and output 8. One more setup detail: our Codex config normally leaves MCP tools deferred, while the original sets `omit_tools_from = ["deferred"]` to keep them loaded. For these runs we added that line to ours by hand so both tools ran on the same footing.
+
+I also added a cheap control: one sentence in `AGENTS.md`. Without a tool, that sentence told Codex to filter long output with `grep`, `tail`, or a script. With ours, it told Codex to run long output through `ctx_execute`.
+
+<ContextModeCodex />
+
+Two things jumped out of those numbers.
+
+First, on short tasks, either tool cost Codex 50 to 100% more. The reason is overhead: the tool instructions and tool definitions add roughly 10,000 uncached tokens before the model does any work. On a quick log check or deploy check, you never earn back those 10,000 tokens.
+
+Second, on the longer session with eleven outputs of up to 15 KB, the original tool saved the most (56%, dropping from 67.6k to 29.9k price units) because its instructions pushed the model to process each output with a short program and read only the summary. Ours dropped to 34.8k only when paired with the note, because it cannot replace output in Codex and its own instructions did not ask for `ctx_execute`.
+
+And plain Codex with no hooks, no MCP server, and just one sentence in `AGENTS.md` dropped from 67.6k to 39.0k on the eleven-output session, while beating both tools on every short task we measured with it (14.5k on the log task, 12.9k on the deploy task, and 46.7k on the eight-commit review).
+
+## The warning a 256-byte excerpt hid
+
+The real-model runs did turn up one real bug in my own code.
+
+The deploy task runs a command that prints 300 lines with a single warning in the middle. In Claude Code, our hook replaced that output with an excerpt of 256 bytes, ranked by how well each line matched the words of the command. Routine deploy lines matched better than the lone warning, so the excerpt left it out.
+
+That led to requirement `HK-6b`. An excerpt of command output now always keeps the problem lines (lines with words like `error`, `warning`, or `failed`, rarer kinds first) and the last lines. It also says how many problem lines there are, or that there are none, and it grew from 256 bytes to 1 KiB. In the later side-by-side runs in Claude Code, every answer reported the warning, ours included.
+
+<ContextModeExcerpt />
+
+Codex is a different story. Its hooks cannot replace shell output, so our excerpt never ran there. Codex cuts the middle out of long output itself, and plain Codex reported the warning in only 3 of 6 runs. With either tool it was 5 of 6. Plain Codex with the one sentence in `AGENTS.md` reported it in 4 of 4.
+
+## Limits of these runs
+
+I want to be plain about what these measurements can and cannot prove:
+
+- **Small sample sizes.** The side-by-side comparison ran 2 runs per cell (6 runs for plain, ours, and original on the Codex deploy task; 4 runs for the note deploy cells). The first Claude Code table ran 3 runs per task and 8 for the 170 Markdown notes. That is enough to see a clear direction, not a statistically tight benchmark.
+- **No multi-hour sessions.** Every task was short to medium. Long coding sessions spanning hours and many compactions might behave differently, though the 11-output session already shows how much a single instruction in `AGENTS.md` recovers.
+- **Assumed Codex price units.** Because Codex does not report dollar prices, its numbers depend on our assumed 1 : 0.1 : 8 ratio for fresh input, cached input, and output.
+- **Only two agents ran with real models.** Claude Code and Codex ran against real models. Codex and Pi also ran against a fake model server in tests, while the other eight agents were checked against their documented hook formats only.
+- **Linux only.** The OS sandbox and benchmarks only cover Linux. On macOS and Windows, `ctx_execute` can only run Morrow code.
+
+## Stopping the project and what stays useful
+
+On 17 December 2026, I stopped work on `context-mode-rs` and wrote down the decision in the repository. No new features, no new adapters, and no releases. Three open architecture decisions that had not been finalized yet were closed as rejected.
+
+The hooks did get much faster, but the saving I was after wasn't there to be had. When one line in `AGENTS.md` gets you most of the same result, thousands of lines of Rust feel pretty pointless.
+
+Stopping the tool does not mean throwing away the code. Four pieces built inside `context-mode-rs` are useful on their own for other agent tools:
+
+- **The OS sandbox.** A Linux runner built on `bubblewrap`, Landlock, seccomp, and a re-executed helper with no `unsafe` code, running commands without network access and on a private overlay of the project whose changes are dropped by default.
+- **The Rust shell parser.** Real shell parsing instead of regex matching, unwrapping `sudo`, `env`, `bash -c`, loops, and pipes so a quoted string or heredoc containing `curl` is not misread as a network call.
+- **Redaction before policy and storage.** Scrubbing known secret formats before text reaches either the policy engine or SQLite.
+- **Morrow policy replay.** Recording decisions along with their fact-extractor version so `policy impact` can replay a policy change against past traffic and show which decisions would change before activating it.
+
+The main takeaway is about order of operations. Microbenchmarks answered "can we make hooks ten times faster than Node.js?" and the answer was yes. Only testing with real models answered "do modern coding agents still benefit from this wrapper?" and on most of the tasks I ran, the answer was no.
+
+Next time I want to build a tool that sits in front of a coding agent, I'll test the real agent with one sentence in `AGENTS.md` before writing eleven adapters and seven hundred tests.

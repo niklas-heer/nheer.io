@@ -1,0 +1,136 @@
+---
+import ArticleFigure from './ArticleFigure.astro';
+
+// Codex deploy-warning detection rates from docs/benchmarks.md, 2026-12-17.
+const detection = [
+  { label: 'Plain Codex', result: '3 of 6', tone: 'negative' },
+  { label: 'Plain + 1-sentence note', result: '4 of 4', tone: 'positive' },
+  { label: 'context-mode-rs', result: '5 of 6', tone: 'neutral' },
+  { label: 'Ours + note', result: '4 of 4', tone: 'positive' },
+  { label: 'Original (2.2.21)', result: '5 of 6', tone: 'neutral' },
+];
+---
+
+<ArticleFigure
+  id="deploy-excerpt-bug"
+  label="Bug found by a real model · Illustrative 300-line schematic + measured runs"
+  title="How one warning disappeared inside a 300-line deploy log."
+  caption="Top: illustrative schematic of how three truncation strategies slice a 300-line deploy log with one warning in the middle (not verbatim command output). Bottom: measured Codex deploy runs reporting that warning from docs/benchmarks.md (2026-12-17). Our old 256-byte excerpt hid the warning in Claude Code, which led to the HK-6b fix."
+>
+  <div class="excerpt-viz">
+    <fieldset class="modes" aria-label="Choose truncation strategy">
+      <legend class="sr-only">Choose how the 300-line deploy log is shortened</legend>
+      <label class="tab"><input type="radio" name="excerpt-mode" value="codex" /><span>1. Plain Codex</span></label>
+      <label class="tab"><input type="radio" name="excerpt-mode" value="old" /><span>2. Old 256 B excerpt</span></label>
+      <label class="tab"><input type="radio" name="excerpt-mode" value="fixed" checked /><span>3. Fixed excerpt (HK-6b)</span></label>
+    </fieldset>
+
+    <div class="stage">
+      <div class="log-panel" aria-label="Illustrative 300-line log slice">
+        <div class="panel-head">
+          <span>300-line deploy log (schematic)</span>
+          <span class="verdict verdict-codex">Middle cut: warning dropped</span>
+          <span class="verdict verdict-old">256 B by command words: warning hidden</span>
+          <span class="verdict verdict-fixed">Problem lines + last lines kept</span>
+        </div>
+
+        <ol class="lines">
+          <li class="line line-top"><span class="ln">001</span><code>deploy: uploading build artifacts...</code></li>
+          <li class="line line-top"><span class="ln">002</span><code>deploy: checking target release...</code></li>
+          <li class="line line-mid"><span class="ln">...</span><code>[lines 3 to 156: routine steps]</code></li>
+          <li class="line line-warn"><span class="ln">157</span><code>WARNING: one problem line buried in the middle</code></li>
+          <li class="line line-mid"><span class="ln">...</span><code>[lines 158 to 298: routine steps]</code></li>
+          <li class="line line-tail"><span class="ln">299</span><code>deploy: health check passed</code></li>
+          <li class="line line-tail"><span class="ln">300</span><code>deploy: done (exit 0)</code></li>
+        </ol>
+      </div>
+
+      <div class="explanation">
+        <p class="desc desc-codex"><strong>Plain Codex cuts the middle</strong> of long output, keeping the start and end. Without a prompt asking it to search or filter, it missed the warning in 3 of 6 runs.</p>
+        <p class="desc desc-old"><strong>In Claude Code, our first excerpt took 256 bytes</strong> ranked by the words in the command. Lines containing routine deploy words beat the lone warning, hiding it from the model.</p>
+        <p class="desc desc-fixed"><strong>After the HK-6b fix,</strong> command excerpts always keep problem lines (words like <code>error</code>, <code>warning</code>, or <code>failed</code>) and the last lines, and state how many problem lines exist or that there are none.</p>
+      </div>
+    </div>
+
+    <div class="measured">
+      <h4>Measured Codex deploy runs that reported the warning</h4>
+      <dl class="rates">
+        {detection.map((item) => (
+          <div class="rate-card">
+            <dt>{item.label}</dt>
+            <dd class={`rate ${item.tone}`}>{item.result}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </div>
+</ArticleFigure>
+
+<style>
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+  .modes { display: flex; flex-wrap: wrap; gap: .5rem; border: 0; margin: 0 0 1.1rem; padding: 0; }
+  .tab { position: relative; display: inline-flex; cursor: pointer; }
+  .tab input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .tab span { padding: .42rem .8rem; border-radius: 999px; border: 1px solid #6a5680; background: #261d35; color: #dcd0ec; font-size: .78rem; font-weight: 600; line-height: 1.3; }
+  .tab input:checked + span { background: #3d2c56; border-color: #c6adff; color: #f6f1ff; }
+  .tab input:focus-visible + span { outline: 2px solid #8ae0c6; outline-offset: 2px; }
+
+  .log-panel { border: 1px solid #55446b; border-radius: 10px; background: #1d1629; overflow: hidden; }
+  .panel-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .4rem; padding: .6rem .9rem; background: #2a203b; border-bottom: 1px solid #4d3d61; font: 600 .72rem/1.4 ui-monospace, monospace; color: #d0c0df; }
+
+  .verdict { display: none; padding: .15rem .5rem; border-radius: 5px; font-size: .7rem; }
+  .verdict-codex, .verdict-old { background: #412733; color: #ffb1bd; }
+  .verdict-fixed { background: #203b36; color: #8ae0c6; }
+
+  .excerpt-viz:has(input[value="codex"]:checked) .verdict-codex,
+  .excerpt-viz:has(input[value="old"]:checked) .verdict-old,
+  .excerpt-viz:has(input[value="fixed"]:checked) .verdict-fixed { display: inline-block; }
+
+  .lines { list-style: none; margin: 0; padding: .55rem .75rem; display: grid; gap: .28rem; font: .76rem/1.5 ui-monospace, monospace; }
+  .line { display: grid; grid-template-columns: 2.3rem minmax(0, 1fr); gap: .5rem; padding: .24rem .45rem; border-radius: 5px; border-left: 3px solid transparent; transition: opacity .15s ease; }
+  .ln { color: #8f7fa6; user-select: none; }
+  .line code { color: #e7dff3; background: none; padding: 0; overflow-wrap: anywhere; }
+
+  /* Mode 1: Plain Codex keeps top and tail, cuts middle + warning */
+  .excerpt-viz:has(input[value="codex"]:checked) .line-top,
+  .excerpt-viz:has(input[value="codex"]:checked) .line-tail { background: #26203a; border-left-color: #8ae0c6; }
+  .excerpt-viz:has(input[value="codex"]:checked) .line-mid,
+  .excerpt-viz:has(input[value="codex"]:checked) .line-warn { opacity: .42; text-decoration: line-through; }
+  .excerpt-viz:has(input[value="codex"]:checked) .line-warn { border-left-color: #ffb1bd; }
+
+  /* Mode 2: Old 256 B excerpt keeps lines with command word "deploy", hides warning */
+  .excerpt-viz:has(input[value="old"]:checked) .line-top { background: #26203a; border-left-color: #c6adff; }
+  .excerpt-viz:has(input[value="old"]:checked) .line-mid,
+  .excerpt-viz:has(input[value="old"]:checked) .line-warn,
+  .excerpt-viz:has(input[value="old"]:checked) .line-tail { opacity: .42; text-decoration: line-through; }
+  .excerpt-viz:has(input[value="old"]:checked) .line-warn { border-left-color: #ffb1bd; }
+
+  /* Mode 3: HK-6b keeps warning line and tail lines */
+  .excerpt-viz:has(input[value="fixed"]:checked) .line-top,
+  .excerpt-viz:has(input[value="fixed"]:checked) .line-mid { opacity: .42; }
+  .excerpt-viz:has(input[value="fixed"]:checked) .line-warn { background: #3b2a22; border-left-color: #f0cd8e; }
+  .excerpt-viz:has(input[value="fixed"]:checked) .line-warn code { color: #fce3b4; font-weight: 600; }
+  .excerpt-viz:has(input[value="fixed"]:checked) .line-tail { background: #203632; border-left-color: #8ae0c6; }
+
+  .explanation { margin-top: .85rem; padding: .8rem .95rem; border-left: 3px solid #c6adff; background: #251d33; border-radius: 0 8px 8px 0; }
+  .desc { display: none; margin: 0; font-size: .82rem; line-height: 1.65; color: #d8cce8; }
+  .desc strong { color: #f0eafa; }
+  .desc code { font-family: ui-monospace, monospace; font-size: .78rem; color: #8ae0c6; background: #1c1528; padding: .06rem .28rem; border-radius: 4px; }
+  .excerpt-viz:has(input[value="codex"]:checked) .desc-codex,
+  .excerpt-viz:has(input[value="old"]:checked) .desc-old,
+  .excerpt-viz:has(input[value="fixed"]:checked) .desc-fixed { display: block; }
+
+  .measured { margin-top: 1.2rem; }
+  .measured h4 { margin: 0 0 .65rem; font-size: .82rem; color: #d0c0df; font-weight: 600; }
+  .rates { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.2rem, 1fr)); gap: .55rem; margin: 0; }
+  .rate-card { padding: .65rem .75rem; border: 1px solid #4e3f63; border-radius: 8px; background: #221a2f; }
+  .rate-card dt { font-size: .72rem; line-height: 1.4; color: #c9badc; margin: 0 0 .35rem; }
+  .rate-card dd { margin: 0; font: 700 1.02rem/1.3 ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+  .rate.positive { color: #8ae0c6; }
+  .rate.negative { color: #ffb1bd; }
+  .rate.neutral { color: #f0cd8e; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .line { transition: none; }
+  }
+</style>

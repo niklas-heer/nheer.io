@@ -1,0 +1,129 @@
+---
+import ArticleFigure from './ArticleFigure.astro';
+
+// Measured in docs/benchmarks.md ("Against the original, and with Codex"), 2026-12-17.
+// Claude Code (Sonnet 5.5), cost in USD at list price, 2 runs per cell.
+const sideBySide = [
+  { task: 'Failures in a log', without: 0.055, ours: 0.055, original: 0.046 },
+  { task: 'Mechanism from the code', without: 0.108, ours: 0.136, original: 0.136 },
+  { task: 'Diffs of eight commits', without: 0.168, ours: 0.273, original: 0.142 },
+  { task: 'One-time deploy', without: 0.027, ours: 0.022, original: 0.033 },
+  { task: 'Eleven outputs in one session', without: 0.270, ours: 0.215, original: 0.288 },
+];
+
+// Earlier Claude Code 2.1.351 (Sonnet 5.5) run, with vs without context-mode-rs.
+const firstRun = [
+  { task: 'Find three failures in a log of 470 KB', runs: '3', steps: '4.0 vs 4.0', cost: '$0.052 vs $0.053', ctx: '24,600 vs 22,700' },
+  { task: 'Explain a mechanism from the code', runs: '3', steps: '6.3 vs 9.7', cost: '$0.107 vs $0.108', ctx: '33,400 vs 33,700' },
+  { task: 'Review the diffs of eight commits', runs: '3', steps: '5.0 vs 12.3', cost: '$0.137 vs $0.174', ctx: '41,700 vs 47,700' },
+  { task: 'Answer a question from 170 Markdown notes', runs: '8', steps: '3.6 vs 4.3', cost: '$0.047 vs $0.049', ctx: '21,700 vs 22,200' },
+];
+
+const scaleMax = 0.3;
+const usd = (v: number) => `$${v.toFixed(3)}`;
+const pct = (v: number) => `${((v / scaleMax) * 100).toFixed(2)}%`;
+---
+
+<ArticleFigure
+  id="claude-code-costs"
+  label="Claude Code · Sonnet 5.5 · USD list price"
+  title="What the five tasks cost in Claude Code."
+  caption="Mean list price reported by Claude Code on 2026-12-17, 2 runs per cell, shared scale from $0.000 to $0.300 (lower is cheaper). Every answer was correct. Original is context-mode 2.2.21 run as a black box. Small sample sizes show a direction, not a benchmark paper."
+>
+  <ul class="legend" aria-label="Series key">
+    <li><span class="swatch plain" aria-hidden="true"></span>Plain Claude Code</li>
+    <li><span class="swatch ours" aria-hidden="true"></span>context-mode-rs</li>
+    <li><span class="swatch orig" aria-hidden="true"></span>Original (2.2.21)</li>
+  </ul>
+
+  <div class="groups">
+    {sideBySide.map((row) => (
+      <section class="group">
+        <h4>{row.task}</h4>
+        <dl class="bars">
+          <div class="bar-row">
+            <dt>Plain</dt>
+            <dd class="track" aria-hidden="true"><span class="fill plain" style={`width: ${pct(row.without)}`}></span></dd>
+            <dd class="val">{usd(row.without)}</dd>
+          </div>
+          <div class="bar-row">
+            <dt>Ours</dt>
+            <dd class="track" aria-hidden="true"><span class="fill ours" style={`width: ${pct(row.ours)}`}></span></dd>
+            <dd class="val">{usd(row.ours)}</dd>
+          </div>
+          <div class="bar-row">
+            <dt>Original</dt>
+            <dd class="track" aria-hidden="true"><span class="fill orig" style={`width: ${pct(row.original)}`}></span></dd>
+            <dd class="val">{usd(row.original)}</dd>
+          </div>
+        </dl>
+      </section>
+    ))}
+  </div>
+
+  <details>
+    <summary>First Claude Code run: steps and largest context (without vs with ours)</summary>
+    <p class="note">Claude Code 2.1.351 with Sonnet 5.5 on the initial four tasks (3 runs each, 8 for the 170 notes). Only the diff review was measured again after the excerpt fix.</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Task</th>
+            <th scope="col">Runs each</th>
+            <th scope="col">Steps</th>
+            <th scope="col">Cost</th>
+            <th scope="col">Largest context</th>
+          </tr>
+        </thead>
+        <tbody>
+          {firstRun.map((r) => (
+            <tr>
+              <th scope="row">{r.task}</th>
+              <td>{r.runs}</td>
+              <td>{r.steps}</td>
+              <td>{r.cost}</td>
+              <td>{r.ctx}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </details>
+</ArticleFigure>
+
+<style>
+  .legend { display: flex; flex-wrap: wrap; gap: .6rem 1.2rem; list-style: none; margin: 0 0 1.2rem; padding: 0; font-size: .78rem; color: #d9cde8; }
+  .legend li { display: inline-flex; align-items: center; gap: .45rem; margin: 0; }
+  .swatch { width: .75rem; height: .75rem; border-radius: 3px; flex: none; }
+  .plain { background: #8ae0c6; }
+  .ours { background: #c6adff; }
+  .orig { background: #f0cd8e; }
+
+  .groups { display: grid; gap: 1.05rem; }
+  .group { padding: .85rem 1rem; border: 1px solid #4e3f63; border-radius: 10px; background: #221a2f; }
+  h4 { margin: 0 0 .65rem; font-size: .92rem; line-height: 1.4; color: #f0eafa; }
+
+  .bars { display: grid; gap: .42rem; margin: 0; font-variant-numeric: tabular-nums; }
+  .bar-row { display: grid; grid-template-columns: 4.8rem minmax(0, 1fr) 4.2rem; align-items: center; gap: .6rem; font-size: .78rem; }
+  dt { color: #d0c0df; margin: 0; }
+  dd { margin: 0; }
+  .track { height: .58rem; border-radius: 4px; background: #372c47; overflow: hidden; }
+  .fill { display: block; height: 100%; border-radius: 4px; }
+  .val { text-align: right; color: #f0eafa; font: 600 .78rem/1.4 ui-monospace, monospace; }
+
+  details { margin-top: 1.15rem; border: 1px solid #665075; border-radius: 10px; overflow: hidden; background: #20182c; }
+  summary { cursor: pointer; padding: .8rem 1rem; font-weight: 600; font-size: .82rem; color: #e4d2ff; background: #2c213c; }
+  summary:hover { background: #362849; }
+  summary:focus-visible { outline: 2px solid #8ae0c6; outline-offset: -3px; }
+  .note { margin: .8rem 1rem .6rem; color: #c4b8d3; font-size: .78rem; line-height: 1.6; }
+  .table-wrap { overflow-x: auto; padding: 0 1rem .9rem; }
+  table { width: 100%; border-collapse: collapse; font-size: .76rem; font-variant-numeric: tabular-nums; }
+  th, td { text-align: left; padding: .48rem .55rem; border-bottom: 1px solid #463759; color: #e3daf0; vertical-align: top; }
+  thead th { color: #c6adff; font: 600 .7rem/1.4 ui-monospace, monospace; text-transform: uppercase; letter-spacing: .04em; }
+  tbody th { font-weight: 500; color: #f0eafa; }
+
+  @media (max-width: 480px) {
+    .bar-row { grid-template-columns: 4.1rem minmax(0, 1fr) 3.8rem; gap: .45rem; font-size: .74rem; }
+    .val { font-size: .73rem; }
+  }
+</style>

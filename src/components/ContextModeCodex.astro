@@ -1,0 +1,148 @@
+---
+import ArticleFigure from './ArticleFigure.astro';
+
+// Measured in docs/benchmarks.md ("Against the original, and with Codex"), 2026-12-17.
+// Codex 0.178.0 (default model), price units (k): fresh input = 1, cached input = 0.1, output = 8.
+interface Row {
+  task: string;
+  kind: 'short' | 'long';
+  without: number;
+  withoutNote: number | null;
+  ours: number;
+  oursNote: number | null;
+  original: number;
+}
+
+const rows: Row[] = [
+  { task: 'Failures in a log', kind: 'short', without: 14.9, withoutNote: 14.5, ours: 25.9, oursNote: 29.7, original: 26.9 },
+  { task: 'One-time deploy', kind: 'short', without: 13.8, withoutNote: 12.9, ours: 21.2, oursNote: 27.5, original: 28.4 },
+  { task: 'Mechanism from the code', kind: 'short', without: 52.7, withoutNote: null, ours: 59.9, oursNote: null, original: 57.7 },
+  { task: 'Diffs of eight commits', kind: 'short', without: 57.1, withoutNote: 46.7, ours: 60.6, oursNote: 73.7, original: 66.8 },
+  { task: 'Eleven outputs in one session', kind: 'long', without: 67.6, withoutNote: 39.0, ours: 63.1, oursNote: 34.8, original: 29.9 },
+];
+
+const scaleMax = 75;
+const pct = (v: number) => `${((v / scaleMax) * 100).toFixed(2)}%`;
+const fmt = (v: number | null) => (v === null ? 'Not measured' : `${v.toFixed(1)}k`);
+---
+
+<ArticleFigure
+  id="codex-price-units"
+  label="Codex 0.178.0 · Assumed price units (lower is cheaper)"
+  title="Short tasks paid a tool tax; one sentence closed most of the long-session gap."
+  caption="Codex does not report a dollar price. Units use an assumed ratio: fresh input 1, cached input 0.1, output 8. Shared scale from 0 to 75k units, 2 runs per cell (6 for plain, ours and original on deploy; 4 for the note deploy cells). Blank cells in the source table are shown as Not measured."
+>
+  <div class="codex-viz">
+    <fieldset class="filter" aria-label="Filter Codex tasks">
+      <legend class="sr-only">Choose which Codex tasks to view</legend>
+      <label class="tab"><input type="radio" name="codex-view" value="all" checked /><span>All five tasks</span></label>
+      <label class="tab"><input type="radio" name="codex-view" value="short" /><span>Short tasks</span></label>
+      <label class="tab"><input type="radio" name="codex-view" value="long" /><span>Eleven-output session</span></label>
+    </fieldset>
+
+    <ul class="legend" aria-label="Series key">
+      <li><span class="swatch plain" aria-hidden="true"></span>Plain Codex</li>
+      <li><span class="swatch plain-note" aria-hidden="true"></span>Plain + 1-sentence note</li>
+      <li><span class="swatch ours" aria-hidden="true"></span>context-mode-rs</li>
+      <li><span class="swatch ours-note" aria-hidden="true"></span>Ours + note</li>
+      <li><span class="swatch orig" aria-hidden="true"></span>Original (2.2.21)</li>
+    </ul>
+
+    <div class="groups">
+      {rows.map((row) => (
+        <section class={`group kind-${row.kind}`}>
+          <h4>
+            {row.task}
+            {row.kind === 'long' && <span class="badge">11 outputs, up to 15 KB each</span>}
+          </h4>
+          <dl class="bars">
+            <div class="bar-row">
+              <dt>Plain</dt>
+              <dd class="track" aria-hidden="true"><span class="fill plain" style={`width: ${pct(row.without)}`}></span></dd>
+              <dd class="val">{fmt(row.without)}</dd>
+            </div>
+            <div class="bar-row">
+              <dt>Plain + note</dt>
+              <dd class="track" aria-hidden="true">{row.withoutNote !== null && <span class="fill plain-note" style={`width: ${pct(row.withoutNote)}`}></span>}</dd>
+              <dd class:list={['val', { unknown: row.withoutNote === null }]}>{fmt(row.withoutNote)}</dd>
+            </div>
+            <div class="bar-row">
+              <dt>Ours</dt>
+              <dd class="track" aria-hidden="true"><span class="fill ours" style={`width: ${pct(row.ours)}`}></span></dd>
+              <dd class="val">{fmt(row.ours)}</dd>
+            </div>
+            <div class="bar-row">
+              <dt>Ours + note</dt>
+              <dd class="track" aria-hidden="true">{row.oursNote !== null && <span class="fill ours-note" style={`width: ${pct(row.oursNote)}`}></span>}</dd>
+              <dd class:list={['val', { unknown: row.oursNote === null }]}>{fmt(row.oursNote)}</dd>
+            </div>
+            <div class="bar-row">
+              <dt>Original</dt>
+              <dd class="track" aria-hidden="true"><span class="fill orig" style={`width: ${pct(row.original)}`}></span></dd>
+              <dd class="val">{fmt(row.original)}</dd>
+            </div>
+          </dl>
+        </section>
+      ))}
+    </div>
+
+    <details>
+      <summary>What the one-sentence note said and what was adjusted</summary>
+      <div class="notes">
+        <p><strong>Without a tool:</strong> one sentence in <code>AGENTS.md</code> telling Codex to filter long output with <code>grep</code>, <code>tail</code>, or a script.</p>
+        <p><strong>With context-mode-rs:</strong> one sentence telling Codex to run long output through <code>ctx_execute</code> (ours cannot replace output in Codex and its own instructions did not ask for <code>ctx_execute</code>).</p>
+        <p><strong>Tool loading:</strong> our Codex entries normally leave tools deferred while the original sets <code>omit_tools_from = ["deferred"]</code>. For these runs we added that line to ours by hand so both tools ran under the same condition.</p>
+      </div>
+    </details>
+  </div>
+</ArticleFigure>
+
+<style>
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+  .filter { display: flex; flex-wrap: wrap; gap: .5rem; border: 0; margin: 0 0 1rem; padding: 0; }
+  .tab { position: relative; display: inline-flex; cursor: pointer; }
+  .tab input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .tab span { padding: .42rem .8rem; border-radius: 999px; border: 1px solid #6a5680; background: #261d35; color: #dcd0ec; font-size: .78rem; font-weight: 600; line-height: 1.3; }
+  .tab input:checked + span { background: #3d2c56; border-color: #c6adff; color: #f6f1ff; }
+  .tab input:focus-visible + span { outline: 2px solid #8ae0c6; outline-offset: 2px; }
+
+  .codex-viz:has(input[value="short"]:checked) .kind-long { display: none; }
+  .codex-viz:has(input[value="long"]:checked) .kind-short { display: none; }
+
+  .legend { display: flex; flex-wrap: wrap; gap: .5rem 1.1rem; list-style: none; margin: 0 0 1.15rem; padding: 0; font-size: .76rem; color: #d9cde8; }
+  .legend li { display: inline-flex; align-items: center; gap: .4rem; margin: 0; }
+  .swatch { width: .75rem; height: .75rem; border-radius: 3px; flex: none; }
+  .plain { background: #74a9e8; }
+  .plain-note { background: #8ae0c6; }
+  .ours { background: #c6adff; }
+  .ours-note { background: #e89cd8; }
+  .orig { background: #f0cd8e; }
+
+  .groups { display: grid; gap: 1rem; }
+  .group { padding: .85rem 1rem; border: 1px solid #4e3f63; border-radius: 10px; background: #221a2f; }
+  h4 { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .4rem; margin: 0 0 .65rem; font-size: .92rem; line-height: 1.4; color: #f0eafa; }
+  .badge { font: 600 .67rem/1.4 ui-monospace, monospace; color: #8ae0c6; background: #1e3834; padding: .15rem .45rem; border-radius: 5px; }
+
+  .bars { display: grid; gap: .38rem; margin: 0; font-variant-numeric: tabular-nums; }
+  .bar-row { display: grid; grid-template-columns: 6.4rem minmax(0, 1fr) 5.6rem; align-items: center; gap: .55rem; font-size: .76rem; }
+  dt { color: #d0c0df; margin: 0; }
+  dd { margin: 0; }
+  .track { height: .54rem; border-radius: 4px; background: #372c47; overflow: hidden; }
+  .fill { display: block; height: 100%; border-radius: 4px; }
+  .val { text-align: right; color: #f0eafa; font: 600 .76rem/1.4 ui-monospace, monospace; }
+  .val.unknown { color: #b7aac8; font-weight: 500; font-family: system-ui, sans-serif; font-size: .72rem; }
+
+  details { margin-top: 1.15rem; border: 1px solid #665075; border-radius: 10px; overflow: hidden; background: #20182c; }
+  summary { cursor: pointer; padding: .8rem 1rem; font-weight: 600; font-size: .82rem; color: #e4d2ff; background: #2c213c; }
+  summary:hover { background: #362849; }
+  summary:focus-visible { outline: 2px solid #8ae0c6; outline-offset: -3px; }
+  .notes { padding: .85rem 1rem; display: grid; gap: .55rem; }
+  .notes p { margin: 0; color: #cfc2df; font-size: .78rem; line-height: 1.6; }
+  .notes strong { color: #f0eafa; }
+  .notes code { font-family: ui-monospace, monospace; font-size: .75rem; color: #8ae0c6; background: #2b223a; padding: .08rem .3rem; border-radius: 4px; }
+
+  @media (max-width: 500px) {
+    .bar-row { grid-template-columns: 5.5rem minmax(0, 1fr) 4.8rem; gap: .4rem; font-size: .72rem; }
+    .val { font-size: .71rem; }
+  }
+</style>
