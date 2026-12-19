@@ -1,0 +1,39 @@
+---
+import { Image } from "astro:assets";
+import ArticleFigure from "./ArticleFigure.astro";
+import before from "../assets/hafenkrone-engine/town-three.jpg";
+import after from "../assets/hafenkrone-engine/town-rust.jpg";
+
+// Both captures: the lab "town" island, 1440 × 900 headless Chromium with
+// SwiftShader WebGL, interface hidden. See docs/hafenkrone-engine-evidence.md.
+const shots = [
+  { image: before, tag: "1.0 · Three.js", alt: "The mill district in Hafenkrone 1.0: chapel, windmill and guildhall beside a deep blue sea, with dark smudged shadows across the cobbles." },
+  { image: after, tag: "1.1 · Rust", alt: "The same mill district in Hafenkrone 1.1, slightly closer: brighter cobbles, a turquoise sea with foam along the beach, and crisper roof tiles." },
+];
+---
+<ArticleFigure
+  id="same-town"
+  label="Mill district · same save · WebGL in both"
+  title="The same street, drawn by two engines"
+  caption="Hafenkrone 1.0.0 (commit e70ba34, Three.js) against the 1.1 preview (1.1.0-rust.11, Rust engine). Both captures use the same sample island, a software WebGL renderer in headless Chromium at 1440 × 900 and the interface hidden. The camera in the 1.1 picture sits a little closer. The Rust engine normally starts on WebGPU; this picture shows its WebGL path."
+>
+  <div class="pair">
+    {shots.map(({ image, tag, alt }) => (
+      <figure>
+        <a href={image.src}>
+          <Image src={image} {alt} widths={[640, 1000, 1440]} sizes="(max-width: 700px) 100vw, 680px" loading="lazy" decoding="async" />
+        </a>
+        <figcaption>{tag}</figcaption>
+      </figure>
+    ))}
+  </div>
+</ArticleFigure>
+<style>
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; }
+  .pair figure { margin: 0; }
+  .pair a { display: block; border-radius: 10px; overflow: hidden; }
+  .pair a:focus-visible { outline: 2px solid var(--figure-gold); outline-offset: 3px; }
+  .pair img { display: block; width: 100%; height: auto; }
+  .pair figcaption { margin-top: .5rem; font: 650 .72rem/1.5 ui-monospace, monospace; letter-spacing: .06em; text-transform: uppercase; color: var(--figure-mint); }
+  @media (max-width: 640px) { .pair { grid-template-columns: 1fr; } }
+</style>

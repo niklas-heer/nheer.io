@@ -1,0 +1,70 @@
+---
+import ArticleFigure from './ArticleFigure.astro';
+
+// Means of three alternating runs on a MacBook Air (M4), Chrome 159, 1180 × 820,
+// full CPU speed. Town and city average five camera modes each.
+// Raw data: Hafenkrone bench run of 19 December 2026 (see docs/hafenkrone-engine-evidence.md).
+const scenes = [
+  { name: 'Sample town', detail: 'five camera views', before: 3.14, after: 2.14 },
+  { name: 'City, 851 buildings', detail: 'five camera views', before: 3.45, after: 2.82 },
+  { name: 'Market rush, 10,000 residents', detail: 'following a street tour', before: 4.44, after: 3.07 },
+];
+const max = 5;
+const pct = (v: number) => `${(v / max) * 100}%`;
+const saving = (s: { before: number; after: number }) => Math.round((1 - s.after / s.before) * 100);
+---
+<ArticleFigure
+  id="engine-gain"
+  label="MacBook Air · Apple M4 · Chrome 159 · 60 Hz display"
+  title="Main-thread time per frame, before and after the new engine"
+  caption="Mean CPU time per frame over 300 frames, averaged over three runs per version, alternating 1.0.0 and 1.1.0 on the same machine on 19 December 2026. Both versions held 60 frames a second in every scene, so the gain is headroom rather than a higher frame rate. A control run of 1.1.0 with the old Three.js renderer cost about as much as 1.0, so the renderer accounts for nearly all of the difference. Other apps were running on the Mac; run-to-run spread was mostly under 0.3 ms. GPU time was not measured."
+>
+  <p class="legend">
+    <span><i class="key before" aria-hidden="true"></i>1.0 · Three.js</span>
+    <span><i class="key after" aria-hidden="true"></i>1.1 · Rust on WebGPU</span>
+    <span class="scale">Scale 0–{max} ms</span>
+  </p>
+  <dl class="bench">
+    {scenes.map(s => (
+      <div class="scene">
+        <dt>{s.name} <small>{s.detail}</small></dt>
+        <dd class="pair">
+          <div class="bar-row">
+            <span class="ver">1.0</span>
+            <span class="track" aria-hidden="true"><span class="bar before" style={`width: ${pct(s.before)}`}></span></span>
+            <span class="value">{s.before.toFixed(2)} ms</span>
+          </div>
+          <div class="bar-row">
+            <span class="ver">1.1</span>
+            <span class="track" aria-hidden="true"><span class="bar after" style={`width: ${pct(s.after)}`}></span></span>
+            <span class="value">{s.after.toFixed(2)} ms</span>
+          </div>
+        </dd>
+        <dd class="saving">{saving(s)}% less main-thread time</dd>
+      </div>
+    ))}
+  </dl>
+</ArticleFigure>
+<style>
+  .legend { display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; align-items: center; margin: 0 0 1.2rem; color: #e3daf0; font-size: .8rem; }
+  .legend span { display: inline-flex; align-items: center; gap: .45rem; }
+  .legend .scale { margin-left: auto; color: #bfb1ce; font: .72rem/1.6 ui-monospace, monospace; }
+  .key { display: inline-block; width: .9rem; height: .55rem; border-radius: 2px; }
+  .bench { display: grid; gap: 1.3rem; margin: 0; }
+  .scene dt { color: #f0eafa; font-size: .88rem; margin-bottom: .45rem; }
+  .scene dt small { color: #bfb1ce; font-size: .74rem; margin-left: .35rem; }
+  .scene dd { margin: 0; }
+  .pair { display: grid; gap: .3rem; }
+  .bar-row { display: grid; grid-template-columns: 2.2rem minmax(0, 1fr) 4.6rem; gap: .6rem; align-items: center; }
+  .ver { color: #bfb1ce; font: 600 .72rem/1 ui-monospace, monospace; }
+  .track { height: .8rem; border-radius: 4px; background: #2e2639; overflow: hidden; }
+  .bar { display: block; height: 100%; border-radius: 4px; }
+  .before, .key.before { background: repeating-linear-gradient(135deg, #8d7aa8 0 4px, #6f5f88 4px 8px); }
+  .after, .key.after { background: linear-gradient(90deg, #a78adf, #8ae0c6); }
+  .value { color: #c6adff; font: 600 .8rem/1 ui-monospace, monospace; text-align: right; }
+  .saving { margin-top: .4rem !important; color: #8ae0c6; font: 600 .76rem/1.5 ui-monospace, monospace; }
+  @media (max-width: 420px) {
+    .legend .scale { margin-left: 0; }
+    .bar-row { grid-template-columns: 2rem minmax(0, 1fr) 4.2rem; gap: .45rem; }
+  }
+</style>

@@ -1,0 +1,194 @@
+---
+title: "How Hafenkrone got its own graphics engine"
+description: "I decided to keep Three.js for the next version of my island city builder. Twenty-one hours later, coding agents had shipped version 1.1 with a Rust engine instead. Here's what changed in between."
+date: "2026-12-19T12:00:00+01:00"
+icon: ":anchor:"
+tags: ["games", "rust", "webgpu", "web"]
+draft: false
+lang: "en"
+inky:
+  - section: "intro"
+    comment: "Decision record, 04:41: final. Decision record, 15:22: final, but with Rust."
+  - section: "what-the-engine-actually-does"
+    comment: "Patch note: the simulation can run without a screen. The renderer has asked for the same arrangement."
+  - section: "a-bake-off-that-said-no"
+    comment: "Bevy requested 257 MiB to look at a town. The town has 851 buildings and an opinion about this."
+  - section: "closing-the-gap-by-lunchtime"
+    comment: "New achievement! Revisit Conditions Met. Unlocked before the coffee from the last decision went cold."
+  - section: "who-wrote-the-engine"
+    comment: "Council verdict after four rounds: 9.3 and 9 out of 10. The sound was muted before it could vote."
+  - section: "one-island-two-ways-to-draw-it"
+    comment: "The WebGL build is six times larger and waits in the cache in case the small one has a bad day."
+  - section: "eleven-preview-builds"
+    comment: "HTTP 200: technically a success. The browser received a lovely web page where its script should have been."
+  - section: "what-the-new-engine-buys"
+    comment: "Agent estimate: 3.3 times faster. MacBook measurement: 1.5. Estimate quietly withdrawn from the patch notes."
+---
+
+import ArticleFlow from '../../../components/ArticleFlow.astro';
+import ArticleComparison from '../../../components/ArticleComparison.astro';
+import ArticleMetrics from '../../../components/ArticleMetrics.astro';
+import MermaidDiagram from '../../../components/MermaidDiagram.astro';
+import HafenkroneEngineCompare from '../../../components/HafenkroneEngineCompare.astro';
+import HafenkroneBenchChart from '../../../components/HafenkroneBenchChart.astro';
+import harbour from '../../../assets/hafenkrone-engine/harbour.jpg';
+import rush from '../../../assets/hafenkrone-engine/market-rush.jpg';
+
+[Hafenkrone](https://hafenkrone.heer.family/?lang=en) is a peaceful island city builder I made for my dad's iPad. You lay roads, keep the weavers supplied with wool and watch carts take cloth to the warehouse. It runs in the browser, in German or English. I wrote about [how the first version came together](/posts/2026/12/2026-12-15_hafenkrone/) earlier this week.
+
+At 4:11 on Wednesday morning I published 1.0. Half an hour later I wrote down a decision: version 1.1 would keep drawing the island with Three.js.
+
+Twenty-one hours after that decision, 1.1.0 was live. It draws the island with its own engine, written in Rust. Three.js is gone from the game. I didn't type that engine myself. Coding agents did, in one long conversation that I steered.
+
+<img src={harbour.src} width={harbour.width} height={harbour.height} alt="The Hafenkrone harbour in version 1.1: a merchant ship at the quay with its hull reflected in turquoise water, a red and white lighthouse, and a town of red roofs behind." />
+
+<small>The harbour test island, drawn by the new engine (1.1 preview, WebGL path).</small>
+
+## What the engine actually does
+
+Hafenkrone has two halves. The simulation decides what happens: which cart picks up which wool, when a house runs out of fish, where a resident walks after work. It ticks four times a second at normal speed and never needs a screen.
+
+The renderer turns that state into pixels, about 60 times a second. It knows where the camera is, what the sun is doing and how the sea should ripple. Up to 1.0 that was [Three.js](https://threejs.org/), a popular JavaScript library for 3D graphics in the browser. It sits on WebGL, the graphics interface browsers have offered for over a decade.
+
+Browsers now also offer WebGPU, a newer interface that hands more of the work to the graphics chip with less bookkeeping on the main thread. [wgpu](https://wgpu.rs/) is a Rust library that speaks WebGPU, and it can also fall back to WebGL 2. Rust compiles to WebAssembly, so the browser can run it next to the game's TypeScript.
+
+That's the new engine: a Rust crate built on wgpu, compiled to WebAssembly, drawing the island the TypeScript game describes.
+
+## A bake-off that said no
+
+On Tuesday night the agents set up a lab to compare three ways to draw the same city: Three.js, plain wgpu, and [Bevy](https://bevy.org/), a full Rust game engine. Each viewer replayed the same 180 camera positions over 900,168 triangles of town.
+
+All three stayed close to the display's 60 Hz limit on my MacBook Air. Bevy took 257 MiB of WebAssembly memory for the scene. The wgpu viewer took 85 MiB. In the live game, a frame cost 3.66 ms of main-thread time with Three.js and 3.19 ms with wgpu.
+
+The lab notes ended bluntly: "The current graphics comparison cannot justify replacing Three.js."
+
+A second round followed around the 1.0 release. It compared the released Three.js renderer, two improved Three.js versions, a Three.js WebGPU port and the Rust renderer, all on an 851-building city with an orbiting camera.
+
+<ArticleComparison
+  id="cpu-per-frame"
+  label="City · 851 buildings · Apple M4 · Chrome 159"
+  title="Main-thread time per frame in the city scene"
+  unit="ms"
+  caption="Mean CPU time per frame over 180 frames at 1180 × 820, measured on 16 December 2026 at commit a6da535 while other work ran on the Mac. Every case held a 95th-percentile frame interval of 16.7 or 16.8 ms, the 60 Hz limit. The Rust renderer drew simpler traffic, people and effects at this point, so its number is not a like-for-like result."
+  items={[
+    { label: 'Three.js WebGL (1.0)', value: 5.62 },
+    { label: 'Three.js with GPU crowds and trees', value: 5.25 },
+    { label: 'Three.js with new sea and sky', value: 4.29 },
+    { label: 'Three.js on WebGPU', value: 5.78, detail: 'Kept more of the picture, with differences in shadows, stars and street views.' },
+    { label: 'Rust and wgpu', value: 1.70, detail: 'Older traffic, simpler people, fewer effects.' }
+  ]}
+/>
+
+The Rust renderer used less than a third of the CPU time. It also drew less. Simpler people, the older traffic, fewer effects. Comparing those two numbers is like timing a cook who skips the dessert.
+
+Everything already hit 60 frames a second on a fast laptop, and nobody had tried an iPad. So the [decision record](https://github.com/niklas-heer/hafenkrone/blob/main/decisions/2026-12-16_034124154_keep-the-island-on-three-js-webgl-for-1-1.md) kept Three.js for 1.1. It also said when to look again: once the alternatives draw comparable traffic and effects, and once sustained testing on a physical iPad shows a benefit.
+
+## Closing the gap by lunchtime
+
+The first of those two conditions was a to-do list, and the agents worked through it that morning.
+
+<ArticleFlow
+  id="engine-day"
+  label="Wednesday 16 to Thursday 17 December 2026"
+  title="From 'keep Three.js' to a release without it"
+  caption="Times from the Hafenkrone commit history, decision records and the agent conversation, in Central European Time. 98 commits separate the bake-off from the 1.1.0 release notes."
+  steps={[
+    { label: '04:41', title: 'Keep Three.js for 1.1', detail: 'Half an hour after 1.0 ships, the decision record names the conditions for revisiting it.' },
+    { label: '04:52 – 12:30', title: 'Rust catches up', detail: 'Textured islands, changing sails, a reflective sea, walkers with arms and legs, handcarts, workshops and weather.' },
+    { label: '12:30', title: 'A separate preview', detail: 'The Rust island goes online with its own server, database and saves, so testing it cannot touch real islands.' },
+    { label: '15:22', title: 'Try WebGPU first', detail: 'I ask what is left before switching to Rust completely. A new proposal follows: start on Rust and WebGPU, and keep WebGL for recovery.' },
+    { label: '17:29', title: 'No Three.js left', detail: 'Both graphics paths draw with Rust. Three.js stays only in the developer lab as a reference.' },
+    { label: '02:23', title: '1.1.0 is live', detail: 'After eleven preview builds, the release goes out with notes in German and English. Saves and accounts carry over.' }
+  ]}
+/>
+
+By lunchtime the Rust renderer drew the harbour with its reflections, the walking crowds with their arms and legs, the handcarts and the workshops. At 15:09 I asked the question that changed the plan: "what's left before we can switch over to rust completely?" The answer was a short list, and I told the agents to do all of it in parallel. A few minutes later a [new proposal](https://github.com/niklas-heer/hafenkrone/blob/main/decisions/2026-12-16_142232298_try-rust-webgpu-first-and-keep-webgl-for-recovery.md) turned the old decision around: start on Rust and WebGPU, and keep WebGL for when that fails.
+
+Why the change of mind? I wanted more performance out of the game, and I liked the idea of an engine built for exactly this game, one we can keep tuning for years. And once Rust was doing part of the drawing, I wanted it to do all of it.
+
+Every time JavaScript hands work to WebAssembly, it pays a small toll at the border: a call across, and data copied or translated on the way. Big batches of work make that toll worth paying. Lots of small crossings don't. The agents had measured exactly that on Tuesday: a wave-height function compiled to WebAssembly and called once per point was slower than the plain TypeScript version. The hybrid preview still used Three.js to build the models and animation poses that Rust then drew, so it paid the toll without collecting the full benefit. If Rust was going to make the game faster, it had to own all of the drawing.
+
+Here's one street from the sample town in both versions.
+
+<HafenkroneEngineCompare />
+
+The layout is identical because the simulation and the save are the same. The stone is brighter, the water is lighter and foam runs along the beach. The chapel and windmill are new models from later that evening, which isn't really the renderer's credit, but it's where you notice it first.
+
+## Who wrote the engine
+
+All of this happened in one conversation with coding agents in [T3 Code](https://t3.codes/), the app I also used for the first version. It started on Tuesday evening with one line from me: "could rust and wasm improve performance?"
+
+The first answer was a careful no: "I wouldn't rewrite Hafenkrone in Rust right now." The simulation took about 2% of the measured CPU time, so a faster simulation alone wouldn't buy much. The agent suggested measuring before rewriting, which is roughly what the bake-off then did.
+
+Over the next 30 hours the conversation ran for 84 turns. Until Wednesday evening Codex led it, most likely with GPT-6.3 Astra, and handed side jobs to Claude Opus and Gemini Neon. Neon did much of the performance digging as one of those helpers, for example chasing the stalls in the market rush. At 19:34 I wrote "There is a bit of stutter. Can we make the performance five times as fast?" and moved the conversation itself to Gemini 4 Neon, which took it to the release. Before 1.1.0 went out, two more models reviewed close-up screenshots, shaders and gameplay as a small council. GPT-6.3 Astra and Claude Fable 5.2 went four rounds before both approved.
+
+My part was choosing what came next and testing on real devices. Some of my most important instructions were short. "let's do all three in parallel" started the switch. "Deactivate the sound. It's super annoying" came while an automated browser test played the game's sounds through my speakers.
+
+## One island, two ways to draw it
+
+Not every browser has WebGPU, and a graphics chip can drop out mid-game when an iPad switches apps. So the Rust renderer is built twice: once for WebGPU and once for WebGL 2. Both draw the same scene, which a shared TypeScript module describes.
+
+<MermaidDiagram
+  id="engine-layout"
+  label="Hafenkrone 1.1 · who does what"
+  title="The game keeps the clock; Rust plans the streets and draws the island"
+  description="TypeScript keeps the island clock, rules and saves, and asks two Rust WebAssembly modules for daily routes and for path, cart and economy work. A TypeScript scene module describes what to draw. The Rust renderer draws it with WebGPU, or with a separate WebGL 2 build when WebGPU is missing, the player picks it or the device fails."
+  caption="Simplified from the Hafenkrone 1.1.0 README and decision records. Module sizes are the uncompressed files on the production site on 19 December 2026."
+  code={`flowchart TB
+  clock["TypeScript · island clock, rules, saves"]
+  mobility["Rust · daily route planner in a Web Worker"]
+  sim["Rust · paths, carts, summaries"]
+  scene["TypeScript · scene of buildings, people, sea"]
+  gpu["Rust renderer for WebGPU · 423 KB"]
+  gl["Rust renderer for WebGL 2 · 2.56 MB"]
+  mobility <--> clock
+  sim <--> clock
+  clock --> scene
+  scene --> gpu
+  scene -. fallback .-> gl`}
+/>
+
+The WebGL build is six times larger. As far as I can tell, that's because wgpu has to bring along its own translation from WebGPU-style shaders to WebGL, which a WebGPU browser does itself. Browsers with WebGPU never download it until they need it. The offline copy of the game keeps both, so the fallback also works on a ferry.
+
+The important rule sits in the proposal: "A graphics failure must never reset the simulation." If WebGPU stops, the WebGL build picks up the same island at the same tick. When I return from another app on the iPad, the game gives the view time to come back instead of reloading.
+
+<ArticleMetrics
+  id="engine-size"
+  label="Hafenkrone 1.1.0 · source and download"
+  title="What the new engine adds up to"
+  caption="Line counts from the repository at abf3955, excluding test files. Download sizes are the uncompressed WebAssembly files served by hafenkrone.heer.family on 19 December 2026."
+  metrics={[
+    { label: 'Rust renderer', value: '9,120', unit: 'lines', detail: 'Rust and WGSL shaders in crates/renderer.' },
+    { label: 'Shared scene', value: '4,343', unit: 'lines', detail: 'TypeScript describing what to draw, used by both builds.' },
+    { label: 'WebGPU module', value: '423', unit: 'KB', detail: 'Loaded on every start with WebGPU.' },
+    { label: 'WebGL 2 module', value: '2.56', unit: 'MB', detail: 'Loaded only when needed; cached for offline play.' }
+  ]}
+/>
+
+## Eleven preview builds
+
+Between the separate preview and the release, I published eleven preview builds, from `1.1.0-rust.1` to `1.1.0-rust.11`. Each one shipped its own release notes inside the game, so the device showed which build was running.
+
+Some of them were about looks: sculpted windmills and chapels, textures at four times the detail, smoother people whose lanterns glow at night instead of the whole person. Others were about not falling over. Rust.6 added a performance overlay with a frame graph you can read with a thumb. Rust.7 learned to come back after an app switch or a rotation. Rust.8 cached the static shadows and skipped work for people the camera can't see.
+
+The most instructive bug had nothing to do with graphics. During the rollout, a fresh browser asked for some of the new scripts and received the page's HTML shell instead, with a cheerful HTTP 200. The game's offline installer now rejects those responses. A successful upload doesn't mean the new version is playable.
+
+<img src={rush.src} width={rush.width} height={rush.height} alt="A dense district of red-roofed, half-timbered houses, windmills and striped market stalls, with hundreds of small residents walking along cobbled streets." />
+
+<small>The market rush test island: 10,000 residents in 418 houses, drawn by the new engine (1.1 preview, WebGL path).</small>
+
+## What the new engine buys
+
+So what did the switch buy? For this post I had an agent on my MacBook Air build 1.0.0 and 1.1.0 side by side and run the game's own benchmark on both. Same machine, same scenes, same camera paths, three runs each, alternating between the versions so that heat or a busy background app couldn't favour one side.
+
+<HafenkroneBenchChart />
+
+Nothing looks faster on this laptop, because both versions already reach the display's 60 frames a second. The gain is headroom. A frame in the sample town costs 2.1 ms of main-thread time instead of 3.1. A slower iPad or a bigger city gets to spend the difference.
+
+During the build, an agent had told me the new engine was "about 3.3x faster on CPU". The careful rerun says 1.2 to 1.5 times per scene at full speed. That's still a good result, just a smaller one, and it's the one I'll quote.
+
+Chrome can also slow its CPU down four times, a rough stand-in for a slower tablet. That emulation hit the two versions unevenly, so I'm leaving those numbers out of the chart. One result is clear anyway: in the market rush, 1.0 dropped to about 56 frames a second and 1.1 held 60. The WebGL 2 fallback costs a little more than WebGPU, 2.7 ms against 2.2 ms per frame in the town, and also stayed at 60.
+
+The iPad got its own test on Wednesday night. On my iPad mini the preview felt smooth, with no lag and no spikes. My message to the agent at the time was "60 FPS, really smooth, with very nice zooming." That's still not the measured 72-second run the decision record asks for, with heat, rotation and backgrounding. That test is built into the [preview](https://hafenkrone-rust.heer.family/?island=rush&measure=1&lang=en): it turns the camera through the market three times and shows the frame intervals, and **Restart with WebGL** runs it again on the same island. If you have an iPad nearby, I'd like to know what it says.
+
+My dad has played 1.1 by now. He likes it. I don't think he noticed that anything had changed.
