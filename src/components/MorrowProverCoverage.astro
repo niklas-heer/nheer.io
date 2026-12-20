@@ -1,0 +1,129 @@
+---
+import ArticleFigure from './ArticleFigure.astro';
+
+// Measured run times from morrow-lang/morrow decisions/2026-12-19_232422294_keep-kani-proofs-of-prover-arithmetic.md
+// and hub/facts/kani-rust-model-checking.md (Kani 0.68.0, verified 2026-12-20).
+const timings = [
+  { label: 'Fast set (24 proofs, local -j 4)', value: '78 s', detail: '3.2 GB peak RAM', tone: 'positive' },
+  { label: 'Fast set on GitHub ubuntu-24.04', value: '1m 37s', detail: 'includes ~15 s Kani install', tone: 'positive' },
+  { label: 'Full set (27 proofs, GitHub)', value: '8m 17s', detail: 'adds /, %, UTF-8 harnesses', tone: 'neutral' },
+  { label: 'Interval * (ends within ±128)', value: '> 9m', detail: 'timed out, not verified', tone: 'negative' },
+];
+---
+
+<ArticleFigure
+  id="kani-prover-coverage"
+  label="Measured with Kani 0.68.0 · 270 of 5,400 prover lines"
+  title="What Kani proved in Morrow's static prover, and where the solver stopped."
+  caption="Switch tabs to inspect each part of crates/morrow-compiler/src/prove/proofs.rs and variants/proofs.rs. Fast proofs run on pull requests that touch the prover; bounded /, % and UTF-8 proofs run weekly under cfg(kani_full). Run times were measured on a 16-core workstation (-j 4) and on GitHub ubuntu-24.04 runners (2026-12-20)."
+>
+  <div class="kani-viz">
+    <fieldset class="modes" aria-label="Choose prover area">
+      <legend class="sr-only">Inspect what Kani proves in each part of Morrow's static prover</legend>
+      <label class="tab"><input type="radio" name="kani-area" value="arith" checked /><span>1. Full i64 math (18)</span></label>
+      <label class="tab"><input type="radio" name="kani-area" value="divrem" /><span>2. Div, rem &amp; UTF-8 (3 slow)</span></label>
+      <label class="tab"><input type="radio" name="kani-area" value="variants" /><span>3. 256-bit variant sets (6)</span></label>
+      <label class="tab"><input type="radio" name="kani-area" value="wall" /><span>4. Unverified (5,100+ lines)</span></label>
+    </fieldset>
+
+    <div class="panel panel-arith">
+      <div class="panel-head">
+        <span>Full 64-bit integer intervals &amp; string lengths</span>
+        <span class="badge positive">Proved on every PR · under 5 s each</span>
+      </div>
+      <ul class="facts">
+        <li><strong>Scope:</strong> <code>+</code>, <code>-</code>, unary <code>-</code>, ordering and <code>==</code> comparisons, interval joins, branch narrowing (including <code>!=</code>), <code>for</code> range variables, <code>byte_len()</code>, <code>char_len()</code>, and edge divisors in <code>[-2, 2]</code>.</li>
+        <li><strong>Guarantee:</strong> Every input in <code>i64::MIN..=i64::MAX</code> is checked. The prover never panics on VM traps (such as <code>i64::MIN / -1</code> or division by zero), and whenever the VM returns a value, the prover's interval contains it.</li>
+        <li><strong>Caveat:</strong> Most harnesses allow returning "unknown" (<code>Shape::Top</code>), so they catch wrong facts, not lost precision. The <code>char_len()</code> path for an exact string literal is not covered.</li>
+      </ul>
+    </div>
+
+    <div class="panel panel-divrem">
+      <div class="panel-head">
+        <span>Symbolic division, remainder &amp; UTF-8 length rules</span>
+        <span class="badge neutral">Proved weekly (cfg(kani_full)) · 2–8 min each</span>
+      </div>
+      <ul class="facts">
+        <li><strong>Scope:</strong> <code>/</code> and <code>%</code> with any divisor when both operand intervals lie inside <code>±32,768</code> (<code>±2^15</code>), plus the UTF-8 bound <code>ceil(n / 4) &lt;= chars &lt;= n</code> for strings up to 4 bytes.</li>
+        <li><strong>Why bounded:</strong> 64-bit division turns into a huge SAT formula. Restricting operands to <code>±2^15</code> still exercises every sign combination while finishing in 5 to 8 minutes per harness.</li>
+        <li><strong>Gap left open:</strong> Dividing a full-width <code>i64</code> interval by a constant like <code>3</code> is not covered by Kani.</li>
+      </ul>
+    </div>
+
+    <div class="panel panel-variants">
+      <div class="panel-head">
+        <span>256-bit enum variant sets (4 × u64 bitmask)</span>
+        <span class="badge positive">Proved on every PR · fast set</span>
+      </div>
+      <ul class="facts">
+        <li><strong>Scope:</strong> <code>set</code>, <code>below</code>, <code>len</code>, <code>is_empty</code>, <code>disjoint</code> (both directions), and the bitmask part of a join over every possible 256-bit set, plus <code>indices</code> on sets of 0 to 2 members.</li>
+        <li><strong>Review catch:</strong> The first <code>disjoint</code> proof checked only one direction, so an always-false implementation passed. Tightening it caught that planted bug immediately.</li>
+        <li><strong>Solver wall:</strong> Iterating over every set bit of a whole symbolic <code>u64</code> needed ~10 GB of RAM and stalled alongside other jobs; even narrowing it to 16 bits peaked at 11 GB, so larger sets stay out of the suite.</li>
+      </ul>
+    </div>
+
+    <div class="panel panel-wall">
+      <div class="panel-head">
+        <span>Interval multiplication &amp; stateful AST walking</span>
+        <span class="badge negative">Not proved by Kani · relies on simulation &amp; tests</span>
+      </div>
+      <ul class="facts">
+        <li><strong>Multiplication (<code>*</code>):</strong> No interval multiplication harness finished within 9 minutes, even when interval endpoints were capped at <code>±128</code> (<code>±2^7</code>).</li>
+        <li><strong>Program walk (~5,130 lines):</strong> Effect tracking, write summaries, loops, environment joins across branches, refinement tags, and payload facts all live outside Kani's 270-line slice.</li>
+        <li><strong>Concrete example:</strong> Commit <code>a51aef6</code> (a failing <code>match</code> guard mutating the matched record field) lived in that stateful walk. Kani could not see it; review and Workload 5 simulation caught it.</li>
+      </ul>
+    </div>
+
+    <div class="measured">
+      <h4>Measured Kani run times and walls</h4>
+      <dl class="rates">
+        {timings.map((item) => (
+          <div class="rate-card">
+            <dt>{item.label}</dt>
+            <dd class={`rate ${item.tone}`}>{item.value}</dd>
+            <p class="rate-detail">{item.detail}</p>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </div>
+</ArticleFigure>
+
+<style>
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+  .modes { display: flex; flex-wrap: wrap; gap: .5rem; border: 0; margin: 0 0 1.1rem; padding: 0; }
+  .tab { position: relative; display: inline-flex; cursor: pointer; }
+  .tab input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .tab span { padding: .42rem .8rem; border-radius: 999px; border: 1px solid #6a5680; background: #261d35; color: #dcd0ec; font-size: .78rem; font-weight: 600; line-height: 1.3; }
+  .tab input:checked + span { background: #3d2c56; border-color: #c6adff; color: #f6f1ff; }
+  .tab input:focus-visible + span { outline: 2px solid #8ae0c6; outline-offset: 2px; }
+
+  .panel { display: none; border: 1px solid #55446b; border-radius: 10px; background: #1d1629; overflow: hidden; }
+  .kani-viz:has(input[value="arith"]:checked) .panel-arith,
+  .kani-viz:has(input[value="divrem"]:checked) .panel-divrem,
+  .kani-viz:has(input[value="variants"]:checked) .panel-variants,
+  .kani-viz:has(input[value="wall"]:checked) .panel-wall { display: block; }
+
+  .panel-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .5rem; padding: .65rem .95rem; background: #2a203b; border-bottom: 1px solid #4d3d61; font: 600 .76rem/1.4 ui-monospace, monospace; color: #e7dff3; }
+  .badge { display: inline-block; padding: .16rem .55rem; border-radius: 5px; font-size: .7rem; font-weight: 600; }
+  .badge.positive { background: #203b36; color: #8ae0c6; }
+  .badge.neutral { background: #3b2f1f; color: #f0cd8e; }
+  .badge.negative { background: #412733; color: #ffb1bd; }
+
+  .facts { list-style: none; margin: 0; padding: .85rem 1rem; display: grid; gap: .65rem; font-size: .82rem; line-height: 1.65; color: #d8cce8; }
+  .facts li { margin: 0; padding-left: .75rem; border-left: 2px solid #58486e; }
+  .facts strong { color: #f0eafa; }
+  .facts code { font-family: ui-monospace, monospace; font-size: .77rem; color: #8ae0c6; background: #151020; border: 1px solid #3d2f54; padding: .06rem .3rem; border-radius: 4px; }
+
+  .measured { margin-top: 1.2rem; }
+  .measured h4 { margin: 0 0 .65rem; font-size: .82rem; color: #d0c0df; font-weight: 600; }
+  .rates { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; margin: 0; }
+  @media (max-width: 520px) { .rates { grid-template-columns: 1fr; } }
+  .rate-card { padding: .65rem .75rem; border: 1px solid #4e3f63; border-radius: 8px; background: #221a2f; }
+  .rate-card dt { font-size: .72rem; line-height: 1.4; color: #c9badc; margin: 0 0 .3rem; }
+  .rate-card dd { margin: 0; font: 700 1.05rem/1.3 ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+  .rate-detail { margin: .25rem 0 0; font-size: .7rem; line-height: 1.4; color: #b5a6c8; }
+  .rate.positive { color: #8ae0c6; }
+  .rate.negative { color: #ffb1bd; }
+  .rate.neutral { color: #f0cd8e; }
+</style>

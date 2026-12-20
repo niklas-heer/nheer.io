@@ -27,6 +27,7 @@ video:
   loop: false
 gallery: []
 posts:
+  - "/posts/2026/12/2026-12-20_proving-morrow-with-kani/"
   - "/posts/2026/12/2026-12-10_stopping-rogue-scripts-before-they-run/"
 highlights:
   - "Compile-time capability contracts (pure and uses)"

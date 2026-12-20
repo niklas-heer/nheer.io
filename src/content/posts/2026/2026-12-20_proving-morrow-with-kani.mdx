@@ -1,0 +1,180 @@
+---
+title: "How a young language earns trust"
+date: "2026-12-20T03:20:00+01:00"
+description: "A new scripting language does not have thirty years of production scars. Here is how Morrow went from 27.7 simulated years to 957, added 27 mathematical proofs with Kani, and where that trust still stops."
+tags:
+  - rust
+  - compilers
+  - verification
+  - testing
+  - open-source
+icon: ":microscope:"
+draft: false
+lang: "en"
+inky:
+  - section: "intro"
+    comment: "Trusting a language that hit 1.0 this week. Bold move, unless you brought 957 years of receipts."
+  - section: "from-277-years-to-957-years-of-testing"
+    comment: "349.5 million VM runs in two hours. Your laptop aged a millennium before lunch."
+  - section: "why-the-prover-had-to-earn-its-own-trust"
+    comment: "Skipping runtime checks works great until a wildcard binding quietly walks past the bouncer."
+  - section: "where-simulation-stops-and-proof-starts"
+    comment: "Random seeds love testing -5 and 100. i64::MIN has been waiting patiently since 1970."
+  - section: "what-the-27-proofs-guarantee-and-where-they-stop"
+    comment: "Interval multiplication asked for nine minutes and left the building. A 64-bit bitset ate 10 GB on the way out."
+  - section: "what-this-means-if-you-embed-morrow-today"
+    comment: "Four CI layers, two toolchains, and a Monday cron job that keeps division honest."
+---
+
+import GitHubRepo from '../../../components/GitHubRepo.astro';
+import ArticleMetrics from '../../../components/ArticleMetrics.astro';
+import ArticleComparison from '../../../components/ArticleComparison.astro';
+import ArticleFlow from '../../../components/ArticleFlow.astro';
+import MorrowProverCoverage from '../../../components/MorrowProverCoverage.astro';
+
+<GitHubRepo repo="morrow-lang/morrow" />
+
+Picking a young programming language to embed inside your own app is a real risk. When you embed Lua, you get thirty years of production scars: decades of users crashing the parser, finding integer overflows, and flushing out weird edge cases.
+
+[Morrow](/posts/2026/12/2026-12-10_stopping-rogue-scripts-before-they-run/) is my small, statically typed scripting language for plugins, typed configuration, and sandboxed AI tools. It hit 1.0 this month. If you are thinking about running untrusted plugins or strict configuration rules inside it, the first sane question is simple: **why should you trust a language this young?**
+
+You can't buy thirty years of production history overnight. What you can do is compress centuries of hostile execution into deterministic simulation, and replace guesswork with mathematical proof wherever a solver can reach.
+
+For Morrow 1.5.0, I pushed deterministic simulation from **27.7 simulated years** (10.1 million VM runs) up to **957 simulated years** (349.5 million VM runs). Then, on `main`, I added **27 mathematical proofs using Kani** to check the compiler's static prover across every possible 64-bit integer. That doesn't replace an independent third-party audit, and it doesn't prove every line of the compiler. It does mean you don't have to take my word for how the runtime and its type prover hold up under hostile input.
+
+## From 27.7 years to 957 years of testing
+
+When I wrote about Morrow 0.9, the release soak ran 520,000 seeds across four workloads: 10.1 million distinct VM runs, or 27.7 years of use at 1,000 script runs per day. That was a good start, and it left two big parts of the language unhammered: refined types and corrupted checkpoints.
+
+For 1.5.0, I added two new hostile workloads and raised the release soak ten times to 5,200,000 base seeds. Deterministic simulation works from numbered seeds. Each seed generates small Morrow programs or damaged inputs, compiles and runs them in the virtual machine, and compares every result against an independent reference interpreter (an oracle). Because one seed drives every choice, any failure replays bit for bit from that number alone.
+
+Here is how the 1.5.0 release campaign compares to the 1.0 soak.
+
+<ArticleMetrics
+  id="soak-150-metrics"
+  label="Measured · Morrow 1.0 vs. 1.5.0 release soak"
+  title="From 27.7 simulated years to 957, with 34.6x as many VM runs."
+  caption="Source: conformance/soak_report.json at v1.0.0 (10,112,513 VM runs, 27.69 years) and v1.5.0 commit 605abf7 (349,539,447 VM runs, 956.99 years, 7,640 seconds on 16 threads, 18 December 2026). Simulated years assumes 1,000 script runs per day."
+  metrics={[
+    { label: 'Simulated usage', value: '957 yrs', detail: 'at 1,000 runs/day', change: { text: 'up from 27.7 yrs', tone: 'positive' } },
+    { label: 'Distinct VM runs', value: '349.5M', detail: '333.9M counted, 15.6M est.', change: { text: '34.6x the 10.1M in 1.0', tone: 'positive' } },
+    { label: 'Internal checks held', value: '298.8M', detail: 'Workload 5 refinement suite', change: { text: '0 slipped through', tone: 'positive' } },
+    { label: 'Failures & misses', value: '0', detail: '127 min on 16 threads', change: { text: 'after 5 prover fixes', tone: 'positive' } },
+  ]}
+/>
+
+In practical terms, 957 simulated years means the VM has been beaten up far harder than a young project could ever get from early adopters. Every release now exercises damaged bytecode, mid-flight pauses and cancellations, HMAC-sealed checkpoints with flipped bits, and 158.4 million refinement-heavy script runs before a tag ships.
+
+Here is how those 349.5 million runs split across the six workloads.
+
+<ArticleComparison
+  id="soak-workloads-split"
+  label="Measured · VM runs by simulation workload"
+  title="Refinements and contracts accounted for 45% of all release VM runs."
+  caption="Distinct VM runs per workload from conformance/soak_report.json (Morrow 1.5.0, 18 December 2026). Workload 4's figure is estimated from checkpoint roundtrips; the other five are counted directly."
+  unit="M runs"
+  max={170}
+  items={[
+    { label: 'W5 · Refinements & contracts', value: 158.4, detail: '14.2M programs, 298.8M internal checks held' },
+    { label: 'W3 · Async, cancel & replay', value: 59.2, detail: '7.36B lockstep slices, 6.6M restores' },
+    { label: 'W1 · Generated programs', value: 57.6, detail: '5.2M seeds, 18.4M fault injections' },
+    { label: 'W6 · Damaged & sealed checkpoints', value: 30.2, detail: '46.5M checkpoint mutants, 16.4M sealed' },
+    { label: 'W2 · Damaged bytecode', value: 28.6, detail: '41.6M mutated images' },
+    { label: 'W4 · Checkpoint roundtrips', value: 15.6, detail: 'estimated, 14.0 GB serialized' },
+  ]}
+/>
+
+## Why the prover had to earn its own trust
+
+A huge part of Morrow's pitch for plugins and configuration is refined types: you can write rules directly into a type and have the compiler enforce them before a script ever runs.
+
+```text
+type Port = Int where self >= 1 && self <= 65535
+```
+
+When data enters a script from your host app, or crosses an `extern fn` boundary, Morrow always emits a runtime check. An untrusted caller can never sneak `0` or `70000` past the gate. Inside Morrow code, though, the compiler's static prover checks refined types at compile time and skips the runtime check for internal calls, `let` bindings, record fields, collection elements, and enum payloads.
+
+For a host developer, that tradeoff is great: scripts stay fast and fuel budgets stay tight. It also creates one high-stakes piece of code. About 5,400 lines of Rust in `morrow-compiler` act as the sole guard for internal refinements. If the prover makes a bad assumption and accepts an invalid program, the VM has no runtime safety net underneath it.
+
+That is why Workload 5 mattered so much, and why a clean 957-year report only earns trust after you see what it broke first:
+
+- **Unchecked wildcards (`47053a7`).** Writing `let y: Pos = -5` failed with `E0410`, as expected. Writing `let _: Pos = -5` compiled without complaint, because a wildcard binding with no nested refinements never allocated a local slot, so the prover never saw the obligation. Workload 5 caught this right away.
+- **Early returns inside `Type.of` (`330a13a`).** Calling `P.of(if true { return Some(0) } else { 1 })` inside a function returning `Option<P>` tagged the early `return Some(0)` as a proven `P`, letting `0` escape unchecked. Once Workload 5 started generating early returns inside `Type.of`, the older prover failed 2 of the first 2,000 seeds.
+- **Match guards mutating the matched field (`a51aef6`).** Code review turned up an uglier bug in branch narrowing:
+
+```text
+match r.e {
+    E::A if { r.e = E::B
+              false } => E::A,
+    E::A => r.e,
+    _ => E::A,
+}
+```
+
+A `match` on a record field evaluates `r.e` once and tests every arm against that saved value. When the guard overwrote `r.e` with `E::B` and returned `false`, the next arm still matched the old `E::A`, and the prover narrowed the live field `r.e` back to `E::A`. The compiler accepted returning `E::B` as `type Good = E where self == E::A`, with no runtime check. After adding mutating guards to Workload 5, the unfixed prover failed 70 times in 5,000 seeds.
+
+Finding real soundness bugs before users do is what turns a simulation harness from a vanity metric into a reason to trust the compiler. Even so, simulation has a blind spot you can't fix just by running more seeds.
+
+## Where simulation stops, and proof starts
+
+The prover tracks integer facts as closed 64-bit intervals `(lo, hi)`. Adding two intervals, negating one, narrowing after `<` or `!=`, or dividing by a constant all have to match Morrow's VM semantics: `Int` is signed 64-bit (`i64`), arithmetic traps on overflow, division and remainder trap on zero, and `i64::MIN % -1` evaluates to `0`.
+
+Workload 5 does feed `i64::MIN` and `i64::MAX` as concrete values. The catch is that the intervals the prover builds come from small constants in generated programs, like `-5` or `100`. Random sampling almost never builds two intervals whose endpoints sit right next to `i64::MIN` or `i64::MAX`, which is exactly where 64-bit interval math overflows or flips a sign.
+
+That is where **Kani** comes in. Kani is a bounded model checker for Rust built on CBMC. You write a small function that looks like a unit test, ask Kani for symbolic inputs with `kani::any()`, constrain them with `kani::assume(...)`, and assert a soundness property. Instead of trying random samples, Kani translates the Rust code into a logic formula and hands it to a SAT solver. Either the property is mathematically proved for every possible input in the domain (all 18 quintillion `i64` values at once), or Kani prints a concrete counterexample.
+
+For someone deciding whether to trust Morrow, that changes the kind of claim you are relying on. You are no longer hoping a random generator happened to trip `i64::MIN - 1` or `i64::MIN / -1`. For the prover's arithmetic and 256-bit variant sets, the soundness rule is proved over every input the machine can represent.
+
+To let Kani call that math directly without pulling in the whole compiler, I moved eight small pieces of `Prover` methods and one of `Variants::join` into plain functions. That came to about 270 of the prover's 5,400 lines. A review checked every extracted function against the original so behavior stayed identical.
+
+## What the 27 proofs guarantee, and where they stop
+
+I wrote 27 Kani harnesses using Kani 0.68.0, split across `crates/morrow-compiler/src/prove/proofs.rs` (21 harnesses) and `variants/proofs.rs` (6 harnesses). Each harness checks one core rule: for any concrete `x` inside interval `a` and `y` inside interval `b`, the prover never panics (even when the VM traps), and whenever the VM produces a value, the prover's output interval still contains it.
+
+Use the tabs below to inspect what each group proves, how long it takes, and where the solver stopped.
+
+<MorrowProverCoverage />
+
+Kani found zero bugs in the prover's existing arithmetic. That sounded suspiciously convenient, so I tested the proofs themselves by planting seven small bugs one at a time. Six broke their matching harness and returned counterexamples. The seventh deleted a guard that another check already covered, so behavior hadn't changed.
+
+A review of the harnesses also caught four proofs that checked less than they claimed:
+
+- **`disjoint` only checked one direction.** An implementation that always returned `false` ("not disjoint") still passed. Tightening the proof to check both directions caught that planted bug on the next run.
+- **Trapping inputs were skipped.** Earlier division proofs assumed the VM didn't trap, so they never checked that the prover wouldn't panic on division by zero or `i64::MIN / -1`. Computing the prover result before checking the VM result closed that gap.
+- **Set size had no base case.** The `len` and `is_empty` proof checked transitions without checking the empty set directly.
+- **The decision record overstated coverage.** Dividing a full-width `i64` by a constant like `3` and the exact-string path in `char_len()` were not actually covered.
+
+I fixed the harnesses and tightened the decision record so every claim matches what the solver actually proves.
+
+Hitting Kani's limits was just as useful as the proofs themselves, because it drew an honest line around what formal verification can and can't do in a real Rust compiler today:
+
+- **Interval multiplication never finished.** Even after shrinking both interval endpoints down to `±128` (`±2^7`), no multiplication harness finished within 9 minutes. 64-bit multiplication and division blow up SAT formulas fast.
+- **One dense bit-set harness ate 10 GB of RAM.** Replacing the 0-to-2-member set iteration proof with a harness over a full symbolic 64-bit word took 58 seconds and ~10 GB alone, and starved beside other jobs. Restricting it to 8 set bits took 4 minutes; restricting it to 16 symbolic bits still peaked at 11 GB. I dropped it and documented the 0-to-2-member bound.
+- **Recursive `Drop` unrolled forever.** `AVal` holds a recursive `Shape` enum, so dropping a symbolic `AVal` made CBMC unroll drop glue without end. Calling `core::mem::forget` on the result inside the harness fixed it.
+- **Array `==` hit a hidden loop bound.** Comparing `[u64; 4]` to `[0; 4]` compiled to a 32-byte `memcmp` loop that blew past `#[kani::unwind(5)]`. Comparing the four words explicitly fixed it.
+- **Parallelism eats memory.** Bare `cargo kani -j` spawns one solver per core, which swapped on a 16-core machine with 10 GB free. Capping `-j 4` kept peak memory at 3.2 GB and ran the 24 fast proofs in 78 seconds. (One operational trap: if a timeout kills `cargo kani`, the child `cbmc` process can stay alive holding gigabytes of RAM until you check `pgrep -a cbmc`.)
+
+Putting both efforts side by side makes the division of labor clear. Kani proved 270 lines of pure integer and bit-set math across every 64-bit input, which sampling could never exhaust. Yet Kani would never have caught `a51aef6`, the wildcard `let` bug, or the early-return bug inside `Type.of`. All of those lived in the other 5,130 lines of stateful AST walking, write summaries, and branch joins. Simulation and review caught every real soundness bug in 1.5.0; Kani sealed the arithmetic edge cases underneath them.
+
+## What this means if you embed Morrow today
+
+Trust shouldn't depend on someone remembering to run a special script once before a big release. Kani needs its own 1.5 GB nightly toolchain plus a 485 MB verifier bundle, so it stays out of `mise run check`. Instead, Morrow now runs four verification layers automatically.
+
+<ArticleFlow
+  id="verification-layers"
+  label="Current workflow · morrow-lang/morrow"
+  title="Four verification layers from local edits to releases."
+  caption="Fast checks run on every commit; heavier simulation and model checking run on prover changes, nightly, weekly, or before tagging a release. Measured on GitHub ubuntu-24.04 runners and a 16-core workstation (December 2026)."
+  steps={[
+    { label: 'Every commit', title: 'mise run check', detail: '1,357 unit and conformance tests plus the short deterministic simulation loop on stable Rust.' },
+    { label: 'PRs touching prover', title: 'Fast Kani (24 proofs)', detail: 'Non-blocking GitHub Actions job. Installs Kani in ~15 s and finishes in 1m 37s total.' },
+    { label: 'Nightly & weekly', title: '100k seeds + full Kani', detail: '100,000 new simulation seeds every night; all 27 Kani proofs (including /, %, UTF-8) every Monday in 8m 17s.' },
+    { label: 'Before release', title: '957-year soak', detail: '349.5M distinct VM runs across all six workloads (~2 hours on 16 threads), updating conformance/soak_report.json.' },
+  ]}
+/>
+
+Because `cargo kani` has no flag to exclude harnesses by name, the three slow harnesses sit behind `#[cfg(kani_full)]`. Locally, `mise run kani` proves the 24 fast ones and `mise run kani-full` runs all 27.
+
+If you are weighing whether to embed Morrow in a real app, here is the honest balance sheet. You don't have to rely on optimism for the VM's determinism, its fuel and memory limits, or the prover's core integer and variant-set math: 957 simulated years and 27 mathematical proofs back those up, and CI keeps re-checking them. At the same time, real gaps remain open: interval multiplication isn't proved, full-width division by constants like `3` isn't proved, the 5,130 lines of stateful prover code still rely on simulation and tests rather than formal proofs, and an independent third-party sandbox audit is still pending.
+
+A young language can't manufacture thirty years of history. It can show its work, prove what a solver can prove, and hammer the rest until it stops breaking. The full Kani decision record is in [decisions/2026-12-19_232422294_keep-kani-proofs-of-prover-arithmetic.md](https://github.com/morrow-lang/morrow/blob/main/decisions/2026-12-19_232422294_keep-kani-proofs-of-prover-arithmetic.md), and Morrow 1.5.0 is up at [morrow-lang.org](https://morrow-lang.org/).
