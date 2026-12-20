@@ -22,14 +22,16 @@ const suggestions = (await getCollection("posts", ({ data }) =>
             <span class="inky-name">Inky</span>
             <button type="button" class="inky-dismiss" aria-label="Close Inky’s message">×</button>
         </div>
-        <p class="inky-text" id="inky-text" role="status" aria-live="polite"></p>
-        <a class="inky-pick" hidden></a>
-        <div class="inky-hearts" aria-hidden="true" hidden>
-            {Array.from({ length: 8 }, () => (
-                <svg viewBox="0 0 11 9" fill="currentColor">
-                    <path d="M1 0h3v1h1v1h1V1h1V0h3v1h1v3h-1v1H9v1H8v1H7v1H6v1H5V8H4V7H3V6H2V5H1V4H0V1h1z"/>
-                </svg>
-            ))}
+        <div class="inky-message">
+            <p class="inky-text" id="inky-text" role="status" aria-live="polite"></p>
+            <a class="inky-pick" hidden></a>
+            <div class="inky-hearts" aria-hidden="true" hidden>
+                {Array.from({ length: 8 }, () => (
+                    <svg viewBox="0 0 11 9" fill="currentColor">
+                        <path d="M1 0h3v1h1v1h1V1h1V0h3v1h1v3h-1v1H9v1H8v1H7v1H6v1H5V8H4V7H3V6H2V5H1V4H0V1h1z"/>
+                    </svg>
+                ))}
+            </div>
         </div>
         <div class="inky-footer">
             <button type="button" class="inky-joke">Joke</button>
@@ -324,6 +326,7 @@ const suggestions = (await getCollection("posts", ({ data }) =>
         const { signal } = controller;
         const ask = document.querySelector<HTMLButtonElement>(".ask-inky")!;
         const read = container.querySelector<HTMLButtonElement>(".inky-read")!;
+        const message = bubble.querySelector<HTMLElement>(".inky-message")!;
         const pick = container.querySelector<HTMLAnchorElement>(".inky-pick")!;
         const hearts = container.querySelector<HTMLElement>(".inky-hearts")!;
         const stories = shuffle<{ title: string; path: string }>(JSON.parse(read.dataset.suggestions || "[]"));
@@ -395,6 +398,7 @@ const suggestions = (await getCollection("posts", ({ data }) =>
             pick.hidden = true;
             hearts.hidden = true;
             text.textContent = turn.text;
+            message.scrollTop = 0;
             updateSourceIcon(turn);
             resetDeactivateTimer();
         }
@@ -567,7 +571,7 @@ const suggestions = (await getCollection("posts", ({ data }) =>
             if (!container.isConnected) return;
             const gutter = measureGutter();
             container.style.setProperty("--inky-gutter", `${gutter}px`);
-            const compact = !wide.matches || gutter < GUTTER_MIN;
+            const compact = !wide.matches || gutter < GUTTER_MIN || window.innerHeight < 480;
             if (compact !== Boolean(container.dataset.compactGutter)) {
                 current?.stop();
                 current = null;
@@ -684,19 +688,19 @@ const suggestions = (await getCollection("posts", ({ data }) =>
         transition: top 0.45s ease-out;
     }
 
-    .inky-container.inky-bubble-below .inky-bubble {
+    .inky-container.inky-bubble-below:not([data-pinned]) .inky-bubble {
         bottom: auto;
         top: 180px;
     }
 
-    .inky-container.inky-bubble-below .inky-bubble::after {
+    .inky-container.inky-bubble-below:not([data-pinned]) .inky-bubble::after {
         bottom: auto;
         top: -10px;
         border-width: 0 10px 10px;
         border-color: transparent transparent var(--color-surface);
     }
 
-    .inky-container.inky-bubble-below .inky-bubble::before {
+    .inky-container.inky-bubble-below:not([data-pinned]) .inky-bubble::before {
         bottom: auto;
         top: -14px;
         border-width: 0 12px 12px;
@@ -833,6 +837,10 @@ const suggestions = (await getCollection("posts", ({ data }) =>
         position: absolute;
         bottom: 180px;
         left: 12px;
+        display: flex;
+        flex-direction: column;
+        max-height: min(23rem, 100dvh - 192px);
+        --tail-center: 96px;
         background: var(--color-surface);
         border: 2px solid var(--color-accent);
         border-radius: var(--radius-panel);
@@ -860,7 +868,7 @@ const suggestions = (await getCollection("posts", ({ data }) =>
         content: "";
         position: absolute;
         bottom: -10px;
-        left: 40px;
+        left: calc(var(--tail-center) - 10px);
         border-width: 10px 10px 0;
         border-style: solid;
         border-color: var(--color-surface) transparent transparent;
@@ -870,10 +878,19 @@ const suggestions = (await getCollection("posts", ({ data }) =>
         content: "";
         position: absolute;
         bottom: -14px;
-        left: 38px;
+        left: calc(var(--tail-center) - 12px);
         border-width: 12px 12px 0;
         border-style: solid;
         border-color: var(--color-accent) transparent transparent;
+    }
+
+    /* Keep the tail outside the scroll area and the controls in reach. */
+    .inky-message {
+        overflow-y: auto;
+        overflow-wrap: anywhere;
+        overscroll-behavior: contain;
+        padding: 4px;
+        margin: -4px;
     }
 
     .inky-text {
@@ -955,15 +972,10 @@ const suggestions = (await getCollection("posts", ({ data }) =>
     .inky-hearts:not([hidden]) { display: flex; gap: 4px; margin-block: 0.75rem; }
     .inky-hearts svg { color: var(--color-border); width: 1rem; }
     .inky-hearts .full { color: var(--color-pink); }
-    .inky-bubble { max-height: min(60dvh, 23rem); overflow-y: auto; }
     .inky-heckle { flex-grow: 1; }
     .inky-container.inky-roaming[data-pinned] {
         top: auto;
         bottom: 0;
-    }
-    .inky-container.inky-roaming[data-pinned] .inky-bubble {
-        top: auto;
-        bottom: 180px;
     }
     .inky-container[data-compact-gutter]:has(.inky-bubble.visible) {
         display: block;
@@ -971,7 +983,7 @@ const suggestions = (await getCollection("posts", ({ data }) =>
         right: 1rem;
         bottom: 1rem;
     }
-    [data-compact-gutter] .inky-mascot {
+    .inky-container[data-compact-gutter] .inky-mascot {
         margin-left: auto;
         width: 6rem;
         height: 6rem;
@@ -983,6 +995,15 @@ const suggestions = (await getCollection("posts", ({ data }) =>
         inset: auto;
         width: min(19rem, 100vw - 2.5rem);
         max-width: none;
+        max-height: min(23rem, 100dvh - 8rem);
+        --tail-center: calc(100% - 3rem);
     }
     [data-compact-gutter] .inky-footer button { flex: 1 0 auto; min-height: var(--tap); }
+
+    @media (max-height: 25rem) {
+        [data-compact-gutter] .inky-mascot { display: none; }
+        [data-compact-gutter] .inky-bubble { max-height: calc(100dvh - 2rem); }
+        [data-compact-gutter] .inky-bubble::before,
+        [data-compact-gutter] .inky-bubble::after { display: none; }
+    }
 </style>

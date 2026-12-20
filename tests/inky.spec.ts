@@ -341,6 +341,28 @@ for (const width of [390, 1280]) {
   });
 }
 
+test('Inky keeps the tail visible and scrolls only long messages', async ({ page }) => {
+  for (const [width, height] of [[1920, 1080], [390, 844], [844, 390]]) {
+    await page.setViewportSize({ width, height });
+    await page.goto('/');
+    await page.locator('.ask-inky').click();
+    const bubble = page.locator('#inky-bubble');
+    await expect(bubble).toHaveCSS('overflow-y', 'visible');
+    const message = bubble.locator('.inky-message');
+    const text = bubble.locator('#inky-text');
+    await text.evaluate(el => { el.textContent = 'Your git history looks like a kraken fight, but sure, let’s pretend rebasing will fix everything 🌊'; });
+    expect(await message.evaluate(el => el.scrollHeight > el.clientHeight)).toBe(false);
+    await text.evaluate(el => { el.textContent = el.textContent!.repeat(10); });
+    await expect(bubble).toBeInViewport({ ratio: 1 });
+    expect(await message.evaluate(el => {
+      el.scrollTop = el.scrollHeight;
+      return el.scrollTop;
+    })).toBeGreaterThan(0);
+    await expect(bubble.locator('.inky-dismiss')).toBeInViewport({ ratio: 1 });
+    await expect(bubble.locator('.inky-read')).toBeInViewport({ ratio: 1 });
+  }
+});
+
 test('phone readers can ask for section comments without a mouse', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/posts/2026/07/2026-07-17_saving-a-markdown-file/');
