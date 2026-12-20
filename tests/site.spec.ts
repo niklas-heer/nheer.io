@@ -727,6 +727,44 @@ test('the listening chart gives every day so far to screen readers', async ({ pa
   await expect(table.locator('tbody tr').first().locator('td')).toHaveText(/^\d+$/);
 });
 
+test('desk radio waits for play, survives navigation and plays the whole playlist', async ({ page }) => {
+  const requests = new Set<string>();
+  page.on('request', request => {
+    const path = new URL(request.url()).pathname;
+    if (path.endsWith('.mp3')) requests.add(path);
+  });
+  await page.goto('/');
+  const button = page.getByRole('button', { name: 'Music player' });
+  await button.click();
+  const panel = page.getByRole('group', { name: 'Desk radio' });
+  const audio = page.locator('#radio-panel audio');
+  await expect(panel).toBeVisible();
+  expect(requests.size).toBe(0);
+  await panel.getByRole('button', { name: 'Play music' }).click();
+  const progress = () => audio.evaluate((el: HTMLAudioElement) => el.currentTime);
+  await expect.poll(progress).toBeGreaterThan(0.1);
+  const position = await progress();
+  await page.keyboard.press('Escape');
+  await expect(panel).toBeHidden();
+  await expect(button).toBeFocused();
+  await page.locator('.site-header a[href="/posts/"]').click();
+  await expect(page).toHaveURL(/\/posts\/$/);
+  await expect.poll(progress).toBeGreaterThan(position);
+  await button.click();
+  await panel.getByRole('button', { name: 'Next track' }).click();
+  await expect(panel.locator('[aria-current]')).toContainText('Paper Boats');
+  await expect.poll(progress).toBeGreaterThan(0.1);
+  await panel.getByRole('button', { name: /Last Tram/ }).click();
+  await expect.poll(progress).toBeGreaterThan(0.1);
+  expect(requests.size).toBe(3);
+  await page.keyboard.press('Escape');
+  await page.evaluate(() => window.scrollTo({ top: 880, behavior: 'instant' }));
+  const pause = page.getByRole('button', { name: 'Pause background music' });
+  await expect(pause).toBeInViewport();
+  await pause.click();
+  expect(await audio.evaluate((el: HTMLAudioElement) => el.paused)).toBe(true);
+});
+
 test('the blog links to illustrated posts with the same art in sharing metadata', async ({ page }) => {
   await page.goto('/posts/');
   await page.locator('.featured-post').click();

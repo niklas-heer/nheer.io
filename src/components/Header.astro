@@ -1,4 +1,5 @@
 ---
+import Radio from "./Radio.astro";
 import ThemeToggle from "./ThemeToggle.astro";
 
 const navItems = [
@@ -47,6 +48,8 @@ const isActive = (href: string) => {
             <ThemeToggle />
         </div>
     </nav>
+
+    <Radio />
 
     <!-- Mobile / Tablet Navigation Controls -->
     <div class="mobile-controls">
@@ -160,11 +163,12 @@ const isActive = (href: string) => {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 1.25rem;
+        gap: clamp(0rem, 1vw - 0.45rem, 0.75rem);
         min-height: var(--tap, 2.75rem);
     }
 
     .wordmark {
+        margin-right: auto;
         display: inline-flex;
         align-items: center;
         min-height: var(--tap, 2.75rem);
@@ -229,7 +233,7 @@ const isActive = (href: string) => {
     .site-nav-list {
         display: flex;
         align-items: center;
-        gap: clamp(0.125rem, 1vw, 1rem);
+        gap: clamp(0rem, 3vw - 1.65rem, 1rem);
         list-style: none;
         margin: 0;
         padding: 0;
@@ -362,6 +366,12 @@ const isActive = (href: string) => {
     .mobile-nav-link:hover .nav-icon,
     .mobile-nav-link[aria-current="page"] .nav-icon {
         color: var(--color-accent);
+    }
+
+    @media (50rem <= width < 60rem) {
+        .site-nav-link { padding-inline: 0.45rem; }
+        .site-nav { gap: 0.25rem; }
+        .site-nav-toggle { padding-left: 0.25rem; }
     }
 
     @media (width >= 50rem) {
