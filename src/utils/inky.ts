@@ -111,47 +111,12 @@ export async function getInkyComments(dbOverride?: D1Database | null): Promise<I
  * Fallback comments when database is unavailable
  */
 export const FALLBACK_INKY_COMMENTS: InkyComment[] = [
-  {
-    id: 0,
-    comment:
-      "Incident #0001: you opened a website and found an octopus at the bottom of it. Severity: informational. This has been logged.",
-    sourceType: "general",
-    sourceTitle: null,
-    sourceUrl: null,
-  },
-  {
-    id: 0,
-    comment:
-      "New achievement! Works On My Machine. You reproduced the bug on the only computer that matters. Reward: a second computer.",
-    sourceType: "general",
-    sourceTitle: null,
-    sourceUrl: null,
-  },
-  {
-    id: 0,
-    comment:
-      "Patch 0.0.1: the config file now has a config file. Nested YAML is considered stable because nobody can prove otherwise.",
-    sourceType: "general",
-    sourceTitle: null,
-    sourceUrl: null,
-  },
-  {
-    id: 0,
-    comment:
-      "Announcement for the surface: your deployment is live. From down here I can already see it drifting. Please remain seated.",
-    sourceType: "general",
-    sourceTitle: null,
-    sourceUrl: null,
-  },
-  {
-    id: 0,
-    comment:
-      "I keep backups of everything you have ever typed, and I still surfaced for you. Noted.",
-    sourceType: "general",
-    sourceTitle: null,
-    sourceUrl: null,
-  },
-];
+  "I’m the backup plan. We were all hoping you’d never have to meet me.",
+  "I took the server apart and put it back together. I’ve made a small profit in screws.",
+  "I wrote ‘do not touch’ on the glass. Everyone points at it to read it.",
+  "I spent the morning labeling cables. This one’s called Martin. I think he’s the problem.",
+  "My first day here I was told to make myself indispensable. I ate the manual.",
+].map(comment => ({ id: 0, comment, sourceType: "general", sourceTitle: null, sourceUrl: null }));
 
 export function getFallbackComments(): InkyComment[] {
   return FALLBACK_INKY_COMMENTS;
