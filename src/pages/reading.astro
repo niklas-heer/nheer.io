@@ -2,6 +2,7 @@
 export const prerender = false;
 Astro.response.headers.set("Cache-Control", "public, max-age=300, stale-while-revalidate=3600");
 
+import Scene from "../components/Scene.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import BackToTop from "../components/BackToTop.astro";
 import {
@@ -138,6 +139,7 @@ const sortedYears = Array.from(groupedBooks.keys()).sort(
     layout="wide"
 >
     <div class="page-header">
+        <Scene name="reading" />
         <h1 class="page-title" style="view-transition-name: page-title;">
             Reading
         </h1>

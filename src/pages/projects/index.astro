@@ -3,6 +3,7 @@ export const prerender = false;
 Astro.response.headers.set("Cache-Control", "public, max-age=300, stale-while-revalidate=3600");
 
 import { Image } from "astro:assets";
+import Scene from "../../components/Scene.astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import ActivityChart from "../../components/projects/ActivityChart.astro";
 import LanguageBar from "../../components/projects/LanguageBar.astro";
@@ -67,6 +68,7 @@ const LEAD = 2;
 >
     <div class="projects-page">
     <header class="page-header projects-header">
+        <Scene name="projects" />
         <h1 class="page-title" style="view-transition-name: page-title;">Projects</h1>
         <p class="page-subtitle">
             Things I build and keep running, mostly in the evenings: command-line tools, apps for macOS, Linux and the phone,

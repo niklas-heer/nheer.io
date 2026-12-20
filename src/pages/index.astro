@@ -7,7 +7,8 @@ import SocialIcon from "../components/SocialIcon.astro";
 import ProjectCard from "../components/projects/ProjectCard.astro";
 import CatalogueBanner from "../components/projects/CatalogueBanner.astro";
 import { getCollection } from "astro:content";
-import { parseEmoji } from "../utils/emoji";
+import { postScene } from "../utils/scenes";
+import { Image } from "astro:assets";
 import { siteConfig } from "../config";
 import { getPostPath } from "../utils/content-metadata";
 import { fetchReadingData, getAuthors, getBookUrl, getLatestRead } from "../utils/hardcover";
@@ -280,9 +281,9 @@ const terminalJson = JSON.stringify(terminalData).replace(/</g, "\\u003c");
             </header>
 
             <div class="lead-grid">
-                {selected.map(({ lens, cover, post, sentence }) => (
+                {selected.map(({ lens, post, sentence }) => (
                     <article class="lead">
-                        <img src={cover} width="880" height="440" alt="" decoding="async" />
+                        <img src={postScene(post).src} width="880" height="440" alt="" decoding="async" />
                         <div class="lead-body">
                             <p class="mono-label">{lens}</p>
                             <h3 class="lead-title">
@@ -307,9 +308,7 @@ const terminalJson = JSON.stringify(terminalData).replace(/</g, "\\u003c");
                     latestPosts.map((post) => (
                         <li>
                             <a href={getPostPath(post)} class="latest-post">
-                                <span class="emoji-tile" aria-hidden="true">
-                                    {post.data.icon && parseEmoji(post.data.icon)}
-                                </span>
+                                <Image src={postScene(post)} width={200} height={128} alt="" class="latest-cover" />
                                 <span class="latest-body">
                                     <time class="latest-date" datetime={new Date(post.data.date).toISOString()}>
                                         {formatDay(new Date(post.data.date))}
@@ -757,13 +756,15 @@ const terminalJson = JSON.stringify(terminalData).replace(/</g, "\\u003c");
 
     .latest-post {
         display: grid;
-        grid-template-columns: 2.5rem minmax(0, 1fr);
+        grid-template-columns: clamp(4rem, 11vw, 7rem) minmax(0, 1fr);
         align-items: start;
         gap: 0.875rem;
         padding: 0.875rem 0;
         border-bottom: 1px solid var(--color-border);
         color: var(--color-foreground);
     }
+
+    .latest-cover { width: 100%; border-radius: var(--radius-chip); }
 
     .latest-list li:last-child .latest-post {
         border-bottom: none;

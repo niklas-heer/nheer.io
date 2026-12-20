@@ -726,3 +726,13 @@ test('the listening chart gives every day so far to screen readers', async ({ pa
   await expect(table.locator('tbody tr')).toHaveCount(days);
   await expect(table.locator('tbody tr').first().locator('td')).toHaveText(/^\d+$/);
 });
+
+test('the blog links to illustrated posts with the same art in sharing metadata', async ({ page }) => {
+  await page.goto('/posts/');
+  await page.locator('.featured-post').click();
+  const art = page.locator('article .post-art');
+  await expect.poll(() => art.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+  const image = await art.getAttribute('src');
+  const social = await page.locator('meta[property="og:image"]').getAttribute('content');
+  expect(new URL(social!).pathname).toBe(image);
+});

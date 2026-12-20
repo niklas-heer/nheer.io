@@ -3,6 +3,7 @@ export const prerender = false;
 Astro.response.headers.set("Cache-Control", "public, max-age=300, stale-while-revalidate=3600");
 
 import { Image } from "astro:assets";
+import Scene from "../components/Scene.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import BackToTop from "../components/BackToTop.astro";
 import { getRuntimeFlag } from "../utils/cloudflare-env";
@@ -165,6 +166,7 @@ const todayMinutes = chartData[today - 1]?.minutes ?? 0;
     layout="wide"
 >
     <div class="page-header">
+        <Scene name="listening" />
         <h1 class="page-title" style="view-transition-name: page-title;">
             Listening
         </h1>

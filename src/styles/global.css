@@ -923,3 +923,20 @@ p.info a {
 .tabular-nums {
     font-variant-numeric: tabular-nums;
 }
+
+/* A pair of pixel stars ties section and detail headings to the desk. */
+:is(.page-title, .project-title, .about-title, .review-heading)::after {
+    content: "";
+    display: inline-block;
+    width: 0.62em;
+    height: 0.58em;
+    margin-left: 0.2em;
+    vertical-align: top;
+    background:
+        linear-gradient(var(--color-mark) 0 0) 84% 0 / 10% 40%,
+        linear-gradient(var(--color-mark) 0 0) 100% 16% / 40% 10%,
+        linear-gradient(var(--color-accent) 0 0) 31% 100% / 11% 66%,
+        linear-gradient(var(--color-accent) 0 0) 0 68% / 66% 11%,
+        linear-gradient(var(--color-accent) 0 0) 25% 72% / 32% 32%;
+    background-repeat: no-repeat;
+}

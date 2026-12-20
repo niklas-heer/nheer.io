@@ -1,4 +1,5 @@
 ---
+import Scene from "../components/Scene.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { siteConfig } from "../config";
 import CvPreview from "../components/CvPreview.astro";
@@ -180,6 +181,7 @@ const yearsAtTradebyte = Math.floor(
 
         <div class="about-main">
             <section class="about-intro" aria-labelledby="intro-heading">
+                <Scene name="about" />
                 <header class="section-head">
                     <p class="mono-label is-prompt">Introduction</p>
                     <h2 id="intro-heading" class="section-heading">

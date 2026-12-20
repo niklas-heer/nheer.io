@@ -1,7 +1,10 @@
 ---
+import Scene from "../../components/Scene.astro";
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getCollection } from 'astro:content';
-import { parseEmoji, parseText } from '../../utils/emoji';
+import { Image } from "astro:assets";
+import { postScene } from "../../utils/scenes";
+import { parseText } from '../../utils/emoji';
 
 // Get all posts, filter out drafts and archive posts
 const allPosts = await getCollection('posts', ({ data }) => {
@@ -61,6 +64,7 @@ function getPostUrl(post: typeof sortedPosts[0]): string {
 
 <BaseLayout title="Blog" description="Blog posts by Niklas Heer about Leadership, DevSecOps, and Quality">
   <div class="page-header">
+    <Scene name="blog" />
     <h1 class="page-title" style="view-transition-name: page-title;">Blog</h1>
     <p class="page-subtitle">Small tools, engineering leadership, and the occasional detour.{firstYear !== null && ` ${sortedPosts.length} posts since ${firstYear}.`}</p>
   </div>
@@ -69,9 +73,7 @@ function getPostUrl(post: typeof sortedPosts[0]): string {
     <section class="newest">
       <h2 class="section-heading">Newest</h2>
       <a href={getPostUrl(newestPost)} class="featured-post">
-        <span class="emoji-tile emoji-tile-large" aria-hidden="true">
-          {newestPost.data.icon ? parseEmoji(newestPost.data.icon) : '📄'}
-        </span>
+        <Image src={postScene(newestPost)} width={380} height={360} alt="" class="featured-cover" />
         <span class="featured-post-body">
           <span class="featured-post-title" set:html={parseText(newestPost.data.title)} />
           {newestPost.data.description && (
@@ -93,9 +95,7 @@ function getPostUrl(post: typeof sortedPosts[0]): string {
           {postsByYear[year].map((post) => (
             <li>
               <a href={getPostUrl(post)} class="post-item">
-                <span class="emoji-tile" aria-hidden="true">
-                  {post.data.icon ? parseEmoji(post.data.icon) : '📄'}
-                </span>
+                <Image src={postScene(post)} width={208} height={156} alt="" class="post-thumb" />
                 <span class="post-content">
                   <span class="post-title" set:html={parseText(post.data.title)} />
                   {post.data.description && (
@@ -133,6 +133,34 @@ function getPostUrl(post: typeof sortedPosts[0]): string {
 </BaseLayout>
 
 <style>
+  .post-thumb {
+    width: 100%;
+    border-radius: var(--radius-card);
+  }
+
+  .featured-post {
+    padding: 0;
+    overflow: hidden;
+    gap: 0;
+    border-left-width: 1px;
+    border-left-color: var(--color-border);
+    border-radius: var(--radius-panel);
+  }
+
+  .featured-post-body { padding: clamp(1rem, 3vw, 1.5rem); }
+
+  .featured-cover {
+    object-fit: cover;
+    width: 33%;
+    flex-shrink: 0;
+    align-self: stretch;
+  }
+
+  @media (width < 36rem) {
+    .featured-post { flex-direction: column; }
+    .featured-cover { width: 100%; height: 9rem; }
+  }
+
   .newest {
     margin-bottom: 3rem;
   }
@@ -180,7 +208,7 @@ function getPostUrl(post: typeof sortedPosts[0]): string {
 
   .post-item {
     display: grid;
-    grid-template-columns: 2.5rem minmax(0, 1fr) auto;
+    grid-template-columns: 6rem minmax(0, 1fr) auto;
     align-items: start;
     gap: 0.75rem 1rem;
     padding: 1rem 0;
@@ -241,7 +269,7 @@ function getPostUrl(post: typeof sortedPosts[0]): string {
 
   @media (width < 40rem) {
     .post-item {
-      grid-template-columns: 2.5rem minmax(0, 1fr);
+      grid-template-columns: 4rem minmax(0, 1fr);
     }
 
     .post-meta {
