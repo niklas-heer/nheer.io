@@ -38,6 +38,22 @@ test('no horizontal overflow and clean header across all responsive breakpoints'
   }
 });
 
+test('latest posts crop panoramic headers to square thumbnails', async ({ page }) => {
+  await page.goto('/');
+  const covers = page.locator('.latest-cover');
+  await expect(covers).toHaveCount(3);
+  await covers.first().scrollIntoViewIfNeeded();
+  await covers.evaluateAll(images => Promise.all(images.map(image => (image as HTMLImageElement).decode())));
+  for (const width of [390, 1024, 1920]) {
+    await page.setViewportSize({ width, height: 844 });
+    for (const cover of await covers.all()) {
+      await expect(cover).toHaveCSS('object-fit', 'cover');
+      const box = await cover.boundingBox();
+      expect(box!.height).toBeCloseTo(box!.width, 0);
+    }
+  }
+});
+
 test('mobile drawer closes on Escape, outside click, and widening to desktop', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');

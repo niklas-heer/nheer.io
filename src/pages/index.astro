@@ -308,7 +308,7 @@ const terminalJson = JSON.stringify(terminalData).replace(/</g, "\\u003c");
                     latestPosts.map((post) => (
                         <li>
                             <a href={getPostPath(post)} class="latest-post">
-                                <Image src={postScene(post)} width={200} height={128} alt="" class="latest-cover" />
+                                <Image src={postScene(post)} width={256} height={256} alt="" class="latest-cover" />
                                 <span class="latest-body">
                                     <time class="latest-date" datetime={new Date(post.data.date).toISOString()}>
                                         {formatDay(new Date(post.data.date))}
@@ -764,7 +764,12 @@ const terminalJson = JSON.stringify(terminalData).replace(/</g, "\\u003c");
         color: var(--color-foreground);
     }
 
-    .latest-cover { width: 100%; border-radius: var(--radius-chip); }
+    .latest-cover {
+        width: 100%;
+        aspect-ratio: 1;
+        object-fit: cover;
+        border-radius: var(--radius-card);
+    }
 
     .latest-list li:last-child .latest-post {
         border-bottom: none;
