@@ -4,6 +4,7 @@ Astro.response.headers.set("Cache-Control", "public, max-age=300, stale-while-re
 
 import BaseLayout from "../layouts/BaseLayout.astro";
 import SocialIcon from "../components/SocialIcon.astro";
+import DeskMotion from "../components/DeskMotion.astro";
 import ProjectCard from "../components/projects/ProjectCard.astro";
 import CatalogueBanner from "../components/projects/CatalogueBanner.astro";
 import { getCollection } from "astro:content";
@@ -159,6 +160,7 @@ const terminalJson = JSON.stringify(terminalData).replace(/</g, "\\u003c");
             </div>
 
             <div class="desk" role="group" aria-label="Explore the desk">
+                <DeskMotion />
                 <a class="books" href="/reading/" aria-label="Reading list"></a>
                 <button class="monitor" data-open-terminal aria-label="Open terminal on the desk" aria-haspopup="dialog"></button>
                 <button class="lamp" aria-label="Toggle day and night"></button>

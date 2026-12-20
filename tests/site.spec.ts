@@ -774,3 +774,42 @@ test('the blog links to illustrated posts with the same art in sharing metadata'
   const social = await page.locator('meta[property="og:image"]').getAttribute('content');
   expect(new URL(social!).pathname).toBe(image);
 });
+
+test('desk motion pauses, follows the lamp and respects reduced motion', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  const desk = page.getByRole('group', { name: 'Explore the desk' });
+  const canvas = desk.locator('canvas');
+  const frame = () => canvas.evaluate((el: HTMLCanvasElement) => el.toDataURL());
+  const play = desk.getByRole('button', { name: 'Play desk animation' });
+  const pause = desk.getByRole('button', { name: 'Pause desk animation' });
+  await expect(play).toBeVisible();
+  expect(await canvas.evaluate((el: HTMLCanvasElement) => {
+    const blank = document.createElement('canvas');
+    blank.width = el.width;
+    blank.height = el.height;
+    return blank.toDataURL() === el.toDataURL();
+  })).toBe(true);
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await expect(pause).toBeVisible();
+  const start = await frame();
+  await expect.poll(async () => (await frame()) !== start).toBe(true);
+  await pause.click();
+  const still = await frame();
+  await page.waitForTimeout(300);
+  expect(await frame() === still).toBe(true);
+  await desk.getByRole('button', { name: 'Toggle day and night' }).click();
+  await expect.poll(async () => (await frame()) !== still).toBe(true);
+  await expect(play).toBeVisible();
+  await page.reload();
+  await expect(play).toBeVisible();
+  await play.focus();
+  await page.keyboard.press('Enter');
+  await expect(pause).toBeVisible();
+  await desk.getByRole('button', { name: 'Pet the cat' }).click();
+  // Petting the cat draws its happy eyes over the painted ones.
+  await expect.poll(() => canvas.evaluate((el: HTMLCanvasElement) =>
+    el.getContext('2d')!.getImageData(575, 385, 1, 1).data[3]
+  )).toBeGreaterThan(0);
+});
