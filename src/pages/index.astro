@@ -28,7 +28,6 @@ const selected = selectedWriting.map((item) => {
     if (!post) throw new Error(`Selected writing lists "${item.id}", but no published post has that id`);
     return { ...item, post };
 });
-const [leadArticle, ...sideArticles] = selected;
 // The newest posts follow, without repeating a selected one.
 const latestPosts = allPosts.filter((post) => !selected.some((item) => item.post.id === post.id)).slice(0, 3);
 const newestPost = allPosts[0];
@@ -117,55 +116,67 @@ const terminalJson = JSON.stringify(terminalData).replace(/</g, "\\u003c");
 
 <BaseLayout
     title="Home"
-    description="Homepage and blog by Niklas Heer - Leadership, DevSecOps and Quality"
+    description="I’m Niklas Heer, an engineering manager at Tradebyte. I write about building developer tools, running a platform, and the books I read."
     layout="wide"
 >
     <div class="home">
-        <!-- Hero: who this is, in plain text, beside a small working terminal. -->
-        <section class="hero">
+        <section class="hero" aria-labelledby="hero-name">
             <div class="hero-intro">
-                <div class="hero-heading">
-                    <img
-                        src="/assets/images/about/nheer-memoji.png"
-                        alt=""
-                        width="88"
-                        height="88"
-                        fetchpriority="high"
-                        class="hero-image"
-                    />
-                    <h1 class="hero-name">{siteConfig.author.name}</h1>
-                </div>
+                <h1 class="hero-name" id="hero-name">
+                    {siteConfig.author.name}<svg class="sparks" viewBox="0 0 42 39" fill="currentColor" aria-hidden="true">
+                        <path d="M12 9h4v8h4v4h8v4h-8v4h-4v8h-4v-8H8v-4H0v-4h8v-4h4z"/>
+                        <path fill="var(--color-mark)" d="M30 0h3v6h6v3h-6v6h-3V9h-6V6h6z"/>
+                    </svg>
+                </h1>
                 <p class="hero-lead">
-                    Engineering manager at Tradebyte, building an internal developer
-                    platform. On the side I make small terminal tools, read a lot,
-                    and write about what I learn from both.
+                    Engineering manager at <a href="/about/">Tradebyte</a>, building an internal developer platform.
+                    I make open source tools, read a lot, and write about what I learn.
                 </p>
-                <ul class="hero-socials" aria-label="Elsewhere">
-                    {
-                        socials.map((social) => (
+                <div class="hero-actions">
+                    <button class="open-terminal" data-open-terminal aria-haspopup="dialog">
+                        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <path d="m2 4 6 6-6 6m8 0h8"/>
+                        </svg>
+                        Open terminal
+                    </button>
+                    <ul class="hero-socials" aria-label="Elsewhere">
+                        {socials.map((social) => (
                             <li>
                                 <a
                                     href={social.href}
+                                    title={social.name}
+                                    aria-label={social.name}
                                     target={social.href.startsWith("mailto:") ? undefined : "_blank"}
                                     rel={social.href.startsWith("mailto:") ? undefined : "noopener noreferrer"}
                                 >
                                     <SocialIcon name={social.name} class="hero-social-icon" />
-                                    <span>{social.name}</span>
                                 </a>
                             </li>
-                        ))
-                    }
-                </ul>
+                        ))}
+                    </ul>
+                </div>
             </div>
 
-            <!--
-                The terminal shows what is current and takes commands. All lines
-                are in the HTML; the script only replays them on a first visit.
-            -->
-            <div class="terminal" data-terminal>
-                <div class="terminal-bar" aria-hidden="true">
-                    <span class="terminal-dots"><i></i><i></i><i></i></span>
+            <div class="desk" role="group" aria-label="Explore the desk">
+                <a class="books" href="/reading/" aria-label="Reading list"></a>
+                <button class="monitor" data-open-terminal aria-label="Open terminal on the desk" aria-haspopup="dialog"></button>
+                <button class="lamp" aria-label="Toggle day and night"></button>
+                <button class="cat" aria-label="Pet the cat">
+                    <svg viewBox="0 0 11 9" fill="currentColor" aria-hidden="true">
+                        <path d="M1 0h3v1h1v1h1V1h1V0h3v1h1v3h-1v1H9v1H8v1H7v1H6v1H5V8H4V7H3V6H2V5H1V4H0V1h1z"/>
+                    </svg>
+                </button>
+            </div>
+
+            <dialog class="terminal" data-terminal aria-label="Interactive terminal">
+                <div class="terminal-bar">
+                    <span class="terminal-dots" aria-hidden="true"><i></i><i></i><i></i></span>
                     <span class="terminal-title">niklas@nheer: ~</span>
+                    <button type="button" class="terminal-close" aria-label="Close terminal">
+                        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <path d="M4 4l12 12M4 16 16 4"/>
+                        </svg>
+                    </button>
                 </div>
                 <div class="terminal-screen">
                     <template data-answer="whoami">
@@ -242,6 +253,7 @@ const terminalJson = JSON.stringify(terminalData).replace(/</g, "\\u003c");
                             enterkeyhint="send"
                             aria-label="Type a command, for example help"
                             placeholder="type help"
+                            autofocus
                             data-terminal-input
                         />
                     </form>
@@ -253,54 +265,40 @@ const terminalJson = JSON.stringify(terminalData).replace(/</g, "\\u003c");
                     <button type="button" class="terminal-pill" data-terminal-pill="help">help</button>
                 </div>
                 <script type="application/json" is:inline data-terminal-data set:html={terminalJson} />
-            </div>
+            </dialog>
         </section>
 
-        <!-- Writing: three selected articles as a typographic lead, then the newest. -->
         <section class="home-section" aria-labelledby="writing-heading">
-            <header class="section-head">
-                <p class="mono-label is-prompt">Start here</p>
+            <header class="section-head writing-head">
                 <h2 id="writing-heading" class="section-heading">
+                    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <path fill-rule="evenodd" d="M16 1h4v2h2v2h2v4h-2v2h-2v2h-2v2h-2v2h-2v2h-2v2h-2v1H6v1H1v-5h1v-4h1v-2h2v-2h2V8h2V6h2V4h3V3h2zM5 14v2H4v4h4v-1h2v-2H8v-2H6v-1zm3-2h3v-2h2V8h2V6h-3v2h-2v2H8z"/>
+                    </svg>
                     Selected writing
-                    <a href="/posts/" class="section-more">All posts</a>
                 </h2>
+                <a href="/posts/" class="section-more">All posts</a>
             </header>
 
             <div class="lead-grid">
-                <article class="lead lead-main">
-                    <p class="mono-label"><span class="lead-number">01</span>{leadArticle.lens}</p>
-                    <h3 class="lead-title">
-                        <a href={getPostPath(leadArticle.post)}>{cleanTitle(leadArticle.post.data.title)}</a>
-                    </h3>
-                    <p class="lead-sentence">{leadArticle.sentence}</p>
-                    <p class="lead-meta">
-                        <time datetime={new Date(leadArticle.post.data.date).toISOString()}>
-                            {formatMonth(new Date(leadArticle.post.data.date))}
-                        </time>
-                        <span aria-hidden="true">·</span>
-                        {readingTime(leadArticle.post)} min read
-                    </p>
-                </article>
-                <div class="lead-side">
-                    {
-                        sideArticles.map((item, index) => (
-                            <article class="lead">
-                                <p class="mono-label"><span class="lead-number">{String(index + 2).padStart(2, "0")}</span>{item.lens}</p>
-                                <h3 class="lead-title">
-                                    <a href={getPostPath(item.post)}>{cleanTitle(item.post.data.title)}</a>
-                                </h3>
-                                <p class="lead-sentence">{item.sentence}</p>
-                                <p class="lead-meta">
-                                    <time datetime={new Date(item.post.data.date).toISOString()}>
-                                        {formatMonth(new Date(item.post.data.date))}
-                                    </time>
-                                    <span aria-hidden="true">·</span>
-                                    {readingTime(item.post)} min read
-                                </p>
-                            </article>
-                        ))
-                    }
-                </div>
+                {selected.map(({ lens, cover, post, sentence }) => (
+                    <article class="lead">
+                        <img src={cover} width="880" height="440" alt="" decoding="async" />
+                        <div class="lead-body">
+                            <p class="mono-label">{lens}</p>
+                            <h3 class="lead-title">
+                                <a href={getPostPath(post)}>{cleanTitle(post.data.title)}</a>
+                            </h3>
+                            <p class="lead-sentence">{sentence}</p>
+                            <p class="lead-meta">
+                                <time datetime={new Date(post.data.date).toISOString()}>
+                                    {formatMonth(new Date(post.data.date))}
+                                </time>
+                                <span aria-hidden="true">·</span>
+                                {readingTime(post)} min read
+                            </p>
+                        </div>
+                    </article>
+                ))}
             </div>
 
             <h3 class="mono-label latest-label">Latest posts</h3>
@@ -403,220 +401,347 @@ const terminalJson = JSON.stringify(terminalData).replace(/</g, "\\u003c");
 </BaseLayout>
 
 <style>
-    /* Hero */
     .hero {
         display: grid;
-        grid-template-columns: minmax(0, 1fr);
-        gap: 2rem;
-        margin-bottom: 3.5rem;
-    }
-
-    .hero-heading {
-        display: flex;
         align-items: center;
-        gap: 0.875rem;
-        margin-bottom: 1.25rem;
-    }
-
-    .hero-image {
-        width: 4.5rem;
-        height: 4.5rem;
-        object-fit: contain;
-        flex-shrink: 0;
+        gap: 1.75rem;
+        margin-block: 0 clamp(2.5rem, 5vw, 4.5rem);
     }
 
     .hero-name {
-        font-size: clamp(var(--text-display), 7vw, var(--text-hero));
-        font-weight: 800;
-        letter-spacing: -0.04em;
+        display: flex;
+        align-items: flex-start;
+        gap: 0.17em;
+        font-size: clamp(2.7rem, 12vw, 4.75rem);
+        font-weight: 750;
         line-height: 1;
-        margin: 0;
+        letter-spacing: -0.03em;
+    }
+
+    .sparks {
+        width: 0.58em;
+        color: var(--color-accent);
     }
 
     .hero-lead {
-        max-width: 34rem;
-        margin-bottom: 1.5rem;
-        font-size: var(--text-lead);
+        margin-block: 1.25rem 1.75rem;
+        max-width: 39ch;
+        font-size: clamp(1.125rem, 1rem + 0.42vw, 1.375rem);
         line-height: 1.5;
         letter-spacing: -0.01em;
-        color: var(--color-foreground);
+        color: color-mix(in srgb, var(--color-foreground) 78%, var(--color-muted));
         text-wrap: pretty;
     }
 
+    .hero-lead a {
+        font-weight: 600;
+    }
+
+    .hero-lead a:hover {
+        text-decoration: underline;
+        text-underline-offset: 0.2em;
+    }
+
+    .hero-actions,
     .hero-socials {
         display: flex;
+        align-items: center;
         flex-wrap: wrap;
-        gap: 0.125rem 1.25rem;
-        font-size: var(--text-small);
-        font-weight: 500;
+    }
+
+    .hero-actions {
+        gap: 0.75rem 1.25rem;
+    }
+
+    .open-terminal {
+        display: inline-flex;
+        gap: 0.65rem;
+        align-items: center;
+        justify-content: center;
+        padding: 0.65rem 1.125rem;
+        min-height: var(--tap);
+        font-size: 1rem;
+        font-weight: 650;
+        border-radius: 0.6rem;
+        color: var(--color-background);
+        background: var(--color-accent);
+        cursor: pointer;
+        transition: background 150ms ease;
+    }
+
+    .open-terminal:hover {
+        background: var(--color-accent-hover);
+    }
+
+    .open-terminal svg {
+        width: 1.25rem;
     }
 
     .hero-socials a {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.4em;
-        min-height: var(--tap);
-        padding-block: 0.375rem;
-        color: var(--color-foreground);
-        text-decoration: underline;
-        text-underline-offset: 0.25em;
-        text-decoration-thickness: 1.5px;
-        text-decoration-color: color-mix(in srgb, var(--color-accent) 50%, transparent);
+        display: grid;
+        place-items: center;
+        width: 2.5rem;
+        height: var(--tap);
+        color: color-mix(in srgb, var(--color-muted) 65%, var(--color-foreground));
     }
 
     .hero-socials a:hover {
         color: var(--color-accent);
-        text-decoration-color: currentColor;
     }
 
-    .hero-socials a :global(.hero-social-icon) {
-        color: var(--color-muted);
-        transition: color 150ms ease;
+    .hero-socials :global(.hero-social-icon) {
+        width: 1.35rem;
+        height: 1.35rem;
     }
 
-    .hero-socials a:hover :global(.hero-social-icon) {
-        color: currentColor;
+    .desk {
+        position: relative;
+        aspect-ratio: 3 / 2;
+        border-radius: var(--radius-panel);
+        background: url("/assets/images/home/desk.webp") center / cover;
+        box-shadow: inset 0 0 0 1px rgb(154 139 212 / 0.14);
+    }
+
+    :global([data-theme="light"]) .desk {
+        background-image: url("/assets/images/home/desk-day.webp");
+    }
+
+    /* Both scenes share the same landmarks, given as percentages of the artwork. */
+    .desk > :is(a, button) {
+        position: absolute;
+        cursor: pointer;
+        border-radius: 0.5rem;
+    }
+
+    .desk > :focus-visible {
+        outline: 2px solid white;
+        box-shadow: 0 0 0 5px #241b47;
+    }
+
+    .desk > :is(a, button):not(.cat)::after {
+        content: attr(aria-label);
+        position: absolute;
+        bottom: calc(100% + 0.5rem);
+        left: var(--hint-left, 50%);
+        transform: translateX(var(--hint-shift, -50%));
+        width: max-content;
+        padding: 0.25rem 0.625rem;
+        border-radius: var(--radius-chip);
+        color: var(--term-fg);
+        font: 500 0.75rem/1.5 var(--font-mono);
+        background: var(--term-bg);
+        pointer-events: none;
+        opacity: 0;
+    }
+
+    .desk > :is(a, button):not(.cat):is(:hover, :focus-visible)::after {
+        opacity: 1;
+    }
+
+    .books {
+        inset: 63% 79% 16% 2%;
+        --hint-left: 0%;
+        --hint-shift: 0%;
+    }
+
+    .monitor { inset: 36% 25% 28% 45%; }
+
+    .lamp {
+        inset: 27% 10% 50% 75%;
+        --hint-left: 100%;
+        --hint-shift: -100%;
+    }
+
+    .cat { inset: 65% 10% 16% 72%; }
+
+    .cat svg {
+        position: absolute;
+        width: 23%;
+        left: 15%;
+        top: -25%;
+        opacity: 0;
+        color: #ff799b;
+        filter: drop-shadow(0 2px 0 #36172f);
+    }
+
+    .cat:is(:hover, :focus-visible) svg {
+        opacity: 1;
+    }
+
+    .monitor::before {
+        content: "";
+        position: absolute;
+        inset: 12% 36% 30% 7%;
+        transform: skew(-5deg, -3deg);
+        border-radius: 12%;
+        transition: box-shadow 180ms ease;
+    }
+
+    .monitor:is(:hover, :focus-visible)::before,
+    .hero:has(.open-terminal:hover) .monitor::before {
+        box-shadow: inset 0 0 1.6rem #78ff9c52, 0 0 2.5rem #8cffae47;
+    }
+
+    @media (scripting: none) {
+        [data-open-terminal], .desk button {
+            display: none;
+        }
     }
 
     @media (width >= 50rem) {
         .hero {
-            grid-template-columns: minmax(0, 1fr) minmax(0, clamp(20rem, 42%, 27rem));
-            align-items: start;
-            gap: clamp(2rem, 3.5vw, 3.5rem);
-            margin-bottom: 4.5rem;
+            grid-template-columns: minmax(0, 0.94fr) minmax(0, 1.06fr);
+            gap: clamp(1.75rem, 4vw, 4rem);
         }
 
-        .hero-image {
-            width: 5.5rem;
-            height: 5.5rem;
+        .hero-name {
+            font-size: clamp(3rem, 6vw, 5.25rem);
+        }
+    }
+
+    @media (width < 50rem) {
+        .hero {
+            max-width: 36rem;
+            margin-inline: auto;
         }
 
-        .hero-heading {
-            gap: 1rem;
+        .hero-lead {
+            margin-block: 1rem 1.25rem;
         }
     }
 
     /* Sections */
     .home-section {
-        margin-bottom: 3.5rem;
+        margin-bottom: clamp(3.5rem, 5vw, 4.5rem);
     }
 
     .home-section:last-child {
         margin-bottom: 0;
     }
 
-    @media (min-width: 56rem) {
-        .home-section {
-            margin-bottom: 4.5rem;
-        }
+    .writing-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
     }
 
-    /* Selected writing: one lead article and two beside it, set in type alone. */
+    #writing-heading {
+        align-items: center;
+        gap: 0.5em;
+        font-size: clamp(1.3rem, 2.5vw, 2rem);
+        letter-spacing: -0.035em;
+        font-weight: 700;
+    }
+
+    #writing-heading svg {
+        width: 0.85em;
+        color: var(--color-accent);
+    }
+
+    .section-head > .section-more {
+        font-weight: 550;
+        font-size: var(--text-small);
+        white-space: nowrap;
+    }
+
+    .section-head > .section-more::after {
+        content: " →";
+        font-family: var(--font-mono);
+    }
+
     .lead-grid {
         display: grid;
-        grid-template-columns: minmax(0, 1fr);
-        border-top: 1px solid var(--color-border);
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: clamp(1rem, 2vw, 1.75rem);
     }
 
     .lead {
+        position: relative;
         display: flex;
         flex-direction: column;
-        gap: 0.5rem;
-        padding-block: 1.5rem;
-        border-bottom: 1px solid var(--color-border);
+        overflow: hidden;
+        background: var(--color-surface);
+        border: 1px solid var(--color-border);
+        border-radius: 0.875rem;
+        transition: border-color 180ms ease;
     }
 
-    .lead-number {
-        margin-right: 0.75em;
+    .lead img {
+        width: 100%;
+        aspect-ratio: 2;
+        object-fit: cover;
+    }
+
+    .lead:is(:hover, :focus-within) {
+        border-color: var(--color-accent);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        .lead img {
+            transition: transform 280ms ease;
+        }
+
+        .lead:is(:hover, :focus-within) img {
+            transform: scale(1.035);
+        }
+    }
+
+    .lead-body {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        gap: 0.625rem;
+        padding: clamp(1rem, 1.65vw, 1.5rem);
+    }
+
+    .lead .mono-label {
+        font-size: 0.75rem;
         color: var(--color-accent);
     }
 
     .lead-title {
-        font-size: var(--text-lead);
+        font-size: clamp(1.25rem, 1.85vw, 1.625rem);
         font-weight: 700;
-        letter-spacing: -0.02em;
-        line-height: 1.2;
+        letter-spacing: -0.025em;
+        line-height: 1.15;
         text-wrap: balance;
-    }
-
-    .lead-main .lead-title {
-        font-size: clamp(var(--text-heading), 4.4vw, var(--text-display));
-        font-weight: 750;
-        letter-spacing: -0.035em;
-        line-height: 1.05;
     }
 
     .lead-title a {
         color: var(--color-foreground);
-        text-decoration: underline;
-        text-decoration-thickness: 0.06em;
-        text-underline-offset: 0.16em;
-        text-decoration-color: transparent;
-        transition:
-            color 0.15s ease,
-            text-decoration-color 0.15s ease;
     }
 
-    .lead-title a:hover {
-        color: var(--color-accent);
-        text-decoration-color: currentColor;
+    .lead-title a::after {
+        content: "";
+        position: absolute;
+        inset: 0;
     }
 
     .lead-sentence {
-        max-width: 34rem;
         color: var(--color-muted);
-        text-wrap: pretty;
-    }
-
-    .lead-main .lead-sentence {
-        font-size: var(--text-lead);
-        line-height: 1.45;
-        color: var(--color-foreground);
+        line-height: 1.5;
     }
 
     .lead-meta {
         display: flex;
         gap: 0.5rem;
-        margin-top: 0.25rem;
+        margin-top: auto;
+        padding-top: 0.5rem;
         font-family: var(--font-mono);
         font-size: var(--text-label);
         color: var(--color-muted);
     }
 
-    @media (min-width: 56rem) {
+    @media (width < 50rem) {
         .lead-grid {
-            grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-            border-bottom: 1px solid var(--color-border);
+            grid-template-columns: minmax(0, 1fr);
         }
+    }
 
-        .lead {
-            border-bottom: none;
-        }
-
-        .lead-main {
-            gap: 0.875rem;
-            padding: 2rem 3rem 2rem 0;
-        }
-
-        .lead-main .lead-meta {
-            padding-top: 0.5rem;
-        }
-
-        .lead-side {
-            display: flex;
-            flex-direction: column;
-            padding-left: 2.5rem;
-            border-left: 1px solid var(--color-border);
-        }
-
-        .lead-side .lead {
-            flex: 1;
-            justify-content: center;
-            padding-block: 1.5rem;
-        }
-
-        .lead-side .lead + .lead {
-            border-top: 1px solid var(--color-border);
+    @media (width < 23rem) {
+        #writing-heading {
+            font-size: 1.125rem;
         }
     }
 
@@ -821,6 +946,9 @@ const terminalJson = JSON.stringify(terminalData).replace(/</g, "\\u003c");
 <style is:global>
     /* Terminal: always a dark screen, in both themes; its palette is in global.css. */
     .terminal {
+        margin: auto;
+        width: min(36rem, 94vw);
+        padding: 0;
         font-family: var(--font-mono);
         font-size: var(--text-small);
         line-height: 1.6;
@@ -833,6 +961,30 @@ const terminalJson = JSON.stringify(terminalData).replace(/</g, "\\u003c");
             0 24px 48px -24px rgb(0 0 0 / 0.6);
         overflow: hidden;
         cursor: default;
+    }
+
+    .terminal::backdrop {
+        background: rgb(9 7 19 / 0.72);
+        backdrop-filter: blur(5px);
+    }
+
+    .terminal .terminal-close {
+        justify-self: end;
+        display: grid;
+        place-items: center;
+        width: var(--tap);
+        height: var(--tap);
+        margin: -0.5rem;
+        color: var(--term-muted);
+        cursor: pointer;
+    }
+
+    .terminal .terminal-close:hover {
+        color: var(--term-fg);
+    }
+
+    .terminal .terminal-close svg {
+        width: 1.125rem;
     }
 
     .terminal .terminal-bar {
@@ -869,7 +1021,7 @@ const terminalJson = JSON.stringify(terminalData).replace(/</g, "\\u003c");
     /* The screen is as tall as its lines and scrolls once a session gets long. */
     .terminal .terminal-screen {
         padding: 1rem 1.25rem 1.125rem;
-        max-height: 24rem;
+        max-height: min(24rem, 55dvh);
         overflow-y: auto;
         overscroll-behavior: contain;
     }
@@ -1003,7 +1155,7 @@ const terminalJson = JSON.stringify(terminalData).replace(/</g, "\\u003c");
      * reveals them; the part of a line not typed yet is invisible too. The
      * caret is drawn over the next character's cell and takes no room.
      */
-    .terminal[data-playing] .terminal-line,
+    .terminal[data-playing] [data-intro],
     .terminal[data-playing] .terminal-now-row {
         visibility: hidden;
     }
@@ -1082,9 +1234,8 @@ const terminalJson = JSON.stringify(terminalData).replace(/</g, "\\u003c");
 </style>
 
 <script>
-    // The hero terminal replays a short intro on load, then becomes a small
-    // interactive shell. The markup is complete without JavaScript, reduced
-    // motion skips the replay, and a click on the screen finishes it early.
+    // Replay the intro on first open. Reduced motion skips the replay,
+    // and a click on the screen or a key press finishes it early.
     // Lines wait invisibly in their final place and are typed where they stand,
     // so the replay never changes the layout.
     import { navigate } from "astro:transitions/client";
@@ -1347,12 +1498,7 @@ const terminalJson = JSON.stringify(terminalData).replace(/</g, "\\u003c");
         });
     }
 
-    async function playTerminal() {
-        const terminal = document.querySelector<HTMLElement>("[data-terminal]");
-        if (!terminal || terminal.dataset.played) return;
-        terminal.dataset.played = "true";
-        setupShell(terminal);
-
+    async function playTerminal(terminal: HTMLDialogElement) {
         if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
         try {
             if (sessionStorage.getItem("terminal-intro")) return;
@@ -1365,7 +1511,7 @@ const terminalJson = JSON.stringify(terminalData).replace(/</g, "\\u003c");
         let skip = false;
         const requestSkip = () => { skip = true; };
         terminal.addEventListener("click", requestSkip, { once: true });
-        document.addEventListener("keydown", requestSkip, { once: true });
+        terminal.addEventListener("keydown", requestSkip, { once: true });
         const pause = (ms: number) => (skip ? Promise.resolve() : wait(ms));
 
         // Types every text node inside an element, in document order. Each text
@@ -1405,7 +1551,7 @@ const terminalJson = JSON.stringify(terminalData).replace(/</g, "\\u003c");
             }
         }
 
-        const lines = Array.from(terminal.querySelectorAll<HTMLElement>(".terminal-line"));
+        const lines = Array.from(terminal.querySelectorAll<HTMLElement>("[data-intro]"));
         terminal.dataset.playing = "true";
         await pause(400);
 
@@ -1429,9 +1575,40 @@ const terminalJson = JSON.stringify(terminalData).replace(/</g, "\\u003c");
             }
         }
         delete terminal.dataset.playing;
-        document.removeEventListener("keydown", requestSkip);
+        terminal.removeEventListener("keydown", requestSkip);
     }
 
-    playTerminal();
-    document.addEventListener("astro:page-load", playTerminal);
+    function setupDesk() {
+        const terminal = document.querySelector<HTMLDialogElement>("[data-terminal]");
+        if (!terminal || terminal.dataset.ready) return;
+        terminal.dataset.ready = "true";
+        setupShell(terminal);
+        document.querySelector(".desk .lamp")?.addEventListener("click", () => {
+            document.querySelector<HTMLElement>("[data-theme-toggle]")?.click();
+        });
+        document.querySelector(".desk .cat")?.addEventListener("click", (event) => {
+            const heart = (event.currentTarget as HTMLElement).querySelector("svg");
+            const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+            heart?.animate({
+                opacity: [1, 1, 0],
+                transform: reduced ? "none" : ["translateY(0)", "translateY(-180%)"],
+            }, { duration: 850, easing: "ease-out" });
+        });
+        for (const button of document.querySelectorAll("[data-open-terminal]")) {
+            button.addEventListener("click", () => {
+                terminal.showModal();
+                terminal.querySelector<HTMLInputElement>("[data-terminal-input]")?.focus();
+                if (terminal.dataset.played) return;
+                terminal.dataset.played = "true";
+                playTerminal(terminal);
+            });
+        }
+        terminal.querySelector(".terminal-close")?.addEventListener("click", () => terminal.close());
+        terminal.addEventListener("click", (event) => {
+            if (event.target === terminal) terminal.close();
+        });
+    }
+
+    setupDesk();
+    document.addEventListener("astro:page-load", setupDesk);
 </script>

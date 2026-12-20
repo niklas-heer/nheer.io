@@ -184,6 +184,7 @@ test('the homepage terminal runs commands, keeps history and navigates', async (
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
   await page.goto('/');
+  await page.getByRole('button', { name: 'Open terminal', exact: true }).click();
   const input = page.getByRole('textbox', { name: /type a command/i });
   const history = page.locator('[data-terminal-history]');
   await input.fill('help');
@@ -211,15 +212,32 @@ test('the homepage opens with a readable introduction and three selected article
   await expect(lead).toContainText('Engineering manager at Tradebyte');
   expect(await lead.evaluate((element) => getComputedStyle(element).fontFamily)).toContain('Bricolage');
   expect(await lead.evaluate((element) => parseFloat(getComputedStyle(element).fontSize))).toBeGreaterThanOrEqual(20);
-  const terminal = page.locator('[data-terminal]');
-  const [introBox, terminalBox] = [await page.locator('.hero-intro').boundingBox(), await terminal.boundingBox()];
-  expect(terminalBox!.x).toBeGreaterThan(introBox!.x + introBox!.width - 1);
-  // The terminal is as tall as its lines, and still answers whoami.
-  expect(terminalBox!.height).toBeLessThan(320);
+  const desk = page.getByRole('group', { name: 'Explore the desk' });
+  const lamp = desk.getByRole('button', { name: 'Toggle day and night' });
+  const scene = () => desk.evaluate((el) => getComputedStyle(el).backgroundImage);
+  expect(await scene()).toContain('/desk.webp');
+  await lamp.click();
+  expect(await scene()).toContain('/desk-day.webp');
+  await expect(page.getByRole('link', { name: 'Reading list', exact: true })).toHaveAttribute('href', '/reading/');
+  const monitor = desk.getByRole('button', { name: /open terminal/i });
+  const terminal = page.getByRole('dialog', { name: 'Interactive terminal' });
+  await expect(terminal).toBeHidden();
+  await monitor.click();
+  await expect(terminal).toBeVisible();
+  expect((await terminal.boundingBox())!.height).toBeLessThan(320);
   const input = page.getByRole('textbox', { name: /type a command/i });
+  await expect(input).toBeFocused();
   await input.fill('whoami');
   await input.press('Enter');
   await expect(page.locator('[data-terminal-history]')).toContainText('Engineering manager at Tradebyte');
+
+  await page.keyboard.press('Escape');
+  await expect(terminal).toBeHidden();
+  await expect(monitor).toBeFocused();
+  await monitor.click();
+  await expect(terminal).toContainText('Engineering manager at Tradebyte');
+  await terminal.getByRole('button', { name: 'Close terminal' }).click();
+  await expect(terminal).toBeHidden();
 
   const writing = page.getByRole('region', { name: 'Selected writing' });
   const articles = writing.getByRole('article');
@@ -232,6 +250,7 @@ test('the homepage opens with a readable introduction and three selected article
     hrefs.add(href!);
     expect((await page.request.get(href!)).status()).toBe(200);
     await expect(article.locator('.lead-sentence')).not.toBeEmpty();
+    await expect.poll(() => article.locator('img').evaluate((img) => img.naturalWidth)).toBeGreaterThan(0);
   }
   expect(hrefs.size).toBe(3);
   // The newest posts follow without repeating a selected one.
@@ -248,9 +267,10 @@ test('the homepage opens with a readable introduction and three selected article
 for (const width of [1280, 390]) {
   test(`the terminal replay does not move the homepage at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });
-    // A first visit replays the terminal intro line by line.
+    // The first open replays the terminal intro line by line.
     await page.goto('/', { waitUntil: 'domcontentloaded' });
     await page.evaluate(() => document.fonts.ready);
+    await page.getByRole('button', { name: 'Open terminal', exact: true }).click();
     const terminal = page.locator('[data-terminal]');
     await expect(terminal).toHaveAttribute('data-playing', 'true');
     const measure = () => page.evaluate(() => ({
