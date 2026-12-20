@@ -1,10 +1,10 @@
 ---
 title: "Litze"
-tagline: "Work in parallel. Test what lands together."
+tagline: "Never think about version control again."
 summary: >-
-  Two coding agents change different files. Each edit passes its checks, but
-  together they break a deadline. Try both edits in this version control
-  experiment and see what went wrong.
+  Try your edits with a coding agent’s fix while you both keep working.
+  In the demo, two changes pass their tests alone. Together they make a
+  warehouse ship one order twice.
 category: tools
 status: experimental
 visibility: public
@@ -14,21 +14,21 @@ docs: "https://github.com/niklas-heer/litze/blob/main/docs/scorecard.md"
 started: 2026-12-20
 stack: ["Rust", "JavaScript"]
 cover: "./litze/cover.png"
-coverAlt: "The Litze demo shows three attempts of three seconds each. The last three seconds extend beyond the six-second limit."
+coverAlt: "Red, yellow and blue strands weave together beside the Litze headline and a link to the warehouse demo."
 highlights:
   - "Give each agent a private view of the same files"
   - "Inspect both versions when edits conflict"
   - "Run a check on the exact edits you want to accept"
 ---
 
-A client has six seconds to reach a server. It makes two attempts and waits up to two seconds each time.
+You order one book. The warehouse packs it, but the reply never reaches the shop. What happens when the shop tries again?
 
-One agent adds a third attempt. Another gives each attempt an extra second. Either change fits the deadline. They edit different files, so the merge goes through. Now the client can spend nine seconds waiting.
+One agent added that retry. Another gave each request a fresh ID to make it easier to follow in the logs. Both changes pass the shop’s test on their own. Put them together and the warehouse packs a second box. It uses that same ID to recognize orders it has already packed.
 
-[Try both edits in your browser](https://litze.nheer.io/#demo). Switch either one off and the client meets its deadline again.
+[Try the fix in your browser](https://litze.nheer.io/#demo). Keep the retry and give the logs their own ID. The warehouse now sees the same shipment twice and packs one box.
 
-I built Litze to try combinations like this without disturbing anyone’s work. Each contributor starts with the same snapshot and keeps their own edits. You can combine two sets of edits, check the result and throw it away. Both contributors keep their versions.
+I want to be able to try a fix from a coding agent without putting my own work aside. In Litze we each start with the same files and keep our edits separate. I can check the first fix, try a second one and go back to the first while the agent keeps working.
 
-The Rust prototype runs in memory. Run `cargo run -- demo` in the [checkout](https://github.com/niklas-heer/litze) to see what happens when a third agent deletes the file that sets the timeout.
+The name comes from the German word *Litze*, a flexible wire made of fine strands. Each change is one strand. You choose which ones to test together.
 
-With two edits, it’s easy to try every combination. With ten, there are 1,024 possibilities. I want Litze to find the smallest set that breaks the deadline and tell me what it hasn’t tested yet.
+The prototype runs in memory. Run `cargo run --example warehouse` in the [Rust checkout](https://github.com/niklas-heer/litze) to compare all four results.
