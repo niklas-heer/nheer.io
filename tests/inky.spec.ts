@@ -309,3 +309,49 @@ test('a window that widens past the breakpoint wakes the corner mascot', async (
   await expect(page.locator('#inky-bubble')).toHaveClass(/visible/);
   await expect(mascot).toHaveAttribute('aria-expanded', 'true');
 });
+
+for (const width of [390, 1280]) {
+  test(`ask Inky, share eight cookies and follow a recommendation at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto('/posts/');
+    const ask = page.getByRole('button', { name: 'Ask Inky', exact: true });
+    await ask.click();
+    const bubble = page.locator('#inky-bubble');
+    await expect(bubble).toBeVisible();
+    for (let i = 1; i <= 8; i++) {
+      await bubble.getByRole('button', { name: 'Feed' }).click();
+      await expect(bubble.locator('.inky-hearts .full')).toHaveCount(i);
+    }
+    await expect(bubble).toContainText('All arms busy');
+    await bubble.getByRole('button', { name: 'Joke' }).click();
+    await expect(bubble.locator('.inky-hearts')).toBeHidden();
+    await page.keyboard.press('Escape');
+    await expect(bubble).not.toHaveClass(/visible/);
+    await ask.click();
+    const pick = bubble.getByRole('button', { name: 'Pick a post' });
+    await pick.click();
+    const link = bubble.locator('.inky-pick');
+    const first = await link.getAttribute('href');
+    await pick.click();
+    await expect(link).not.toHaveAttribute('href', first!);
+    const url = await link.getAttribute('href');
+    await link.click();
+    await expect(page).toHaveURL(url!);
+    await expect(page.locator('.post-art')).toBeVisible();
+  });
+}
+
+test('phone readers can ask for section comments without a mouse', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/posts/2026/07/2026-07-17_saving-a-markdown-file/');
+  const lines = await page.locator('#inky-heckles').evaluate(node => JSON.parse(node.textContent!));
+  await page.getByRole('button', { name: 'Ask Inky', exact: true }).click();
+  const roast = page.getByRole('button', { name: 'Roast this post' });
+  await roast.click();
+  await expect(page.locator('#inky-text')).toHaveText(lines[0].comment);
+  await roast.click();
+  await expect(page.locator('#inky-text')).toHaveText(lines[1].comment);
+  await page.getByRole('link', { name: 'Jump to section' }).click();
+  await expect(page).toHaveURL(new RegExp('#' + lines[1].section + '$'));
+  await expect(page.locator('#inky-bubble')).toBeHidden();
+});

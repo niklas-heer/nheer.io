@@ -3,18 +3,39 @@
 // He is a still picture first. The animation (lottie-web and its JSON, about
 // half a megabyte together) is fetched only once the browser is idle or the
 // visitor reaches for him, and never when reduced motion is requested.
+import { getCollection } from "astro:content";
+import { getPostPath, plainText } from "../utils/content-metadata";
 import { getInkyComments } from "../utils/inky";
 import { INKY_HIDDEN_KEY } from "../utils/inky-client";
 
 const comments = await getInkyComments();
+const suggestions = (await getCollection("posts", ({ data }) =>
+    !data.draft && !data.archive && data.lang === "en"
+)).map((post) => ({ title: plainText(post.data.title), path: getPostPath(post) }))
+    .filter(({ path }) => path !== Astro.url.pathname);
 ---
 
 <div class="inky-container" id="inky-container">
     <!-- Speech bubble (hidden by default) -->
-    <div class="inky-bubble" id="inky-bubble" role="status" aria-live="polite">
-        <p class="inky-text" id="inky-text"></p>
+    <div class="inky-bubble" id="inky-bubble" role="group" aria-label="Inky">
+        <div class="inky-top">
+            <span class="inky-name">Inky</span>
+            <button type="button" class="inky-dismiss" aria-label="Close Inky’s message">×</button>
+        </div>
+        <p class="inky-text" id="inky-text" role="status" aria-live="polite"></p>
+        <a class="inky-pick" hidden></a>
+        <div class="inky-hearts" aria-hidden="true" hidden>
+            {Array.from({ length: 8 }, () => (
+                <svg viewBox="0 0 11 9" fill="currentColor">
+                    <path d="M1 0h3v1h1v1h1V1h1V0h3v1h1v3h-1v1H9v1H8v1H7v1H6v1H5V8H4V7H3V6H2V5H1V4H0V1h1z"/>
+                </svg>
+            ))}
+        </div>
         <div class="inky-footer">
-            <span class="inky-name">- Inky</span>
+            <button type="button" class="inky-joke">Joke</button>
+            <button type="button" class="inky-feed">Feed</button>
+            <button type="button" class="inky-read" data-suggestions={JSON.stringify(suggestions)}>Pick a post</button>
+            <button type="button" class="inky-heckle" hidden>Roast this post</button>
             <a
                 class="inky-source"
                 id="inky-source"
@@ -123,6 +144,7 @@ const comments = await getInkyComments();
 <script>
     import {
         createInkyDeck,
+        shuffle,
         readInkyHidden,
         writeInkyHidden,
         type InkyDeck,
@@ -135,7 +157,7 @@ const comments = await getInkyComments();
     const IDLE_TIMEOUT = 4000;
     const GUTTER_MIN = 224;
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    // Phones and narrow windows never see him, so nothing is loaded for them.
+    // The compact version uses the poster and only opens on request.
     const wide = window.matchMedia("(min-width: 1200px)");
     const savesData = () =>
         Boolean((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData);
@@ -203,7 +225,7 @@ const comments = await getInkyComments();
 
     // One bubble at a time: an outside click or Escape closes it.
     document.addEventListener("click", (event) => {
-        if (current && !current.container.contains(event.target as Node)) current.closeBubble();
+        if (current?.isBubbleOpen() && !current.container.contains(event.target as Node)) current.closeBubble();
     });
     document.addEventListener("keydown", (event) => {
         if (event.key === "Escape" && current?.isBubbleOpen()) current.closeBubble();
@@ -269,7 +291,7 @@ const comments = await getInkyComments();
         }
 
         function update() {
-            if (pending || signal.aborted) return;
+            if (pending || signal.aborted || container.matches(":hover, :focus-within") || container.dataset.pinned) return;
             pending = true;
             requestAnimationFrame(() => {
                 pending = false;
@@ -300,6 +322,13 @@ const comments = await getInkyComments();
     ): InkySession {
         const controller = new AbortController();
         const { signal } = controller;
+        const ask = document.querySelector<HTMLButtonElement>(".ask-inky")!;
+        const read = container.querySelector<HTMLButtonElement>(".inky-read")!;
+        const pick = container.querySelector<HTMLAnchorElement>(".inky-pick")!;
+        const hearts = container.querySelector<HTMLElement>(".inky-hearts")!;
+        const stories = shuffle<{ title: string; path: string }>(JSON.parse(read.dataset.suggestions || "[]"));
+        let story = 0;
+        let snacks = 0;
         const comments = ((window as any).inkyComments ?? []) as InkyLine[];
         let deck: InkyDeck = createInkyDeck(comments);
         // Prerendered static articles embed fallback lines (id === 0); refresh from D1 when idle on wide screens.
@@ -318,6 +347,14 @@ const comments = await getInkyComments();
         let animationRequested = false;
 
         function setBubble(open: boolean) {
+            if (!open) {
+                if (bubble.contains(document.activeElement)) {
+                    (container.dataset.compactGutter ? ask : mascot).focus({ preventScroll: true });
+                }
+                delete container.dataset.pinned;
+                if (isActivated && !signal.aborted) resetDeactivateTimer();
+            }
+            ask.setAttribute("aria-expanded", String(open));
             bubble.classList.toggle("visible", open);
             mascot.setAttribute("aria-expanded", String(open));
         }
@@ -325,7 +362,7 @@ const comments = await getInkyComments();
         function resetDeactivateTimer() {
             if (deactivateTimer) clearTimeout(deactivateTimer);
             deactivateTimer = setTimeout(() => {
-                if (isActivated) {
+                if (isActivated && !container.dataset.pinned) {
                     isActivated = false;
                     mascot.classList.remove("activated");
                     setBubble(false);
@@ -355,6 +392,8 @@ const comments = await getInkyComments();
             mascot.classList.add("activated");
             // Open first: the bubble is a live region and must be shown to announce.
             setBubble(true);
+            pick.hidden = true;
+            hearts.hidden = true;
             text.textContent = turn.text;
             updateSourceIcon(turn);
             resetDeactivateTimer();
@@ -362,7 +401,7 @@ const comments = await getInkyComments();
 
         // The animation replaces the poster once it has drawn its first frame.
         async function animate() {
-            if (animationRequested || signal.aborted || !mayAnimate()) return;
+            if (container.dataset.compactGutter || animationRequested || signal.aborted || !mayAnimate()) return;
             animationRequested = true;
             try {
                 const lottie = await loadLottie();
@@ -407,9 +446,47 @@ const comments = await getInkyComments();
             else window.addEventListener("load", whenIdle, { once: true, signal });
         }
 
+        const snackLines = [
+            "A cookie! Finally, a website that asks before giving me one.",
+            "One for each arm? I like where this is going.",
+            "Three cookies. Three hearts. That part is actual octopus anatomy.",
+            "Halfway there. I can still type with four arms.",
+            "I just pushed a crumb to main.",
+            "Six down. Who’s going to hold my coffee?",
+            "One arm free. I’m saving it for the deploy button.",
+            "Eight cookies! All arms busy. Production is safe.",
+        ];
+        function reply(message: string) {
+            container.dataset.pinned = "true";
+            say({ text: message, source: null, shown: deck.shown, total: deck.total, exhausted: false });
+        }
+        bubble.querySelector(".inky-feed")!.addEventListener("click", () => {
+            snacks = snacks % snackLines.length + 1;
+            reply(snackLines[snacks - 1]);
+            hearts.hidden = false;
+            hearts.querySelectorAll("svg").forEach((heart, i) => heart.classList.toggle("full", i < snacks));
+            if (!reducedMotion.matches) {
+                mascot.querySelector(".inky-frame")?.animate(
+                    [{ transform: "translateY(0)" }, { transform: "translateY(-12%) rotate(-9deg)" }, { transform: "translateY(0)" }],
+                    { duration: 380 },
+                );
+            }
+        }, { signal });
+        read.hidden = !stories.length;
+        read.addEventListener("click", () => {
+            const item = stories[story++ % stories.length];
+            reply("I picked this one with my most literate arm.");
+            pick.href = item.path;
+            pick.textContent = item.title + " →";
+            pick.hidden = false;
+        }, { signal });
+        bubble.querySelector(".inky-joke")!.addEventListener("click", () => mascot.click(), { signal });
+        bubble.querySelector(".inky-dismiss")!.addEventListener("click", () => setBubble(false), { signal });
+
         mascot.addEventListener("click", (event) => {
             event.stopPropagation();
             animate();
+            container.dataset.pinned = "true";
             say(deck.next());
         }, { signal });
         mascot.addEventListener("pointerenter", () => {
@@ -427,7 +504,24 @@ const comments = await getInkyComments();
         } catch {
             heckles = [];
         }
-        if (heckles.length > 0 && article) {
+        // Touch and keyboard readers can walk the same comments as pointer users.
+        if (heckles.length && article) {
+            const roast = bubble.querySelector<HTMLButtonElement>(".inky-heckle")!;
+            roast.hidden = false;
+            let section = 0;
+            roast.addEventListener("click", () => {
+                const line = heckles[section++ % heckles.length];
+                reply(line.comment);
+                const heading = document.getElementById(line.section);
+                if (line.section !== "intro" && heading) {
+                    pick.href = "#" + encodeURIComponent(line.section);
+                    pick.textContent = "Jump to section ↓";
+                    pick.hidden = false;
+                }
+            }, { signal });
+            pick.addEventListener("click", () => setBubble(false), { signal });
+        }
+        if (!container.dataset.compactGutter && heckles.length > 0 && article) {
             startRoaming(container, article, heckles, (comment) => {
                 say({ text: comment, source: null, shown: deck.shown, total: deck.total, exhausted: false });
             }, signal);
@@ -468,26 +562,38 @@ const comments = await getInkyComments();
         if (mascot.dataset.inkyReady) return;
         mascot.dataset.inkyReady = "true";
 
+        const ask = document.querySelector<HTMLButtonElement>(".ask-inky")!;
         const sync = () => {
             if (!container.isConnected) return;
-            if (!wide.matches) {
-                current?.stop();
-                current = null;
-                return;
-            }
             const gutter = measureGutter();
             container.style.setProperty("--inky-gutter", `${gutter}px`);
-            if (gutter < GUTTER_MIN) {
-                container.dataset.compactGutter = "true";
+            const compact = !wide.matches || gutter < GUTTER_MIN;
+            if (compact !== Boolean(container.dataset.compactGutter)) {
                 current?.stop();
                 current = null;
-                return;
+                if (compact) container.dataset.compactGutter = "true";
+                else delete container.dataset.compactGutter;
             }
-            delete container.dataset.compactGutter;
+            if (compact) return;
             if (container.dataset.hidden || current) return;
             current = startSession(container, mascot, lottieContainer, bubble, text, sourceLink);
         };
         syncCurrentPage = sync;
+        ask.addEventListener("click", (event) => {
+            document.querySelector<HTMLElement>('#mobile-menu-button[aria-expanded="true"]')?.click();
+            event.stopPropagation();
+            if (current?.isBubbleOpen()) {
+                current.closeBubble();
+                return;
+            }
+            if (container.dataset.hidden) {
+                delete container.dataset.hidden;
+                writeInkyHidden(false);
+            }
+            current ??= startSession(container, mascot, lottieContainer, bubble, text, sourceLink);
+            mascot.click();
+            bubble.querySelector<HTMLButtonElement>(".inky-dismiss")?.focus({ preventScroll: true });
+        });
 
         hide.addEventListener("click", (event) => {
             event.stopPropagation();
@@ -780,14 +886,18 @@ const comments = await getInkyComments();
     .inky-footer {
         display: flex;
         align-items: center;
-        justify-content: space-between;
-        margin-top: 0.5rem;
+        gap: 0.25rem;
+        flex-wrap: wrap;
+        margin-top: 0.65rem;
     }
 
     .inky-name {
         font-size: var(--text-label);
         color: var(--color-accent);
-        font-style: italic;
+        font-family: var(--font-mono);
+        font-weight: 650;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
     }
 
     .inky-source {
@@ -817,4 +927,62 @@ const comments = await getInkyComments();
     .source-icon.visible {
         display: block;
     }
+    .inky-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin: -0.5rem -0.5rem 0.25rem 0;
+    }
+
+    .inky-dismiss, .inky-footer button {
+        min-height: 2.25rem;
+        padding-inline: 0.5rem;
+        border-radius: var(--radius-chip);
+        background: var(--color-surface-raised);
+        color: var(--color-foreground);
+        font-size: var(--text-label);
+        cursor: pointer;
+    }
+
+    .inky-dismiss {
+        background: none;
+        font-size: 1.25rem;
+        width: 2.25rem;
+    }
+
+    .inky-footer button:hover, .inky-dismiss:hover { color: var(--color-accent); }
+    .inky-pick { font-size: var(--text-small); font-weight: 600; }
+    .inky-hearts:not([hidden]) { display: flex; gap: 4px; margin-block: 0.75rem; }
+    .inky-hearts svg { color: var(--color-border); width: 1rem; }
+    .inky-hearts .full { color: var(--color-pink); }
+    .inky-bubble { max-height: min(60dvh, 23rem); overflow-y: auto; }
+    .inky-heckle { flex-grow: 1; }
+    .inky-container.inky-roaming[data-pinned] {
+        top: auto;
+        bottom: 0;
+    }
+    .inky-container.inky-roaming[data-pinned] .inky-bubble {
+        top: auto;
+        bottom: 180px;
+    }
+    .inky-container[data-compact-gutter]:has(.inky-bubble.visible) {
+        display: block;
+        left: auto;
+        right: 1rem;
+        bottom: 1rem;
+    }
+    [data-compact-gutter] .inky-mascot {
+        margin-left: auto;
+        width: 6rem;
+        height: 6rem;
+        transform: none;
+    }
+    [data-compact-gutter] .inky-hide { display: none; }
+    [data-compact-gutter] .inky-bubble {
+        position: relative;
+        inset: auto;
+        width: min(19rem, 100vw - 2.5rem);
+        max-width: none;
+    }
+    [data-compact-gutter] .inky-footer button { flex: 1 0 auto; min-height: var(--tap); }
 </style>

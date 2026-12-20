@@ -50,6 +50,9 @@ const isActive = (href: string) => {
     </nav>
 
     <Radio />
+    <button class="ask-inky" type="button" aria-label="Ask Inky" title="Ask Inky" aria-controls="inky-bubble" aria-expanded="false">
+        <img src="/assets/articles/2026/inky-poster.svg" width="36" height="36" alt="" />
+    </button>
 
     <!-- Mobile / Tablet Navigation Controls -->
     <div class="mobile-controls">
@@ -166,6 +169,18 @@ const isActive = (href: string) => {
         gap: clamp(0rem, 1vw - 0.45rem, 0.75rem);
         min-height: var(--tap, 2.75rem);
     }
+
+    .ask-inky {
+        display: grid;
+        place-items: center;
+        width: var(--tap);
+        height: var(--tap);
+        cursor: pointer;
+        border-radius: var(--radius-card);
+    }
+    .ask-inky img { transform: scale(1.55); pointer-events: none; }
+    .ask-inky:hover { background: var(--color-surface-raised); }
+    @media (scripting: none) { .ask-inky { display: none; } }
 
     .wordmark {
         margin-right: auto;
