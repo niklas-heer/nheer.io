@@ -20,7 +20,26 @@ const suggestions = (await getCollection("posts", ({ data }) =>
     <div class="inky-bubble" id="inky-bubble" role="group" aria-label="Inky">
         <div class="inky-top">
             <span class="inky-name">Inky</span>
+            <button type="button" class="inky-switch">
+                <span class="inky-danger">
+                    <svg aria-hidden="true" viewBox="0 0 20 16" width="20" height="16" shape-rendering="crispEdges">
+                        <path fill="#786687" d="M0 10h2V8h16v2h2v6H0z"/>
+                        <path fill="#cdc0e3" d="M0 10h20v3H0z"/>
+                        <path fill="#a92647" d="M3 4h14v7H3z"/>
+                        <path fill="#ff5364" d="M3 3h2V1h10v2h2v4h-2v1H5V7H3z"/>
+                        <path fill="#ffd7cc" d="M6 3h5v2H6z"/>
+                    </svg>
+                    Do not press
+                </span>
+                <span class="inky-back">← Back</span>
+            </button>
             <button type="button" class="inky-dismiss" aria-label="Close Inky’s message">×</button>
+        </div>
+        <div class="inky-progress">
+            <span class="inky-score" role="status"></span>
+            <span class="inky-meter" aria-hidden="true">
+                {Array.from({ length: 8 }, () => <i></i>)}
+            </span>
         </div>
         <div class="inky-message">
             <p class="inky-text" id="inky-text" role="status" aria-live="polite"></p>
@@ -32,6 +51,10 @@ const suggestions = (await getCollection("posts", ({ data }) =>
                     </svg>
                 ))}
             </div>
+        </div>
+        <div class="inky-choices">
+            <button type="button"></button>
+            <button type="button"></button>
         </div>
         <div class="inky-footer">
             <button type="button" class="inky-joke">Joke</button>
@@ -101,6 +124,12 @@ const suggestions = (await getCollection("posts", ({ data }) =>
                 decoding="async"
             />
             <span id="inky-lottie" class="inky-lottie" aria-hidden="true"></span>
+            <svg class="inky-crown" aria-hidden="true" viewBox="0 0 22 15" shape-rendering="crispEdges">
+                <path fill="#572048" d="M0 2h4v2h2v2h2V3h1V0h4v3h1v3h2V4h2V2h4v6h-1v4h-1v3H2v-3H1V8H0z"/>
+                <path fill="#ffc33d" d="M1 3h2v2h2v2h4V4h1V1h2v3h1v3h4V5h2V3h2v4h-1v4h-1v3H3v-3H2V7H1z"/>
+                <path fill="#fff1a7" d="M1 3h2v2H1zm9-2h2v3h-2zm9 2h2v2h-2zM3 12h16v1H3z"/>
+                <path fill="#df4488" d="M10 7h2v1h1v2h-1v1h-2v-1H9V8h1zM4 9h2v2H4zm12 0h2v2h-2z"/>
+            </svg>
         </span>
     </button>
 
@@ -145,14 +174,16 @@ const suggestions = (await getCollection("posts", ({ data }) =>
 
 <script>
     import {
-        createInkyDeck,
+        sourceOf,
         shuffle,
         readInkyHidden,
         writeInkyHidden,
-        type InkyDeck,
+        type InkySource,
         type InkyLine,
-        type InkyTurn,
     } from "../utils/inky-client";
+
+    import { nextJoke } from "../utils/inky-routine";
+    import { game } from "../utils/inky-incidents";
 
     const ANIMATION = "inky-animation";
     const DEACTIVATE_DELAY = 12000; // 12 seconds
@@ -332,15 +363,14 @@ const suggestions = (await getCollection("posts", ({ data }) =>
         const stories = shuffle<{ title: string; path: string }>(JSON.parse(read.dataset.suggestions || "[]"));
         let story = 0;
         let snacks = 0;
-        const comments = ((window as any).inkyComments ?? []) as InkyLine[];
-        let deck: InkyDeck = createInkyDeck(comments);
+        let comments = ((window as any).inkyComments ?? []) as (InkyLine & { id: number })[];
         // Prerendered static articles embed fallback lines (id === 0); refresh from D1 when idle on wide screens.
         if (comments.every((c) => c.id === 0) && wide.matches && !savesData()) {
             fetch("/api/inky", { signal })
                 .then((res) => (res.ok ? res.json() : null))
                 .then((payload) => {
                     if (!signal.aborted && Array.isArray(payload?.comments) && payload.comments.length > 0) {
-                        deck = createInkyDeck(payload.comments as InkyLine[]);
+                        comments = payload.comments;
                     }
                 })
                 .catch(() => {});
@@ -373,33 +403,34 @@ const suggestions = (await getCollection("posts", ({ data }) =>
             }, DEACTIVATE_DELAY);
         }
 
-        function updateSourceIcon(turn: InkyTurn) {
+        function updateSourceIcon(source: InkySource | null) {
             if (!sourceLink) return;
             for (const icon of sourceLink.querySelectorAll(".source-icon")) {
                 icon.classList.remove("visible");
             }
-            if (!turn.source) {
+            if (!source) {
                 sourceLink.style.display = "none";
                 return;
             }
-            sourceLink.href = turn.source.url;
-            sourceLink.title = turn.source.title;
-            sourceLink.setAttribute("aria-label", `Source: ${turn.source.title}`);
+            sourceLink.href = source.url;
+            sourceLink.title = source.title;
+            sourceLink.setAttribute("aria-label", `Source: ${source.title}`);
             sourceLink.style.display = "flex";
-            const icon = { hackernews: ".hn-icon", thenewstack: ".tns-icon", devops: ".devops-icon" }[turn.source.type];
+            const icon = { hackernews: ".hn-icon", thenewstack: ".tns-icon", devops: ".devops-icon" }[source.type];
             if (icon) sourceLink.querySelector(icon)?.classList.add("visible");
         }
 
-        function say(turn: InkyTurn) {
+        function say(line: string, source: InkySource | null = null) {
+            bubble.removeAttribute("data-game");
             isActivated = true;
             mascot.classList.add("activated");
             // Open first: the bubble is a live region and must be shown to announce.
             setBubble(true);
             pick.hidden = true;
             hearts.hidden = true;
-            text.textContent = turn.text;
+            text.textContent = line;
             message.scrollTop = 0;
-            updateSourceIcon(turn);
+            updateSourceIcon(source);
             resetDeactivateTimer();
         }
 
@@ -450,19 +481,58 @@ const suggestions = (await getCollection("posts", ({ data }) =>
             else window.addEventListener("load", whenIdle, { once: true, signal });
         }
 
+        const gameSwitch = bubble.querySelector<HTMLButtonElement>(".inky-switch")!;
+        const choices = bubble.querySelectorAll<HTMLButtonElement>(".inky-choices button");
+        const score = bubble.querySelector<HTMLElement>(".inky-score")!;
+        container.toggleAttribute("data-crowned", game.view().crowned);
+
+        let previousLine = "";
+        function playIncident(state: ReturnType<typeof game.view>) {
+            text.textContent = state.text;
+            message.scrollTop = 0;
+            score.textContent = state.crowned ? "Crown earned!" : `Incidents ${state.solved}/${state.total}`;
+            bubble.querySelectorAll(".inky-meter i").forEach((bar, i) => bar.classList.toggle("full", i < state.solved));
+            choices.forEach((button, i) => { button.textContent = state.buttons[i]; });
+            choices[0].focus({ preventScroll: true });
+            if (state.crowned && !container.hasAttribute("data-crowned")) {
+                container.setAttribute("data-crowned", "");
+                if (!reducedMotion.matches) {
+                    mascot.querySelector(".inky-crown")?.animate(
+                        [{ transform: "translateY(-120%) rotate(-24deg)", opacity: 0 }, { transform: "translateY(12%)" }, { transform: "none" }],
+                        { duration: 550 },
+                    );
+                }
+            }
+        }
+        gameSwitch.addEventListener("click", () => {
+            if (bubble.hasAttribute("data-game")) {
+                bubble.removeAttribute("data-game");
+                text.textContent = previousLine;
+                message.scrollTop = 0;
+            } else {
+                previousLine = text.textContent ?? "";
+                container.dataset.pinned = "true";
+                bubble.setAttribute("data-game", "");
+                playIncident(game.view());
+            }
+        }, { signal });
+        choices.forEach((button, i) => button.addEventListener("click", () => {
+            playIncident(game.press(i === 0 ? 0 : 1));
+        }, { signal }));
+
         const snackLines = [
             "A cookie! Finally, a website that asks before giving me one.",
-            "One for each arm? I like where this is going.",
-            "Three cookies. Three hearts. That part is actual octopus anatomy.",
-            "Halfway there. I can still type with four arms.",
-            "I just pushed a crumb to main.",
-            "Six down. Who’s going to hold my coffee?",
-            "One arm free. I’m saving it for the deploy button.",
-            "Eight cookies! All arms busy. Production is safe.",
+            "One to eat and one to dip in my coffee. You remembered.",
+            "I’m saving this one for later.",
+            "Update on later. It was now.",
+            "If anyone asks, we’re testing whether the button works.",
+            "Good news. It works.",
+            "One arm left. That’s the one I deploy with.",
+            "All arms busy. For the first time in years, it’s safe to go home on a Friday.",
         ];
         function reply(message: string) {
             container.dataset.pinned = "true";
-            say({ text: message, source: null, shown: deck.shown, total: deck.total, exhausted: false });
+            say(message);
         }
         bubble.querySelector(".inky-feed")!.addEventListener("click", () => {
             snacks = snacks % snackLines.length + 1;
@@ -479,7 +549,12 @@ const suggestions = (await getCollection("posts", ({ data }) =>
         read.hidden = !stories.length;
         read.addEventListener("click", () => {
             const item = stories[story++ % stories.length];
-            reply("I picked this one with my most literate arm.");
+            reply([
+                "I picked this one with my most literate arm.",
+                "Fine. Let’s see what the left side of the tank likes.",
+                "I’ll hold your place here. I was going to be here anyway.",
+                "This one’s been staring at us since we came in.",
+            ][(story - 1) % 4]);
             pick.href = item.path;
             pick.textContent = item.title + " →";
             pick.hidden = false;
@@ -491,7 +566,8 @@ const suggestions = (await getCollection("posts", ({ data }) =>
             event.stopPropagation();
             animate();
             container.dataset.pinned = "true";
-            say(deck.next());
+            const joke = nextJoke(location.pathname, !!document.querySelector(".radio.playing"), comments);
+            say(joke.comment, sourceOf(joke));
         }, { signal });
         mascot.addEventListener("pointerenter", () => {
             animate();
@@ -526,9 +602,7 @@ const suggestions = (await getCollection("posts", ({ data }) =>
             pick.addEventListener("click", () => setBubble(false), { signal });
         }
         if (!container.dataset.compactGutter && heckles.length > 0 && article) {
-            startRoaming(container, article, heckles, (comment) => {
-                say({ text: comment, source: null, shown: deck.shown, total: deck.total, exhausted: false });
-            }, signal);
+            startRoaming(container, article, heckles, say, signal);
         }
 
         scheduleAnimation();
@@ -951,7 +1025,7 @@ const suggestions = (await getCollection("posts", ({ data }) =>
         margin: -0.5rem -0.5rem 0.25rem 0;
     }
 
-    .inky-dismiss, .inky-footer button {
+    .inky-dismiss, .inky-footer button, .inky-choices button, .inky-switch {
         min-height: 2.25rem;
         padding-inline: 0.5rem;
         border-radius: var(--radius-chip);
@@ -959,6 +1033,73 @@ const suggestions = (await getCollection("posts", ({ data }) =>
         color: var(--color-foreground);
         font-size: var(--text-label);
         cursor: pointer;
+    }
+
+    .inky-switch {
+        background: none;
+        padding-inline: 0.25rem;
+        line-height: 1.15;
+        color: var(--color-muted);
+    }
+    [data-compact-gutter] .inky-switch { min-height: var(--tap); }
+    .inky-switch:hover, .inky-switch:focus-visible { color: var(--color-foreground); }
+    .inky-danger {
+        display: flex;
+        align-items: center;
+        gap: 0.35rem;
+    }
+    .inky-danger svg { flex: none; }
+    .inky-switch:active svg { transform: translateY(2px); }
+    .inky-back, .inky-progress, .inky-choices,
+    [data-game] .inky-danger, [data-game] .inky-footer,
+    [data-game] .inky-pick, [data-game] .inky-hearts:not([hidden]) { display: none; }
+    [data-game] .inky-back { display: inline; }
+    [data-game] .inky-progress {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin-block: 0.25rem 0.75rem;
+        color: var(--color-mark-ink);
+        font: 600 var(--text-label) var(--font-mono);
+    }
+    .inky-meter { display: flex; flex: 1 0 3rem; gap: 2px; }
+    .inky-meter i { flex: 1; background: var(--color-border); height: 0.55rem; }
+    .inky-meter .full { background: var(--color-mark); }
+    [data-game] .inky-choices {
+        display: grid;
+        gap: 0.375rem;
+        margin-top: 0.875rem;
+    }
+    .inky-choices button {
+        min-height: var(--tap);
+        font-weight: 600;
+        border: 1px solid var(--color-border);
+    }
+    .inky-choices button:hover, .inky-choices button:focus-visible {
+        color: var(--color-accent);
+        border-color: currentColor;
+    }
+    .inky-crown {
+        display: none;
+        position: absolute;
+        width: 21%;
+        left: 39.5%;
+        top: 17%;
+        rotate: -9deg;
+    }
+    [data-crowned] .inky-crown { display: block; }
+
+    @media (prefers-reduced-motion: no-preference) {
+        :global(body:has(.radio.playing)) .inky-mascot.activated .inky-frame {
+            animation: inky-groove 1.2s ease-in-out infinite;
+            transform-origin: 50% 70%;
+        }
+        @keyframes inky-groove {
+            0%, 100% { transform: rotate(-9deg); }
+            25%, 75% { transform: translateY(-4%); }
+            50% { transform: rotate(9deg); }
+        }
     }
 
     .inky-dismiss {

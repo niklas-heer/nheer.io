@@ -1245,6 +1245,7 @@ const terminalJson = JSON.stringify(terminalData).replace(/</g, "\\u003c");
     // Lines wait invisibly in their final place and are typed where they stand,
     // so the replay never changes the layout.
     import { navigate } from "astro:transitions/client";
+    import { nextJoke } from "../utils/inky-routine";
 
     type Section = { name: string; path: string };
     type ProjectSummary = { slug: string; name: string; url: string; description: string };
@@ -1413,9 +1414,8 @@ const terminalJson = JSON.stringify(terminalData).replace(/</g, "\\u003c");
             inky: {
                 help: "ask the octopus",
                 run: () => {
-                    const comments = (window as any).inkyComments as { comment: string }[] | undefined;
-                    const pick = comments?.[Math.floor(Math.random() * comments.length)];
-                    say(pick ? `🐙 ${pick.comment}` : "🐙 Inky is below decks. Try again later.");
+                    const joke = nextJoke(location.pathname, !!document.querySelector(".radio.playing"), []);
+                    say(`🐙 ${joke.comment}`);
                 },
             },
             clear: {

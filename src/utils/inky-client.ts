@@ -69,7 +69,7 @@ export interface InkyDeck {
 
 /**
  * Shuffle the lines once, hand them out one per call, then only answer with
- * exhausted lines. This is the whole conversation model of the mascot.
+ * exhausted lines. The article demo preserves this original behaviour.
  */
 export function createInkyDeck(
   lines: readonly InkyLine[],

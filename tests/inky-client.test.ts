@@ -1,4 +1,6 @@
 import { expect, test } from "bun:test";
+import { createRoutine } from "../src/utils/inky-routine";
+import { createIncidents } from "../src/utils/inky-incidents";
 import {
   INKY_EXHAUSTED_LINES,
   INKY_HIDDEN_KEY,
@@ -90,4 +92,38 @@ test("blocked storage neither throws nor hides the mascot", () => {
   };
   expect(readInkyHidden(blocked)).toBe(false);
   expect(() => writeInkyHidden(true, blocked)).not.toThrow();
+});
+
+test("the corner routine keeps going through navigation and late headlines", () => {
+  const next = createRoutine();
+  const first = next("/", false, []);
+  const spoken = Array.from({ length: 20 }, () => next("/", false, []));
+  expect(new Set([first, ...spoken].map(line => line.comment)).size).toBe(21);
+  expect(next("/", false, []).comment).not.toBe(spoken.at(-1)!.comment);
+  expect(next("/reading/", false, []).comment).toMatch(/book/);
+  const responses = Array.from({ length: 12 }, () => next("/reading/", false, lines));
+  expect(responses.filter(sourceOf).map(line => line.comment).sort()).toEqual(["three", "two"]);
+  expect(responses.map(line => line.comment)).not.toContain("one");
+});
+
+test("each incident has two distinct endings and only awards progress once", () => {
+  const game = createIncidents();
+  const scenes = new Set<string>();
+  for (let i = 0; i < 8; i++) {
+    const setup = game.view();
+    scenes.add(setup.text);
+    expect(setup.crowned).toBe(false);
+    const first = game.press(0);
+    expect(first.solved).toBe(i + 1);
+    expect(game.press(0).text).toBe(setup.text);
+    const second = game.press(1);
+    expect(second.solved).toBe(i + 1);
+    expect(second.text).not.toBe(first.text);
+    scenes.add(first.text);
+    scenes.add(second.text);
+    game.press(1);
+  }
+  expect(scenes.size).toBe(24);
+  expect(game.view().crowned).toBe(true);
+  expect(game.view().text).toBe(createIncidents().view().text);
 });

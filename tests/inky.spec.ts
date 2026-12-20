@@ -272,7 +272,7 @@ test('on a heckled post the mascot follows the cursor and heckles the section un
   await heading.hover();
   await page.waitForTimeout(300);
   await expect(page.locator('#inky-text')).toHaveText(intro.comment);
-  // Clicking him still gives a news line, not a heckle.
+  // Clicking him switches from the section commentary to his own material.
   await page.locator('#inky-mascot').click();
   const spoken = (await page.locator('#inky-text').textContent())?.trim();
   expect(heckles.map(h => h.comment)).not.toContain(spoken);
@@ -376,4 +376,59 @@ test('phone readers can ask for section comments without a mouse', async ({ page
   await page.getByRole('link', { name: 'Jump to section' }).click();
   await expect(page).toHaveURL(new RegExp('#' + lines[1].section + '$'));
   await expect(page.locator('#inky-bubble')).toBeHidden();
+});
+
+test('Inky can rewind an incident and return to the same recommendation', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/posts/');
+  await page.locator('.ask-inky').click();
+  const bubble = page.locator('#inky-bubble');
+  await bubble.getByRole('button', { name: 'Pick a post' }).click();
+  const link = bubble.locator('.inky-pick');
+  const title = await link.innerText();
+  await bubble.getByRole('button', { name: 'Do not press' }).click();
+  await expect(link).toBeHidden();
+  await expect(bubble.getByRole('button', { name: 'Hang up' })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(bubble).toContainText('blew a kiss');
+  await bubble.getByRole('button', { name: 'Rewind' }).click();
+  await bubble.getByRole('button', { name: 'Wait' }).click();
+  await expect(bubble).toContainText('going round the room');
+  await expect(bubble.locator('.inky-meter .full')).toHaveCount(1);
+  await bubble.getByRole('button', { name: /Back/ }).click();
+  await expect(link).toBeVisible();
+  await expect(link).toHaveText(title);
+  await bubble.getByRole('button', { name: 'Do not press' }).click();
+  for (let i = 1; i < 8; i++) {
+    await bubble.getByRole('button', { name: 'Next' }).click();
+    await bubble.locator('.inky-choices button').first().click();
+  }
+  await expect(bubble).toContainText('Crown earned!');
+  await expect(page.locator('.inky-crown')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(bubble).toBeHidden();
+  await expect(page.locator('.ask-inky')).toBeFocused();
+  await page.locator('.site-header a[href="/"]').first().click();
+  await expect(page).toHaveURL('/');
+  await page.locator('.ask-inky').click();
+  await expect(page.locator('.inky-crown')).toBeVisible();
+});
+
+test('Inky dances to the radio only when motion is welcome', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Music player' }).click();
+  await page.getByRole('button', { name: 'Play music' }).click();
+  await expect(page.locator('.radio')).toHaveClass(/playing/);
+  await page.keyboard.press('Escape');
+  await page.locator('.ask-inky').click();
+  await expect(page.locator('#inky-text')).toContainText('the radio');
+  const frame = page.locator('#inky-mascot .inky-frame');
+  await expect(frame).toHaveCSS('animation-name', /inky-groove/);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(frame).toHaveCSS('animation-name', 'none');
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await expect(frame).toHaveCSS('animation-name', /inky-groove/);
+  await page.locator('#radio-panel audio').evaluate((audio: HTMLAudioElement) => audio.pause());
+  await expect(frame).toHaveCSS('animation-name', 'none');
 });

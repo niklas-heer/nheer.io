@@ -1,6 +1,5 @@
 ---
-// The corner mascot, inline: same comment list, same Lottie octopus, same rules.
-// Unlike the corner, this figure renders on every screen size.
+// The article demonstrates the original finite deck. The corner now has its own routine.
 import ArticleFigure from './ArticleFigure.astro';
 import { FALLBACK_INKY_COMMENTS, getInkyComments } from '../utils/inky';
 import { sourceOf } from '../utils/inky-client';
@@ -18,8 +17,8 @@ const mix = newsCount === 0
   ? `all ${generalCount} are general jokes; no news take from the last seven days was in the database`
   : `${newsCount} news takes, each linking to its story, and ${generalCount} general jokes`;
 const caption = usingFallback
-  ? 'This build had no comment database, so Inky is reading the five fallback jokes written into the site itself. On the live site, the same figure holds the current news takes and general jokes.'
-  : `The ${lines.length} comments this page was built with on ${builtOn}: ${mix}. The corner mascot reads the same list. Nothing is fetched while you click.`;
+  ? 'This demo uses five backup jokes. Try the octopus in the header for Inky’s current act.'
+  : `The ${lines.length} comments this page was built with on ${builtOn}: ${mix}. This demo keeps the original list as you click through it.`;
 ---
 
 <inky-demo>
