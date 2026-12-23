@@ -13,15 +13,21 @@ homepage: "https://hafenkrone.heer.family/"
 docs: "https://github.com/niklas-heer/hafenkrone/blob/main/HANDBUCH.md"
 started: 2026-12-14
 stack: ["TypeScript", "Three.js", "WebGL", "Vite", "Cloudflare Workers", "D1"]
-cover: "../../assets/hafenkrone/kapland.jpg"
-coverAlt: "Kapland from above, with red roofs, farms, a merchant ship at the quay and the German building menu open"
+cover: "./hafenkrone/kapland.jpg"
+coverAlt: "Cape Land from above, with red roofs, farms, a merchant ship at the quay and the build menu open"
 gallery:
   - src: "./hafenkrone/marktplatz.jpg"
-    alt: "Townspeople by the fountain, a striped market stall and a windmill behind the square"
-    caption: "The market square at street level"
-  - src: "../../assets/hafenkrone/leuchtfeuer.jpg"
-    alt: "A sailing ship passing the red and white lighthouse at night as the moon reflects on the water"
+    alt: "A fisherman on the dock, a fountain with a golden dolphin, two windmills and a bakery in autumn"
+    caption: "Autumn by the fountain"
+  - src: "./hafenkrone/leuchtfeuer.jpg"
+    alt: "A sailing ship moored beside the red and white lighthouse at night, with lantern light on the water"
     caption: "The harbour after dark"
+  - src: "./hafenkrone/winterhafen.jpg"
+    alt: "Snow on the roofs and the quay as the sun sets behind the town hall"
+    caption: "A winter evening"
+  - src: "./hafenkrone/ausstellung.jpg"
+    alt: "A floating festival hall with a green dome lies off the harbour, with a greenhouse and a clock tower behind it"
+    caption: "The floating festival hall"
 posts:
   - "/posts/2026/12/2026-12-15_hafenkrone/"
 highlights:
