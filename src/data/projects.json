@@ -1,5 +1,59 @@
 {
   "repos": {
+    "morrow-lang/besuch": {
+      "syncedAt": "2026-12-30T02:45:08.490Z",
+      "head": "3f2b90694f",
+      "commits": 7,
+      "firstCommit": "2026-12-30T01:36:31.000Z",
+      "lastCommit": "2026-12-30T02:44:41.000Z",
+      "contributors": 1,
+      "linesOfCode": 5679,
+      "files": 40,
+      "languages": [
+        {
+          "name": "Rust",
+          "code": 4492,
+          "files": 19
+        },
+        {
+          "name": "JavaScript",
+          "code": 535,
+          "files": 12
+        },
+        {
+          "name": "HTML",
+          "code": 202,
+          "files": 3
+        },
+        {
+          "name": "CSS",
+          "code": 180,
+          "files": 1
+        },
+        {
+          "name": "Python",
+          "code": 137,
+          "files": 1
+        },
+        {
+          "name": "Nix",
+          "code": 75,
+          "files": 1
+        },
+        {
+          "name": "Shell",
+          "code": 47,
+          "files": 2
+        },
+        {
+          "name": "Handlebars",
+          "code": 11,
+          "files": 1
+        }
+      ],
+      "latestTag": null,
+      "weekly": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7]
+    },
     "morrow-lang/morrow": {
       "syncedAt": "2026-12-16T23:07:12.169Z",
       "head": "532fcbca5d",
