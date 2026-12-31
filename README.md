@@ -148,4 +148,8 @@ refreshes it. See [docs/cloudflare.md](docs/cloudflare.md) for the secrets and a
 
 ## License
 
-Content is licensed under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/).
+You may share and adapt this website for non-commercial purposes if you credit me. The code, posts
+and pictures are licensed under [CC BY-NC 4.0](LICENSE).
+
+Material from other people, such as book covers and the octopus animation, keeps its own terms. So
+do the packages this site uses and code in a post that names a different license.
