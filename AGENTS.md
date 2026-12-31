@@ -1,8 +1,8 @@
 # nheer.io
 
-Personal website and blog, built with Astro and Tailwind CSS, served by a Cloudflare Worker (Vercel until 2026-11-15).
+Personal website and blog, built with Astro and Tailwind CSS, served by a Cloudflare Worker.
 
-Read [README.md](README.md) for setup and development, [docs/cloudflare.md](docs/cloudflare.md) for hosting, page views and rollback, and [docs/vercel-migration.md](docs/vercel-migration.md) for the Vercel setup it replaces.
+Read [README.md](README.md) for setup and development, and [docs/cloudflare.md](docs/cloudflare.md) for hosting, page views, deploys and secrets.
 
 - Install [mise](https://mise.jdx.dev/getting-started.html) first; it owns the toolchain versions for this checkout.
 - Content and site code are the normal working area. Treat `docs/` runbooks as the source of truth for deployment procedure.
@@ -10,14 +10,8 @@ Read [README.md](README.md) for setup and development, [docs/cloudflare.md](docs
 - Posts from 2025 onward carry Inky's per-section lines in their frontmatter. When writing or restructuring a post, follow `.agents/skills/inky-heckles/SKILL.md` (also linked from `.claude/skills/`) before opening the preview; a published post with missing or stale lines fails the unit tests.
 - Keep credentials in 1Password. Never commit a resolved token, a `.env` file, or database output.
 
-## Credentialed local jobs
+## Credentials
 
-`scripts/refresh-site.mjs` and `scripts/sync-cv.mjs` need `GITHUB_TOKEN`, `HARDCOVER_API_TOKEN`, `OPENROUTER_API_KEY`, `VERCEL_TOKEN` and `DATABASE_URL`. Building, testing and `astro dev` do not.
+Building, testing, `astro dev`, `scripts/sync-cv.mjs` and `scripts/sync-projects.mjs` need no credentials. `scripts/inky-heckle.ts` needs `OPENROUTER_API_KEY` to write lines; its `--check` mode does not.
 
-For a session that runs those jobs more than once, use Latchrun so the vault is unlocked once instead of per command. Copy `.latchrun/example.json` to `.latchrun/local.json`, replace the placeholder absolute paths and the `op://` field references with the real ones, then:
-
-```sh
-latchrun session start nheer-io --profile .latchrun/local.json
-```
-
-Only the commands listed in that profile are permitted. To add one, stop the session, add the complete command, and resume it with the profile. This is a convenience for interactive work and is not required by any build or test task.
+The live data syncs run in the Worker, and GitHub Actions deploys the site. [docs/cloudflare.md](docs/cloudflare.md) lists the secrets for both.
