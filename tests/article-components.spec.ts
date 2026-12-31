@@ -104,7 +104,7 @@ test('a renderer download failure preserves the explanation and source', async (
   const errors: string[] = [];
   page.on('pageerror', error => errors.push(error.message));
   let blocked = false;
-  await page.route('**/mermaid.core.*.js', route => { blocked = true; return route.abort(); });
+  await page.route('**/_astro/mermaid.*.js', route => { blocked = true; return route.abort(); });
   await page.goto('/component-preview/');
   const diagram = page.locator('article-mermaid').first();
   await diagram.scrollIntoViewIfNeeded();
@@ -119,7 +119,7 @@ test('a renderer download failure preserves the explanation and source', async (
 test('fit includes every node when the renderer returns the clipped Arc viewBox', async ({ page }) => {
   // Recorded in Arc: viewBox [-100.7, -101.2, 452.877, 591.2], while visible
   // geometry ran from [8, 8] to [418, 554.2]. The right and bottom were cut off.
-  await page.route('**/mermaid.core.*.js', route => route.fulfill({
+  await page.route('**/_astro/mermaid.*.js', route => route.fulfill({
     contentType: 'application/javascript',
     body: `export default {
       initialize() {},

@@ -29,9 +29,9 @@ if (!code.trim() || code.length > 50_000) throw new Error(`${id}: supply Mermaid
   </ArticleFigure>
 </article-mermaid>
 <script>
-  let renderer: Promise<typeof import('mermaid')['default']> | undefined;
+  let renderer: Promise<typeof import('../utils/mermaid')['default']> | undefined;
   function getRenderer() {
-    return renderer ??= import('mermaid').then(({ default: mermaid }) => {
+    return renderer ??= import('../utils/mermaid').then(({ default: mermaid }) => {
       mermaid.initialize({
         startOnLoad: false,
         securityLevel: 'strict',
