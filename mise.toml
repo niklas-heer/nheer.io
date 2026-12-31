@@ -36,7 +36,7 @@ description = "Audit production and development dependencies for known vulnerabi
 run = "npm run audit"
 
 [tasks."test:pipeline"]
-description = "Test refresh and publishing guards"
+description = "Test the Worker, the publishing guards and the audit rules"
 run = "npm run test:pipeline"
 
 [tasks."test:unit"]
@@ -46,10 +46,6 @@ run = "npm run test:unit"
 [tasks."test:browser"]
 description = "Run browser tests against the existing build"
 run = "npx playwright test"
-
-[tasks."test:sync"]
-description = "Test podcast sync transactions with isolated PostgreSQL (requires Docker)"
-run = "npm run test:sync"
 
 [tasks."preview:articles"]
 description = "Preview unpublished articles locally at /drafts/"
@@ -62,14 +58,6 @@ run = "npm run sync:cv --"
 [tasks."sync:projects"]
 description = "Record project statistics from local checkouts into src/data/projects.json (requires tokei)"
 run = "node scripts/sync-projects.mjs"
-
-[tasks.refresh]
-description = "Run the existing live data sync, build, and test pipeline"
-run = "npm run refresh"
-
-[tasks.publish]
-description = "Run the existing live pipeline and publish its verified output to Vercel"
-run = "npm run publish:site"
 
 [tasks.new-post]
 description = "Create an unpublished Markdown post"
